@@ -140,9 +140,9 @@ def ref_phong(K):
 def chuan_bi(q):
     d = D(q); B = bo_cuc(q); K = khung_quan(B); B['K'] = K
     json.dump(B, open(d + 'bocuc.json', 'w', encoding='utf-8'))
-    G = Image.open(GOC).convert('RGB'); s = G.size[0] / WW
+    G = Image.open(GOC).convert('RGB'); s = G.size[0] / WW; sy = G.size[1] / WH   # ảnh gốc không đúng 16:9 của thế giới: tỉ lệ dọc riêng (trước đây dùng s cho cả dọc -> lệch, tools/can-doc.py)
     wx0, wy0 = K[0] * TS / S2, K[1] * TS / S2; W, H = (K[2] - K[0]) * TS, (K[3] - K[1]) * TS
-    nen = G.crop((round(wx0 * s), round(wy0 * s), round((wx0 + W / S2) * s), round((wy0 + H / S2) * s))).resize((W, H), Image.LANCZOS)
+    nen = G.crop((round(wx0 * s), round(wy0 * sy), round((wx0 + W / S2) * s), round((wy0 + H / S2) * sy))).resize((W, H), Image.LANCZOS)
     # chỗ khung chồng lên quận khác đã vẽ: lấy luôn tranh đã vẽ (ô ảnh mức 2 = đúng tỉ lệ khung) làm nền, để không đè mất
     od = 'src/assets/ban-do/o/2/'; n_ = 0
     for ty in range(K[1], K[3]):

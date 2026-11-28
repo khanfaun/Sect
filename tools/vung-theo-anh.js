@@ -17,7 +17,7 @@ const kq = vm.runInContext(`(()=>{const w=ddBoCuc(DD_HAT),g=geoFor(w);const NN=V
   const nhan={};for(const [h,[id]] of chu)(nhan[id]||(nhan[id]=[])).push(h);
   let doi=0,thieu=[];const di=x=>terWalk(g.ter[x])&&g.ter[x]!==4;
   for(const n of NN){if(!dem[n.id])continue;let L=nhan[n.id]||[];
-    if(!L.length){const best=Object.entries(dem[n.id]).sort((a,b)=>b[1]-a[1]).find(([h])=>!chu.has(+h)&&hop(n.id,+h));if(best){L=[+best[0]];chu.set(+best[0],[n.id,0]);}else{thieu.push(n.id);continue;}}
+    if(!L.length){const best=Object.entries(dem[n.id]).sort((a,b)=>b[1]-a[1]).find(([h])=>!chu.has(+h)&&hop(n.id,+h));if(best){L=[+best[0]];chu.set(+best[0],[n.id,0]);}else{thieu.push(n.id);const c0=n.hex;let tot=null;for(let c=0;c<HN;c++){if(chu.has(c)||!hop(n.id,c))continue;const [a1,b1]=hexCenter(c),[e1,f1]=hexCenter(c0),d1=Math.hypot(a1-e1,b1-f1);if(!tot||d1<tot[0])tot=[d1,c];}if(!tot)continue;L=[tot[1]];chu.set(tot[1],[n.id,0]);}}
     const ys=L.map(c=>hexCenter(c)[1]),y0=Math.min(...ys),y1=Math.max(...ys);
     const diem=c=>(dem[n.id][c]||0)*(1+1.5*(hexCenter(c)[1]-y0)/Math.max(1,y1-y0))*(di(c)?1:0.2); // gốc: ô dưới chân tranh (cổng / lối vào), ưu tiên đi được
     const goc=L.slice().sort((a,b)=>diem(b)-diem(a))[0];

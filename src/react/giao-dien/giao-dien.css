@@ -604,3 +604,6 @@ body{font-family:var(--font);letter-spacing:0}
 #app .tb-duoi .tb-nhom .sgrp{justify-content:center}
 #app .tb-duoi .ddrow,#app .tb-duoi2 .ddrow{justify-content:center}
 .tb-cuon{max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+/* chú giải: lá cờ, dấu chấm than, bảng tên kiểu bản đồ */
+#app .lg .lgsv{width:20px;height:28px;flex:none;margin-right:6px;vertical-align:middle}
+#app .lg .lg-ten{display:inline-block;background:rgba(48,30,16,.86);color:#f1dcaa;font-weight:600;font-size:.82em;padding:1px 8px;border-radius:9px;margin-right:6px;white-space:nowrap}

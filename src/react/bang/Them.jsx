@@ -62,7 +62,15 @@ function ChuGiai() {
         </O>
       ))}
     </div>
-    <h4 className="sgrp">Màu nền biểu tượng · mức nguy hiểm so với ngươi</h4>
+    <h4 className="sgrp">Trên bản đồ</h4>
+    <div className="lg">
+      <div><span className="lg-ten">Tên nơi</span>Chỉ tông môn, thành, trấn hiện tên; nơi khác chạm vào để xem thẻ</div>
+      <div><svg className="lgsv" viewBox="-12 -24 24 46"><path d="M-6.5,-19 Q0,-23 6.5,-19 L3.2,6 Q0,8.5 -3.2,6 Z" fill="#f2c55a" stroke="#3a2310" strokeWidth="3.5" strokeLinejoin="round" /><circle cx="0" cy="13.5" r="4.6" fill="#f2c55a" stroke="#3a2310" strokeWidth="3.5" /></svg>Có chuyện xảy ra (người cần giúp, yêu thú, thư từ…): tới nơi là gặp, vài chục ngày sẽ qua</div>
+      <div><svg className="lgsv" viewBox="-4 -42 30 46"><path d="M0,0 L0,-38" stroke="#2e1c0c" strokeWidth="3.4" strokeLinecap="round" /><path d="M0,-37 Q11,-39 22,-34 L15,-28 L22,-21 Q11,-23 0,-21 Z" fill="#b3261b" stroke="#f0c860" strokeWidth="1.5" /></svg>Nhiệm vụ treo thưởng: nơi cần tới</div>
+      <div><svg className="lgsv" viewBox="-4 -42 30 46"><path d="M0,0 L0,-38" stroke="#2e1c0c" strokeWidth="3.4" strokeLinecap="round" /><path d="M0,-37 Q11,-39 22,-34 L15,-28 L22,-21 Q11,-23 0,-21 Z" fill="#1f6b55" stroke="#f0c860" strokeWidth="1.5" /></svg>Nhiệm vụ tông môn giao: nơi cần tới</div>
+      <div><i className="sq" style={{ background: '#f0e0b0', outline: '1.5px dashed #8a6a3a' }}></i>Cụm ô sáng lên: đất của nơi đang chọn (theo đúng tranh trên bản đồ)</div>
+    </div>
+    <h4 className="sgrp">Mức nguy hiểm so với ngươi (xem trong thẻ địa điểm)</h4>
     <div className="lgg">{DTAG.map((d, i) => <div key={i} className={'nc-g dg' + i}><i></i>{d}</div>)}</div>
     <h4 className="sgrp">Linh khí</h4>
     <p className="hint">{LK_N.join(' · ')}: xem trong thẻ địa điểm. Linh khí càng dồi dào, bế quan càng nhanh.</p>
@@ -72,7 +80,6 @@ function ChuGiai() {
       <div><i className="sq" style={{ background: 'var(--ink3)', opacity: 0.6 }}></i>Ký ức kiếp trước hoặc tin đã cũ</div>
       <div><i className="dt" style={{ background: 'var(--jade)' }}></i>Có động phủ</div>
       <div><i className="dt" style={{ background: 'var(--gold)' }}></i>Có ghi chú của ngươi</div>
-      <div><i className="dt qd">!</i>Nơi cần tới của nhiệm vụ đang nhận</div>
       <div><i className="sq" style={{ background: 'var(--ink2)', width: 8, height: 11 }}></i>Có mộ cũ</div>
       <div><i className="rd dash"></i>Thực thể chỉ nghe tin, vị trí lúc nghe</div>
     </div>

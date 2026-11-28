@@ -269,9 +269,9 @@ const Map2=(()=>{
   const TEN_T={tong:1,thanh:1,tuthanh:1,tran:1,tutran:1};
   // nhãn tên kiểu bảng gỗ: chữ vàng be trên nền nâu sẫm mờ mép, không viền chữ
   function bangTen(t,x,y,o){o=o||{};const fs=o.s||13;ctx.save();ctx.font=`600 ${fs}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='top';
-    const w=ctx.measureText(t).width+fs*1.1,h=fs*1.55,x0=x-w/2,y0=y-fs*0.22;ctx.shadowColor='rgba(25,14,6,0.55)';ctx.shadowBlur=fs*0.5;
-    ctx.fillStyle=o.mo?'rgba(52,34,20,0.62)':'rgba(48,30,16,0.84)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,y0,w,h,h*0.42);else ctx.rect(x0,y0,w,h);ctx.fill();
-    ctx.shadowBlur=0;ctx.fillStyle=o.mo?'#cdb990':'#f1dcaa';ctx.fillText(t,x,y+fs*0.05);ctx.restore();}
+    const w=ctx.measureText(t).width+fs*1.1,h=fs*1.55,x0=x-w/2,y0=y-fs*0.22;const rr=(dx,a)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-dx,y0-dx,w+dx*2,h+dx*2,h*0.42+dx);else ctx.rect(x0-dx,y0-dx,w+dx*2,h+dx*2);ctx.fillStyle=a;ctx.fill();};
+    rr(2,'rgba(25,14,6,0.22)');rr(0,o.mo?'rgba(52,34,20,0.62)':'rgba(48,30,16,0.84)'); // mép mờ bằng một lớp rộng hơn, không dùng shadowBlur (rất tốn khi nhiều nhãn)
+    ctx.fillStyle=o.mo?'#cdb990':'#f1dcaa';ctx.fillText(t,x,y+fs*0.05);ctx.restore();}
   // khoảng dọc tranh của một nơi (toạ độ thế giới): [đỉnh, chân] — khớp vùng tranh core2/33 vungVe
   function tamTranh(n){const ys=placeCells(n).map(c=>hexCenter(c)[1]);return [Math.min(...ys)-HEXP*0.75,Math.max(...ys)+HEXP*0.6];} // cụm ô đã khớp tranh
   // dấu chấm than vàng (kiểu dấu nhiệm vụ): thân thon dần xuống, chấm tròn, tô vàng chuyển sắc, viền nâu sẫm dày
@@ -281,6 +281,22 @@ const Map2=(()=>{
     const gr=ctx.createLinearGradient(-6,-20,6,16);gr.addColorStop(0,'#fff1b8');gr.addColorStop(0.45,'#f2c55a');gr.addColorStop(1,'#c58a22');
     ctx.lineJoin='round';ctx.lineWidth=4.2;ctx.strokeStyle=sel?'#7a1d10':'#3a2310';ctx.stroke(than);ctx.stroke(cham);ctx.fillStyle=gr;ctx.fill(than);ctx.fill(cham);
     ctx.beginPath();ctx.moveTo(-3.6,-17.5);ctx.quadraticCurveTo(-2,-19.5,0.5,-19.6);ctx.strokeStyle='rgba(255,255,240,0.85)';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
+  // lá cờ đuôi nheo cắm ở nơi cần tới của nhiệm vụ: cán gỗ, cờ phấp phới nhẹ, viền vàng
+  function coNv(x,y,h,k,t){ctx.save();ctx.translate(x,y);const s=h/40;ctx.scale(s,s);const sw=Math.sin(t*3+x*0.05)*1.6;
+    ctx.beginPath();ctx.ellipse(0,0,6,2,0,0,6.3);ctx.fillStyle='rgba(30,18,8,0.35)';ctx.fill();
+    ctx.lineCap='round';ctx.strokeStyle='#2e1c0c';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-38);ctx.stroke();ctx.strokeStyle='#8a5a2b';ctx.lineWidth=1.8;ctx.stroke();
+    const P=new Path2D(`M0,-37 Q11,${-39+sw} 22,${-34+sw} L15,${-28+sw*0.6} L22,${-21+sw} Q11,${-23+sw} 0,-21 Z`);
+    ctx.lineJoin='round';ctx.lineWidth=3.4;ctx.strokeStyle='#2e1c0c';ctx.stroke(P);ctx.fillStyle=k==='tong'?'#1f6b55':'#b3261b';ctx.fill(P);
+    ctx.lineWidth=1.3;ctx.strokeStyle='#f0c860';ctx.stroke(P);ctx.beginPath();ctx.arc(0,-39,2.6,0,6.3);ctx.fillStyle='#f0c860';ctx.fill();ctx.strokeStyle='#2e1c0c';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+  // ảnh nền thu nhỏ sẵn (một nửa, một phần tư) cho lúc nhìn xa: vẽ ảnh gốc cỡ lớn rồi thu nhỏ mỗi khung rất tốn
+  const BKN={};function bkNho(bk,px){if(!bk||!bk.naturalWidth&&!bk.width)return bk;const W=bk.naturalWidth||bk.width,need=WORLD_W*px;const f=need<W*0.3?4:need<W*0.6?2:1;if(f===1)return bk;
+    const k=f+':'+W;if(BKN.src!==bk){for(const x in BKN)delete BKN[x];BKN.src=bk;}if(!BKN[k]){const c=document.createElement('canvas');c.width=Math.ceil(W/f);c.height=Math.ceil((bk.naturalHeight||bk.height)/f);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bk,0,0,c.width,c.height);BKN[k]=c;}return BKN[k];}
+  // nhìn xa (ô ảnh mức thô): gộp sẵn ảnh nền + mọi ô ảnh mức 0 thành một ảnh toàn đồ, mỗi khung vẽ một lần thay vì ~18 lớp chồng
+  let TDC=null,TDK='';function toanDo(bk){if(!bk||typeof O_ANH==='undefined')return null;const L=[...oSet(0)];let n=0;const im=L.map(k=>{const x=oTile(0,k,true);if(x)n++;return x;});
+    if(n<L.length)return null; // chưa tải đủ: vẽ kiểu thường
+    const key=n+':'+(bk.naturalWidth||bk.width);if(TDC&&TDK===key)return TDC;TDK=key;const T=O_ANH.t,S=O_ANH.s[0];if(!TDC)TDC=document.createElement('canvas');TDC.width=Math.round(WORLD_W*S);TDC.height=Math.round(WORLD_H*S);
+    const g=TDC.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bk,0,0,TDC.width,TDC.height);L.forEach((k,i)=>{const [tx,ty]=k.split('-').map(Number);g.drawImage(im[i],tx*T,ty*T);});return TDC;}
+  let VF_N=-1,VF=false;function visFull(){if(!VIS)return false;if(VF_N!==VIS_N){VF_N=VIS_N;let n=0;for(let i=0;i<HN;i++)if(VIS[i])n++;VF=n>=HN*0.995;}return VF;}
   let FONT='serif';
   function draw(now,dt){
     const r=G.run;if(!r||!ctx||!W0)return;
@@ -298,13 +314,14 @@ const Map2=(()=>{
     if(!bgHit){if(!BGC)BGC=document.createElement('canvas');const bw=Math.round(W0*dpr),bh=Math.round(H0*dpr);if(BGC.width!==bw||BGC.height!==bh){BGC.width=bw;BGC.height=bh;}ctx=BGC.getContext('2d');}
     if(!bgHit){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.dark?C.bg2:mixHex(C.paper,C.bg2,0.55);ctx.fillRect(0,0,W0,H0);
     // nền: ảnh "chưa tới" phủ cả bản đồ; chỗ đã đi qua hoặc đang thấy hiện ảnh chi tiết, viền chuyển tiếp là giấy loang mực
-    {const hid=mapImg('hid'),bk=mapImg('bk'),tr=mapImg('tr');const X=SX(0),Y=SY(0),Wd=WORLD_W*z,Hd=WORLD_H*z;
+    {const hid=mapImg('hid'),tr=mapImg('tr'),bk=bkNho(mapImg('bk'),z*dpr);const X=SX(0),Y=SY(0),Wd=WORLD_W*z,Hd=WORLD_H*z;
       if(!CFG.terrain){if(bk){ctx.drawImage(bk,X,Y,Wd,Hd);oAnh(ctx,z);}}
+      else if(bk&&visFull()){const TD=z*dpr<=0.85?toanDo(mapImg('bk')):null;if(TD)ctx.drawImage(TD,X,Y,Wd,Hd);else{ctx.drawImage(bk,X,Y,Wd,Hd);oAnh(ctx,z);}} // đã mở hết bản đồ: không cần ảnh chưa tới / mặt nạ mực (4 lớp phủ toàn màn mỗi khung -> giật)
       else{if(hid)ctx.drawImage(hid,X,Y,Wd,Hd);
         const M=inkMask(now);if(M&&bk){const L=layerCv();const g=L.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L.width,L.height);g.setTransform(dpr,0,0,dpr,0,0);
           if(tr){g.globalCompositeOperation='source-over';g.drawImage(tr,X,Y,Wd,Hd);g.globalCompositeOperation='destination-in';g.drawImage(M.outer,X,Y,Wd,Hd);
             g.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=0.9;ctx.drawImage(L,0,0);ctx.restore();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L.width,L.height);g.setTransform(dpr,0,0,dpr,0,0);}
-          g.globalCompositeOperation='source-over';g.drawImage(bk,X,Y,Wd,Hd);oAnh(g,z);g.globalCompositeOperation='destination-in';g.drawImage(M.inner,X,Y,Wd,Hd);g.globalCompositeOperation='source-over';
+          g.globalCompositeOperation='source-over';{const TD=z*dpr<=0.85?toanDo(mapImg('bk')):null;if(TD)g.drawImage(TD,X,Y,Wd,Hd);else{g.drawImage(bk,X,Y,Wd,Hd);oAnh(g,z);}}g.globalCompositeOperation='destination-in';g.drawImage(M.inner,X,Y,Wd,Hd);g.globalCompositeOperation='source-over';
           ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(L,0,0);ctx.restore();
           if(M.rim)ctx.drawImage(M.rim,X,Y,Wd,Hd);
           const NW=nowMask();if(NW){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L.width,L.height);g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';
@@ -391,7 +408,7 @@ const Map2=(()=>{
     if(false&&CFG.ring){ctx.beginPath();ctx.arc(SX(pos[0]),SY(pos[1]),senseR()*z,0,6.3);ctx.strokeStyle=hexA(C.acc,0.28);ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([]);}
     // điểm
     const s0=Math.max(10,HEXW*z*0.97);const small=z<0.5;const notes=w.notes||{};
-    const HT=CFG.hideT||{},HE=CFG.hideE||{},DC=[C.jade,C.gold,C.seal,C.vio];const QN=new Set((r.quests||[]).filter(q=>q.state==='open').map(q=>q.node));
+    const HT=CFG.hideT||{},HE=CFG.hideE||{},DC=[C.jade,C.gold,C.seal,C.vio];const QN=new Map((r.quests||[]).filter(q=>q.state==='open').map(q=>{const f=nodeById(q.from);return [q.node,[f&&f.type==='tong'?'tong':'treo',q.kind==='diet'?'yeu':'thu']];}));const tt0=performance.now()/1000; // nơi cần tới của nhiệm vụ -> lá cờ (treo thưởng: đỏ; tông môn giao: xanh ngọc)
     // một ô lục giác có cả địa điểm lẫn người (ngươi, hoặc thực thể đang dừng chân): địa điểm lùi sang trái, người sang phải, cả hai nhỏ lại cho khỏi đè nhau
     const HW=HEXW/2*z;const OCC=new Set();if(!r.moving&&!HT._me)OCC.add(r.at);
     if(CFG.ents){const sr0=senseR();for(const e of entsHere(reg)){if(HE[e.type]||e.to!=null)continue;const p=entXY(e);if(Math.hypot(p[0]-pw[0],p[1]-pw[1])<=sr0)OCC.add(e.at);}}
@@ -410,12 +427,14 @@ const Map2=(()=>{
         else{badge(x,y,sN,ruin?C.ink3:(sure?DC[dangerTag(n)]:col),sure?(ruin?'ruin':n.type):'?',{hollow:!sure,dash:!sure,sel});UI._mapBadgeN=(UI._mapBadgeN||0)+1;}}if(under){if(CFG.names)bangTen(n.name,SX(nx),SY(ny)+s0/2+5,{s:CFG.font==='m'?12:14});continue;}
       if(n.dp&&n.fog>=3){ctx.beginPath();ctx.arc(x+s0/2-1,y-s0/2+1,4,0,6.3);ctx.fillStyle=C.jade;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();}
       if(n.grave&&n.fog>=1){ctx.fillStyle=C.ink2;ctx.fillRect(x-s0/2-2,y-s0/2-2,5,7);}
-      if(QN.has(n.id)){const qx=x+s0/2,qy=y+s0/2;ctx.beginPath();ctx.arc(qx,qy,6.5,0,6.3);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#fffaf0';ctx.font='700 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',qx,qy+0.5);}
+      if(QN.has(n.id)){const T=oVe(n)?tamTranh(n):null,qx=x+Math.max(10,HEXW*z*0.55),qy=T?Math.max(SY(T[0])+HEXW*z*0.9,y-HEXW*z*0.3):y-s0*0.1;const qk=QN.get(n.id),ik=mapIc('map-ev-'+qk[1]),sz=Math.max(26,HEXW*z*1.05);if(ik){const im=ik,r0=im.naturalWidth/im.naturalHeight,w0=r0>=1?sz:sz*r0,h0=r0>=1?sz/r0:sz;ctx.drawImage(im,qx-w0*0.2,qy-h0,w0,h0);}coNv(qx+sz*0.75,qy,Math.max(24,HEXW*z*1.0),qk[0],tt0);}
       if(CFG.notes&&notes[n.id]){ctx.beginPath();ctx.arc(x-s0/2+1,y+s0/2-1,4.5,0,6.3);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();}
       if(CFG.names&&(TEN_T[n.type]||n.id===r.at)&&(!small||isThanhT(n.type)||n.type==='tong'||n.id===r.at)&&(z>=0.3||n.id===r.at)){bangTen(n.name+(sure?'':'?'),x,y+s0/2+3,{s:CFG.font==='m'?12:14,mo:!sure});if(old)bangTen('tin cũ',x,y+s0/2+24,{s:10,mo:1});}}
     // điểm sự kiện (core2/92): dấu chấm than vàng viền nâu, nhún nhẹ
     if(showIc&&typeof evpList==='function'){const tt=performance.now()/1000;for(const p of evpList()){if(!VIS||!VIS[p.c])continue;const [hx,hy]=hexCenter(p.c),x=SX(hx),y=SY(hy);if(x<-40||y<-40||x>W0+40||y>H0+40)continue;
-      chamThan(x,y-Math.max(10,HEXW*z*0.35)-Math.sin(tt*2.4+p.c)*2.5,Math.max(22,HEXW*z*0.95),UI.cell===p.c);}}
+      const ik=mapIc('map-ev-'+(p.k||evpNhom(p.id))),sz=Math.max(30,HEXW*z*1.25);let hx2=x;
+      if(ik){const im=ik,r0=im.naturalWidth/im.naturalHeight,w0=r0>=1?sz:sz*r0,h0=r0>=1?sz/r0:sz;ctx.drawImage(im,x-w0/2,y+HEXW*z*0.3-h0,w0,h0);hx2=x+w0*0.42;} // hình sự kiện, dấu chấm than đứng kề bên
+      chamThan(hx2,y-Math.max(10,HEXW*z*0.55)-Math.sin(tt*2.4+p.c)*2.5,Math.max(20,HEXW*z*0.8),UI.cell===p.c);}}
     // thực thể qua lại
     if(CFG.ents&&showIc){const sr=senseR();for(const e of entsHere(reg)){if(HE[e.type])continue;const p=entXY(e);const see=Math.hypot(p[0]-pw[0],p[1]-pw[1])<=sr;
       if(!see&&!e.heard)continue;const q=mapXY(reg,see?p[0]:e.heard.x,see?p[1]:e.heard.y);const parked=see&&e.to==null;const x=SX(q[0])+(parked?HW*0.64:0),y=SY(q[1]);const er=Math.max(6,HW*0.52);if(x<-30||y<-30||x>W0+30||y>H0+30)continue;
@@ -488,5 +507,5 @@ const Map2=(()=>{
     cv.addEventListener('pointerleave',()=>{if(hov!=null){hov=null;dirty=true;}hideTip();});
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,(e.offsetX/uz),(e.offsetY/uz));},{passive:false});
   }
-  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get oAnh(){return {n:O_N,use:O_USE,tai:Object.keys(OIMG).length,lv:O_LV};},setFont:f=>{FONT=f;},get lv(){return gfxLv();}};
+  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get oAnh(){return {n:O_N,use:O_USE,tai:Object.keys(OIMG).length,lv:O_LV};},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;}};
 })();

@@ -77,4 +77,16 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
   - Chạm một lần vào địa điểm là mở thẻ có nút Đi tới (19-main `mapTap`), thẻ đặt tránh tranh (`tamTranh`).
   - Điểm sự kiện (dấu chấm than vàng, core2/92 `evpTick`/`evpArrive`): tới nơi là sự kiện đi đường bắt đầu.
   - Các bài kiểm tra: `diem_su_kien`, `ten_noi_tren_ban_do`, `vung_khop_anh` (chỉ chụp), luật `dat_thanh_tran`, `ten_noi_da_ve`.
+  - **Xuất ô ảnh**: dùng `python tools/xuat-het.py`. Ô ảnh = ảnh nền gốc + phần đã vẽ của mọi quận (chỗ `lam` khác `nen`), nên thứ tự quận không làm mất tranh quận bên. Không dùng `xuat_ve` từng quận để chốt nữa.
+  - Ảnh gốc 4128×2304 không đúng tỉ lệ 16:9 của thế giới: cắt nền phải dùng tỉ lệ dọc riêng (`sy`, đã sửa trong quan-ve). `tools/can-doc.py` đã kéo giãn ô ảnh và ảnh làm việc cũ cho khớp.
+  - Dời một nơi (ví dụ tông môn quá dày):
+    1. `tools/xoa.py`, cất `ra/v<k>.json` vào `ra/cu/`.
+    2. Sửa nút trong 03e (hex/veHex/veR/cells/x/y + đường).
+    3. Cập nhật `bocuc.json` của quận đích, vẽ.
+    4. Chạy `xuat-het.py`, rồi `vung-theo-anh`.
+  - Hình sự kiện / nhiệm vụ: `src/assets/ui/map-ev-<nhóm>.webp` (`tools/su-kien-anh.py`), nhóm đoán theo lời kể (`evpNhom`). Nhiệm vụ: hình (diệt = yêu, đưa = thư) + lá cờ (`coNv`; treo thưởng đỏ, tông môn xanh ngọc).
+  - Điểm sự kiện dùng `seeded(...)` riêng, đừng gọi `R()` chung (làm lệch bài kiểm tra có hạt giống).
+  - **Hiệu năng bản đồ**:
+    - Mở hết bản đồ thì bỏ lớp mặt nạ (`visFull`). Nhìn xa dùng ảnh toàn đồ gộp sẵn (`toanDo`) và ảnh nền thu nhỏ (`bkNho`). Nhãn không dùng `shadowBlur`.
+    - Đo: `node tools/test-ui.js hieu_nang_ban_do`.
 
