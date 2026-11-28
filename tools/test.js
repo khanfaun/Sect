@@ -3586,6 +3586,19 @@ const TESTS = {
     ok(!h.sai.some(x => x.startsWith('ke:')), 'các nơi không kề nhau');
     ok(h.tong[0] > 0 && h.tong[1] > 0 && h.tong[2] > 0, 'tông môn đủ ba cỡ 7 / 19 / 37: ' + h.tong.join(' / '));
   },
+  // nơi đã vẽ vào ảnh bản đồ: thấy bất kỳ ô nào của vùng tranh là đã thấy nơi đó (hiện tên), không chỉ ô gốc
+  ten_noi_da_ve() {
+    run("G={meta:newMeta(),run:null,birth:null,over:null,screen:'title'};genBirth();newRun(G.birth.cards[0])");
+    const h = JSON.parse(run(`JSON.stringify((()=>{const N=W().regions.flatMap(R=>R.nodes);const ve=new Set(O_ANH.ve);
+      const n=N.find(x=>ve.has(x.id)&&x.type==='tran'),m=N.find(x=>!ve.has(x.id)&&!['nui','song','rung','hoang','bien'].includes(x.type));
+      const L=hexNb(nodeHex(n)).filter(c=>!placeCells(n).includes(c));
+      VNOW.fill(0);const a=thayVe(n);VNOW[L[0]]=1;const b=thayVe(n);VNOW.fill(0);if(m)VNOW[nodeHex(m)+1]=1;const c=m?thayVe(m):false;VNOW.fill(0);
+      sense();const sai=N.filter(x=>ve.has(x.id)&&thayVe(x)&&x.fog<2).length;
+      return {a,b,c,sai,ve:ve.size};})())`));
+    ok(!h.a && h.b, 'nơi đã vẽ: thấy một ô vùng tranh (không phải ô gốc) là đã thấy');
+    ok(!h.c, 'nơi chưa vẽ vào ảnh (nếu có): vẫn chỉ tính theo ô gốc');
+    ok(h.sai === 0, 'sau khi nhìn quanh: mọi nơi đã vẽ lọt tầm nhìn đều đã thấy (' + h.ve + ' nơi đã vẽ)');
+  },
 };
 
 if (args.includes('--list')) { console.log(Object.keys(TESTS).join('\n')); process.exit(0); }

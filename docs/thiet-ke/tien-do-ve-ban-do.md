@@ -1,12 +1,13 @@
 # Tiến độ vẽ địa điểm vào bản đồ
 
-Cập nhật: 2026-11-28, 20h50. **Đã vẽ xong toàn bản đồ:** 385/386 nơi (30 quận, 0–29) nằm trong ô ảnh và trong `O_ANH.ve`.
+Cập nhật: 2026-11-28, 20h50. **Đã vẽ xong toàn bản đồ:** 386/386 nơi (30 quận, 0–29) nằm trong ô ảnh và trong `O_ANH.ve`.
 
 Cách vẽ, quy trình và bẫy: xem skill `.claude/skills/ve-dia-diem-ban-do` và `docs/thiet-ke/ve-dia-diem-ban-do.md`.
 
 ## Còn lại
 
-- **Động thiên 466 (quận 27):** không vẽ. Vùng tranh của nó nằm lọt trong vùng của nơi khác, nên game vẫn dùng ảnh rời cho nơi này. Muốn vẽ thì phải dời nó trong bố cục (`DD_BOCUC`).
+- **Động thiên 466 (quận 27):** đã dời trong `DD_BOCUC`, từ ô 1468 sang ô 520 (chỗ trống gần nhất cùng quận, vùng tranh không chồng nơi khác). Đường đi đã nối lại tới 2 nơi gần nhất, rồi vẽ. Lưu ý: chạy lại `node tools/dd-luu.js` sẽ mất bản sửa tay này.
+- **Tên nơi:** nơi đã vẽ vào ảnh được tính là đã thấy (hiện tên) khi bất kỳ ô nào trong vùng tranh, hoặc một vòng quanh cụm ô, lọt tầm nhìn. Ô đã mở từ trước cũng tính (`thayVe` ở core2/33). Trước đây chỉ tính ô gốc, nên thấy nhà trong ảnh mà không có tên. Bài luật: `ten_noi_da_ve`.
 - **Hơi yếu nhưng chấp nhận được:**
   - Tông môn 214 (quận 17) và 318 (quận 19): thưa.
   - Yêu sào 436 (quận 29): ra một sân có tường bao.

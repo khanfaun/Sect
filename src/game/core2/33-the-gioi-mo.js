@@ -205,12 +205,17 @@ function visCells(h,R){const g=geo();const e0=g.el[h];R*=1+Math.min(0.6,e0*0.07)
     if(u!==h&&((g.ter[u]===3&&g.el[u]>=e0)||(g.ter[u]===6&&g.el[u]>e0+2)))continue;
     for(const v of hexNb(u)){const nd=d+VIS_COST[g.ter[v]];if(nd<=R&&nd<D[v]){if(D[v]>=1e9)out.push(v);D[v]=nd;push([nd,v]);}}}
   return out;}
+// nơi đã vẽ thẳng vào ảnh bản đồ (O_ANH.ve): tranh trải rộng hơn ô gốc, nên thấy BẤT KỲ ô nào của vùng tranh là đã thấy nơi đó (hiện tên), không thì người chơi thấy nhà trong ảnh mà không có tên
+const VE_O={};let VE_S=null;function thayVe(n,M){M=M||VNOW;if(!VE_S)VE_S=new Set((typeof O_ANH!=='undefined'&&O_ANH.ve)||[]);if(!VE_S.has(n.id))return false;
+  let L=VE_O[n.id];if(!L){const R={1:0,7:1,19:2,37:3}[placeCells(n).length]||0;const P=placeCells(n);L=VE_O[n.id]=[...new Set(vungVe(nodeHex(n),R,n.type,0).concat(P,P.flatMap(c=>hexNb(c))))];} // vùng tranh + cụm ô + một vòng quanh (tranh nơi 1 ô rộng hơn ô gốc)
+  for(const c of L)if(M[c])return true;return false;}
 function visR(){return senseR()*1.15/HEXW;}
 function sense(){const r=G.run,w=W();if(!r)return false;visLoad();const p=playerMapXY();const h=hexAt(p[0],p[1]);
   const L=visCells(h,visR());let ch=false;const t=visNowMs();VNOW.fill(0);
   for(const c of L){VNOW[c]=1;if(!VIS[c]){VIS[c]=1;VT[c]=t;ch=true;}}
   if(ch){visSave();VIS_N++;}
-  for(const R0 of w.regions)for(const n of R0.nodes){if(VNOW[nodeHex(n)]){if(n.fog<2){n.fog=2;ch=true;}if(n.memory){n.memory=false;ch=true;}n.seenT=w.t;n.vstate=n.state;}}
+  for(const R0 of w.regions)for(const n of R0.nodes){if(VNOW[nodeHex(n)]||thayVe(n)){if(n.fog<2){n.fog=2;ch=true;}if(n.memory){n.memory=false;ch=true;}n.seenT=w.t;n.vstate=n.state;}}
+  for(const R0 of w.regions)for(const n of R0.nodes)if(n.fog<1&&thayVe(n,VIS)){n.fog=1;n.memory=true;n.seenT=w.t;n.vstate=n.state;ch=true;} // đã từng thấy tranh (bản lưu cũ, ô đã mở trước đây): nhớ nơi đó, hiện tên
   if(r.lastVisH!==h){r.lastVisH=h;VIS_N++;ch=true;}
   return ch;}
 // đã thấy (đã đi qua) hoặc đang trong tầm nhìn
