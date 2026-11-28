@@ -139,6 +139,10 @@ const TESTS = {
       const [x, y] = hexCenter(pt.c); Map2.focus(x, y); Map2.zoom(1.2); Map2.invalidate(); render(); return { n: r.evPts.length, c: pt.c }; });
     ok(h.n > 0, 'có điểm sự kiện quanh người chơi (' + h.n + ') ' + JSON.stringify(h));
     const cham = await ev(p, () => { const occ = new Set(); for (const R0 of W().regions) for (const n of R0.nodes) for (const c of placeCells(n)) for (const b of [c, ...hexNb(c)]) occ.add(b); const L = []; for (let k = 0; k < 6; k++) { G.run.evPts = []; G.run.evpM = -1; W().t += HM; evpTick(); L.push(...G.run.evPts); } return { n: L.length, cham: L.filter(p => occ.has(p.c)).map(p => p.c) }; });
+    const nhip = await ev(p, () => { const r = G.run; r.evPts = []; r.evpM = -1; r.evpLastM = null; r.evpLastC = null; const M = []; let max = 0, gan = 1e9, lastC = null;
+      for (let k = 0; k < 36; k++) { W().t += HM; for (const q of r.evPts) if (W().t > q.t) {} evpTick(); max = Math.max(max, r.evPts.length); if (r.evPts.length && r.evPts[0].c !== lastC) { const c = r.evPts[0].c; if (lastC != null) gan = Math.min(gan, Math.hypot(hexCenter(c)[0] - hexCenter(lastC)[0], hexCenter(c)[1] - hexCenter(lastC)[1]) / HEXW); lastC = c; M.push(Math.floor(W().t / HM)); } }
+      const cach = M.slice(1).map((v, i) => v - M[i]); return { max, n: M.length, cachMin: cach.length ? Math.min(...cach) : 99, gan: Math.round(gan) }; });
+    ok(nhip.max <= 1 && nhip.cachMin >= 3 && nhip.gan >= 7, 'điểm sự kiện: tối đa 1 cùng lúc, cách nhau ≥3 tháng và ≥7 ô (' + JSON.stringify(nhip) + ')');
     ok(cham.n > 0 && cham.cham.length === 0, 'điểm sự kiện không chạm địa điểm (' + cham.n + ' điểm, chạm: ' + cham.cham.join(',') + ')');
     await ev(p, () => { for (let k = 0; k < 12 && !G.run.evPts.length; k++) { G.run.evpM = -1; W().t += HM; evpTick(); } if (!G.run.evPts.length) { G.run.evPts = []; G.run.evpM = -1; evpTick(); } const [x, y] = hexCenter(G.run.evPts[0].c); Map2.focus(x, y); Map2.invalidate(); });
     h.c = await ev(p, () => G.run.evPts[0].c);

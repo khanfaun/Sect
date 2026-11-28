@@ -85,6 +85,7 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
     3. Cập nhật `bocuc.json` của quận đích, vẽ.
     4. Chạy `xuat-het.py`, rồi `vung-theo-anh`.
   - Hình sự kiện / nhiệm vụ: `src/assets/ui/map-ev-<nhóm>.webp` (`tools/su-kien-anh.py`), nhóm đoán theo lời kể (`evpNhom`). Nhiệm vụ: hình (diệt = yêu, đưa = thư) + lá cờ (`coNv`; treo thưởng đỏ, tông môn xanh ngọc).
+  - Điểm sự kiện: tối đa 1 cùng lúc (`EVP_MAX`), nghỉ ≥3 tháng giữa hai lần (`EVP_NGHI`), 60% mỗi lần tới hạn, cách điểm trước ≥7 ô (`EVP_XA`).
   - Điểm sự kiện dùng `seeded(...)` riêng, đừng gọi `R()` chung (làm lệch bài kiểm tra có hạt giống).
   - **Hiệu năng bản đồ**:
     - Mở hết bản đồ thì bỏ lớp mặt nạ (`visFull`). Nhìn xa dùng ảnh thu nhỏ sẵn (`bkNho`). Màu khu vực + ranh khu vực/quận vẽ sẵn một lớp (`ovLayer`), chỉ vẽ lại khi đổi mức thu phóng. Nhãn không dùng `shadowBlur`.
