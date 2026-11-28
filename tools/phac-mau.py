@@ -279,3 +279,61 @@ def nen_ke(box):
             xx = x0 - W * 0.06 + (W * 1.12) * i / 9; d.line((xx, top + H * 0.2, xx - W * 0.01, bot), fill=MUC, width=1)
         d.line((x0 - W * 0.05, (top + H * 0.2 + bot) / 2, x1 + W * 0.05, (top + H * 0.2 + bot) / 2), fill=MUC, width=1)
     return [(top - 1, f)]
+
+
+# ---------------- nơi thiên nhiên (người dùng 2026-11-28: núi, rừng, hoang địa, sông, biển cũng phải có hình) ----------------
+def m_nui(box, rnd):
+    """Đỉnh núi: một ngọn đá dựng hiểm trở, tùng bám sườn, đình nhỏ trên chóp."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; cx = (x0 + x1) / 2
+    def f(d):
+        d.polygon([(x0 + W * 0.02, y1), (x0 + W * 0.2, y0 + H * 0.45), (cx - W * 0.08, y0 + H * 0.12), (cx + W * 0.02, y0 + H * 0.02), (cx + W * 0.14, y0 + H * 0.2), (x1 - W * 0.18, y0 + H * 0.5), (x1 - W * 0.02, y1)], fill=DA2, outline=MUC)
+        for i in range(7): d.line((cx - W * 0.05 + i * W * 0.06 - W * 0.15, y0 + H * (0.2 + i * 0.05), cx - W * 0.25 + i * W * 0.07, y1 - H * 0.05), fill=MUC, width=2)
+    return [(y1, f), (y0 + H * 0.45, lambda d: tung(d, x0 + W * 0.26, y0 + H * 0.5, H * 0.22)), (y0 + H * 0.55, lambda d: tung(d, x1 - W * 0.24, y0 + H * 0.58, H * 0.2)),
+            (y0 + H * 0.14, lambda d: nha(d, cx - W * 0.01, y0 + H * 0.12, W * 0.16))]
+
+def m_rung(box, rnd):
+    """Rừng cổ thụ: một cụm cây lớn tán rộng, lối mòn dẫn vào."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; cx = (x0 + x1) / 2
+    L = []
+    for fx, fy, h, tg in ((-0.32, 0.72, 0.55, 0), (-0.08, 0.62, 0.7, 1), (0.18, 0.7, 0.6, 0), (0.36, 0.78, 0.5, 1), (-0.2, 0.9, 0.45, 1), (0.08, 0.92, 0.5, 0)):
+        x, day = cx + W * fx, y0 + H * fy
+        L.append((day, (lambda x, day, h, tg: lambda d: (tung if tg else cay_tron)(d, x, day, H * h))(x, day, h, tg)))
+    L.append((y1, lambda d: d.line((cx - W * 0.02, y1, cx + W * 0.05, y0 + H * 0.8), fill=(205, 185, 150), width=5)))
+    return L
+
+def m_hoang(box, rnd):
+    """Hoang địa: đất nứt nẻ, cây chết khô, tảng đá và xương rải rác."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; cx = (x0 + x1) / 2
+    def nen(d):
+        d.polygon([(x0, y1 - H * 0.05), (x0 + W * 0.1, y1 - H * 0.3), (x1 - W * 0.1, y1 - H * 0.32), (x1, y1 - H * 0.05)], fill=(196, 168, 120), outline=MUC)
+        for i in range(8): d.line((x0 + W * (0.12 + i * 0.1), y1 - H * 0.28, x0 + W * (0.08 + i * 0.11), y1 - H * 0.07), fill=MUC, width=1)
+    def kho(x, day, h):
+        def f(d):
+            d.line((x, day, x + W * 0.01, day - h), fill=MUC, width=4)
+            for a, l in ((-0.8, 0.45), (0.6, 0.4), (-0.3, 0.3), (0.9, 0.25)): d.line((x, day - h * 0.6, x + math.sin(a) * h * l, day - h * 0.6 - math.cos(a) * h * l), fill=MUC, width=2)
+        return f
+    return [(y1 - H * 0.3, nen), (y1 - H * 0.25, kho(cx - W * 0.25, y1 - H * 0.25, H * 0.55)), (y1 - H * 0.2, kho(cx + W * 0.28, y1 - H * 0.2, H * 0.42)),
+            (y1 - H * 0.1, lambda d: [d.ellipse((cx + W * fx - W * s, y1 - H * 0.2 - H * s, cx + W * fx + W * s, y1 - H * 0.08), fill=DA, outline=MUC) for fx, s in ((-0.02, 0.09), (0.12, 0.06), (-0.4, 0.05))])]
+
+def m_song(box, rnd):
+    """Bến sông: cầu tàu gỗ, con thuyền neo, lều bến đò."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; cx = (x0 + x1) / 2
+    def f(d):
+        d.polygon([(x0, y1 - H * 0.25), (x1, y1 - H * 0.3), (x1, y1), (x0, y1)], fill=(170, 190, 196), outline=MUC)
+        d.rectangle((cx - W * 0.05, y1 - H * 0.42, cx + W * 0.4, y1 - H * 0.34), fill=(150, 110, 70), outline=MUC)
+        for i in range(6): d.line((cx + W * (0.0 + i * 0.07), y1 - H * 0.34, cx + W * (0.0 + i * 0.07), y1 - H * 0.24), fill=MUC, width=2)
+        d.polygon([(cx + W * 0.05, y1 - H * 0.16), (cx + W * 0.38, y1 - H * 0.16), (cx + W * 0.32, y1 - H * 0.08), (cx + W * 0.1, y1 - H * 0.08)], fill=(120, 85, 55), outline=MUC)
+    return [(y1 - H * 0.25, f), (y1 - H * 0.42, lambda d: nha(d, cx - W * 0.25, y1 - H * 0.42, W * 0.3)), (y1 - H * 0.45, lambda d: tung(d, x0 + W * 0.08, y1 - H * 0.45, H * 0.4))]
+
+def m_bien(box, rnd):
+    """Bờ biển: ghềnh đá, cầu tàu, thuyền đánh cá."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; cx = (x0 + x1) / 2
+    def f(d):
+        d.polygon([(x0, y1 - H * 0.3), (x1, y1 - H * 0.35), (x1, y1), (x0, y1)], fill=(165, 185, 192), outline=MUC)
+        d.polygon([(x0 + W * 0.02, y1 - H * 0.3), (x0 + W * 0.12, y0 + H * 0.35), (x0 + W * 0.3, y0 + H * 0.45), (x0 + W * 0.38, y1 - H * 0.32)], fill=DA2, outline=MUC)
+        d.rectangle((cx, y1 - H * 0.4, cx + W * 0.42, y1 - H * 0.33), fill=(150, 110, 70), outline=MUC)
+        d.polygon([(cx + W * 0.1, y1 - H * 0.2), (cx + W * 0.4, y1 - H * 0.2), (cx + W * 0.34, y1 - H * 0.12), (cx + W * 0.14, y1 - H * 0.12)], fill=(120, 85, 55), outline=MUC)
+        d.line((cx + W * 0.25, y1 - H * 0.2, cx + W * 0.25, y1 - H * 0.5), fill=MUC, width=2)
+    return [(y1 - H * 0.3, f), (y1 - H * 0.42, lambda d: nha(d, cx - W * 0.12, y1 - H * 0.4, W * 0.24))]
+
+MAU.update({'nui': m_nui, 'rung': m_rung, 'hoang': m_hoang, 'song': m_song, 'bien': m_bien})

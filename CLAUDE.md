@@ -69,3 +69,12 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 - **Bố cục cố định là DỮ LIỆU**: `DD_BOCUC` (core2/03e, sinh bằng `node tools/dd-luu.js`), `ddBoCuc` đọc từ đó — đừng sinh lại bằng máy ngẫu nhiên (lệch so với ảnh đã vẽ). core2/91 phải nạp TRƯỚC ui/ (thế giới đầu tiên tạo lúc nạp trang). Đổi luật đặt nơi thì phải chạy lại dd-luu và vẽ lại các quận đã vẽ.
 - **Bản đồ chia ô ảnh** (`O_ANH` core2/03d, `oAnh` ở ui/05-gfx.js): ô 512 ở 3 mức 0,75/1,5/3 điểm ảnh mỗi đơn vị (src/assets/ban-do/o/<mức>/<x>-<y>.webp), phóng tới đâu tải tới đó, chưa tải thì mượn mức thô; nơi trong `O_ANH.ve` không chồng ảnh rời. Phóng tối đa `ZMAX`=3, ngưỡng hiện chữ/icon theo `ZREF`=1.5. Bài giao diện `o_anh_ban_do`.
 - **Vẽ địa điểm vào bản đồ**: làm theo skill `.claude/skills/ve-dia-diem-ban-do`. Cách đang dùng: phác bố cục bằng vector (`tools/phac-mau.py`, né / nằm sau tiền cảnh) rồi Qwen 2.1 vẽ lại 90% theo phác (`python tools/quan-phac.py <quận> phac|ve`), ghép kiểu cũ. Soát từng nơi ở độ phân giải gốc. **Đã vẽ cả bản đồ** (385/386 nơi), tiến độ và việc còn lại: docs/thiet-ke/tien-do-ve-ban-do.md. Công trình phải vẽ trọn, đứng trên đất bằng hoặc nền kè (không bám vách, không bị che nửa).
+- **Bản đồ sau khi vẽ đủ (2026-11-28 tối)**:
+  - Ô đất mỗi nơi chia theo đúng tranh đã vẽ, hình dạng tự do: `python tools/vung-theo-anh.py && node tools/vung-theo-anh.js`. Lệnh này sửa `cells/hex/x/y` trong core2/03e. Cỡ và ô neo tranh giữ ở `veR`/`veHex`, mã game dùng `veR(n)`.
+  - Chạy lại `dd-luu.js` là mất hết, phải đo lại.
+  - Nơi thiên nhiên (núi, rừng, hoang, sông, biển) cũng đã vẽ: `THIEN=1`. Sông hoặc biển không có nước gần đó thì vẽ thành rừng hoặc núi.
+  - Tên trên bản đồ chỉ hiện cho tông môn, thành, trấn (`TEN_T`), dạng bảng chữ vàng be trên nền nâu (`bangTen`, ui/05). Đã bỏ vòng màu nguy hiểm. Tên khu vực và quận màu nâu sẫm.
+  - Chạm một lần vào địa điểm là mở thẻ có nút Đi tới (19-main `mapTap`), thẻ đặt tránh tranh (`tamTranh`).
+  - Điểm sự kiện (dấu chấm than vàng, core2/92 `evpTick`/`evpArrive`): tới nơi là sự kiện đi đường bắt đầu.
+  - Các bài kiểm tra: `diem_su_kien`, `ten_noi_tren_ban_do`, `vung_khop_anh` (chỉ chụp), luật `dat_thanh_tran`, `ten_noi_da_ve`.
+

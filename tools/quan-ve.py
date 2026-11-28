@@ -27,8 +27,8 @@ def D(q): d = f'work/quan-{q}/'; os.makedirs(d + 'mau', exist_ok=True); os.maked
 # ---------- bố cục quận (lấy từ luật chơi) ----------
 def bo_cuc(q):
     js = f'''(()=>{{const w=ddBoCuc(DD_HAT);const g=geoFor(w);const o=[];
-      for(const R0 of w.regions)for(const n of R0.nodes){{if(g.dist[n.hex]!=={q})continue;const L=placeCells(n);
-        o.push({{id:n.id,t:n.type,quy:n.quy||0,hex:n.hex,o:L.length,c:hexCenter(n.hex),xy:L.map(c=>hexCenter(c))}});}}
+      for(const R0 of w.regions)for(const n of R0.nodes){{if(g.dist[n.veHex!=null?n.veHex:n.hex]!=={q})continue;const L=placeCells(n);
+        const vh=n.veHex!=null?n.veHex:n.hex;o.push({{id:n.id,t:n.type,quy:n.quy||0,hex:vh,o:[1,7,19,37][veR(n)],c:hexCenter(vh),xy:L.map(c=>hexCenter(c))}});}}
       const qc=[];for(let i=0;i<HN;i++)if(g.dist[i]==={q})qc.push(hexCenter(i));return JSON.stringify({{noi:o,quan:qc}});}})()'''
     out = subprocess.run(['node', 'tools/run.js', js], capture_output=True, text=True, encoding='utf-8').stdout
     return json.loads(out)

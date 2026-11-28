@@ -35,6 +35,11 @@ TA.update({'yeusao': "a monster lair: a dark cave mouth among jagged rocks and t
            'como': "an ancient tomb: a grass-covered burial mound with a stone gate, a stele and gnarled cypress trees"})
 class _TA(dict):
     def __missing__(self, k): return "a small landmark: an old stone shrine with a pavilion roof among a few pines and rocks"
+TA.update({'nui': "a towering jagged mountain peak of dark rock with twisted pines clinging to its cliffs and a tiny stone pavilion on the summit",
+           'rung': "an ancient dense forest grove: a cluster of huge old trees with broad spreading canopies and a narrow footpath leading in",
+           'hoang': "a desolate wasteland with NO buildings and no houses: cracked barren earth, dead twisted leafless trees, scattered boulders and bleached bones",
+           'song': "a river ferry landing: a wooden jetty on posts, a small moored boat and a thatched ferryman's hut on the bank",
+           'bien': "a rocky sea shore: jagged rocks, a wooden fishing pier, a small fishing boat and a fisherman's hut"})
 TA = _TA(TA)
 class _PV(dict):
     def __missing__(self, k): return self['phe']
@@ -75,6 +80,10 @@ def lam_mot(q, n, k, che_do, seed):
     mk = np.asarray(Image.open(d + f'ra/qv{q}-v{k}-mn.png').convert('L'), np.float32) / 255
     ys, xs = np.nonzero(mk > 0.5); bw, bh = xs.max() - xs.min(), ys.max() - ys.min(); box = (xs.min() + bw * 0.12, ys.min() + bh * 0.1, xs.max() - bw * 0.12, ys.max() - bh * 0.06)  # bố cục nằm hẳn trong lõi vùng khoanh
     blob, chan = pm.tien_canh(goc)
+    if t in ('song', 'bien'):   # bến sông / bờ biển mà quanh đó không có nước: vẽ thuyền trên núi là vô lý
+        g_ = np.asarray(goc, np.float32); x0_, y0_, x1_, y1_ = [int(v) for v in box]; c_ = g_[max(0, y0_ - 40):y1_ + 60, max(0, x0_ - 60):x1_ + 60]
+        nuoc_ = ((c_[..., 2] - c_[..., 0]) > 4).mean() if c_.size else 0
+        if nuoc_ < 0.08: t = 'rung' if t == 'song' else 'nui'; print(f'   không có nước quanh đó ({nuoc_:.2f}): vẽ thành {t}', flush=True)
     if t == 'dam' and os.environ.get('CHE', '0') != '1' and pm.do_doc(goc, box) > 0.3: t = 'ancu'; print('   đầm trên vách / dốc: vẽ thành am cư (nhà sàn bám vách là vô lý)', flush=True)
     if t == 'tong' and n['id'] == 17: lop = m_tong_17(box, N)
     else:
@@ -83,7 +92,7 @@ def lam_mot(q, n, k, che_do, seed):
     if os.environ.get('CHE', '0') != '1':   # người dùng 2026-11-28: công trình phải vẽ TRỌN, không để tiền cảnh che mất một nửa
         chan = np.zeros_like(chan); blob = np.zeros_like(blob)
         doc = pm.do_doc(goc, box)
-        if t != 'tong' and doc > 0.3: lop = pm.nen_ke(box) + lop; print(f'   nơi dốc / vách ({doc:.2f}): phác nền đá kè phẳng làm chỗ đứng', flush=True)
+        if t not in ('tong', 'nui', 'rung', 'hoang', 'song', 'bien') and doc > 0.3: lop = pm.nen_ke(box) + lop; print(f'   nơi dốc / vách ({doc:.2f}): phác nền đá kè phẳng làm chỗ đứng', flush=True)
     phac = pm.ve_lop(goc, lop, chan)
     loi = ndi.gaussian_filter(ndi.binary_erosion(mk > 0.9, iterations=max(4, N // 80)).astype(np.float32), 3)[..., None]   # chỉ dán phác vào lõi đặc: mép vùng khoanh LanPaint giữ ảnh vào -> sót nét phác
     phac = Image.fromarray((np.asarray(goc, np.float32) * (1 - loi) + np.asarray(phac, np.float32) * loi).astype(np.uint8)); phac.save(d + f'ra/qv{q}-v{k}-phac.png')
@@ -106,7 +115,7 @@ def lam_mot(q, n, k, che_do, seed):
 
 if __name__ == '__main__':
     q, che_do = int(sys.argv[1]), sys.argv[2]; sel = sys.argv[3:]; d = m.D(q); B = json.load(open(d + 'bocuc.json', encoding='utf-8'))
-    ds = [x for x in B['noi'] if x['t'] not in ('nui', 'song', 'rung', 'hoang', 'bien') and (not sel or str(x['id']) in sel or x['t'] in sel)]
+    ds = [x for x in B['noi'] if (os.environ.get('THIEN') == '1' or sel or x['t'] not in ('nui', 'song', 'rung', 'hoang', 'bien')) and (not sel or str(x['id']) in sel or x['t'] in sel)]   # THIEN=1: cả nơi thiên nhiên
     ds.sort(key=lambda x: (x['t'] != 'tong', x['t'] != 'thanh', x['c'][1]))
     KCO = {json.load(open(f))['id']: int(os.path.basename(f)[1:-5]) for f in glob.glob(d + 'ra/v*.json') if re.fullmatch(r'v\d{3}\.json', os.path.basename(f))}
     T = []; t_all = time.time()

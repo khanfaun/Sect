@@ -68,6 +68,18 @@ function TheO({ c, hold }) {
   const walk = !I.sea && PS.terWalk(t), seen = PS.hexSeen(c), d = walk ? PS.wpDraft(c) : null;
   const dg = d ? PS.dangerTag(d) : 0, h = walk ? PS.cellHours(c) : null;
   const here = h === 0;
+  const ep = PS.evpAt ? PS.evpAt(c) : null;
+  if (ep) return (
+    <div className={'dock card np' + (hold ? ' hold' : '')} data-ax={hold ? hold.x : cx} data-ay={hold ? hold.y : cy} data-ic={hold ? 46 : undefined}>
+      <div className="np-h">
+        <div className="np-pic ter" style={{ background: '#3a2310', color: '#f2c55a' }}><b>!</b></div>
+        <div className="np-t"><b className="np-nm">Có chuyện xảy ra</b><small>{[I.dist, I.regName].filter(Boolean).join(' · ')}</small></div>
+        <NutThe hold={hold} />
+      </div>
+      <p className="np-d">Nghe nói ở đó vừa có động tĩnh lạ. Tới nơi mới rõ là chuyện gì. Chuyện không chờ người: chừng {Math.max(1, Math.ceil((ep.t - PS.W().t) / 24))} ngày nữa sẽ qua.</p>
+      {hold ? <p className="np-k"><small>Đường đi</small>{PS.durH(h)}</p> : <div className="np-b"><button className="btn pri" data-act="goCell" data-arg={c}>Đi tới<span className="go-t">{' · ' + PS.durH(h)}</span></button></div>}
+    </div>
+  );
   return (
     <div className={'dock card np' + (min && !hold ? ' min' : '') + (hold ? ' hold' : '')} data-ax={hold ? hold.x : cx} data-ay={hold ? hold.y : cy} data-ic={hold ? 46 : undefined}>
       <div className="np-h">

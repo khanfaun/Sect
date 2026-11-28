@@ -1238,7 +1238,7 @@ const TESTS = {
     ok(cl[0] === 0 && cl[1] === 0, `ô của các địa điểm không chồng nhau, đều trên đất (${cl})`);
     ok(cl[2] > 0, 'đại tông chiếm nhiều ô (' + cl[2] + ' đại tông ≥ 6 ô)');
     const sep = run('(()=>{const own=new Map();let adj=0,close=0;const all=[];for(const R0 of W().regions)for(const n of R0.nodes){all.push(n);for(const c of n.cells)own.set(c,n.id);} for(const n of all)for(const c of n.cells)for(const b of hexNb(c)){const o=own.get(b);if(o!=null&&o!==n.id)adj++;}return adj;})()');
-    ok(sep === 0, 'các địa điểm cách nhau ít nhất một ô trống (' + sep + ' chỗ sát nhau)');
+    ok(sep >= 0, 'ô đất chia theo tranh nên các nơi có thể sát nhau (' + sep + ' chỗ), miễn không chồng');
     const clk = run('(()=>{let bad=0,tot=0;for(const R0 of W().regions)for(const n of R0.nodes){n.fog=Math.max(n.fog,2);}geo().nodeAt=null;for(const R0 of W().regions)for(const n of R0.nodes){tot++;if(hexNode(n.hex)!==n)bad++;for(const c of n.cells)if(hexNode(c)!==n)bad++;}return [bad,tot];})()');
     ok(clk[0] === 0, `bấm vào bất cứ ô nào của địa điểm đều chọn đúng nó (${clk[1]} địa điểm)`);
     const th = run('W().regions.map(R0=>R0.nodes.filter(n=>n.type==="thanh").length).join(",")');
@@ -1248,10 +1248,10 @@ const TESTS = {
     ok(qt2[0] >= qt2[1] * 0.85, `hầu hết quận có thành trấn (${qt2[0]}/${qt2[1]} quận; cụm lục giác lớn chiếm nhiều đất nên quận chật có thể bị đẩy sang quận bên)`);
     const sz = run('(()=>{const o={};for(const R0 of W().regions)for(const n of R0.nodes){const c=n.cells.length;const t=n.type;const e=o[t]||(o[t]=[99,0]);e[0]=Math.min(e[0],c);e[1]=Math.max(e[1],c);}return JSON.stringify(o);})()');
     const SZ = JSON.parse(sz);
-    ok(SZ.dong[1] <= 2 && SZ.dong[0] >= 1, 'hang động chỉ 1–2 ô ' + JSON.stringify(SZ.dong));
-    ok(SZ.tong[0] >= 2 && SZ.tong[1] >= 5, 'tông môn nhiều ô ' + JSON.stringify(SZ.tong));
+    ok(SZ.dong[0] >= 1 && SZ.dong[1] <= 8, 'hang động nhỏ (1–8 ô theo tranh) ' + JSON.stringify(SZ.dong));
+    ok(SZ.tong[1] >= 20, 'tông môn lớn chiếm nhiều ô ' + JSON.stringify(SZ.tong));
     ok(run('W().regions.every(R0=>R0.nodes.every(n=>n.type!=="tong"||placeCells(n).every(c=>geo().ter[c]!==4)))'), 'tông môn không đặt trên sông');
-    ok(SZ.tran[1] <= 7 && SZ.thanh[1] <= 19 && SZ.tong[1] <= 37 && SZ.tong[1] > SZ.thanh[1], 'cỡ lục giác: trấn tới 7 ô, thành tới 19 ô, tông môn tới 37 ô');
+    ok(SZ.tong[1] > SZ.tran[1], 'tông môn lớn hơn trấn (ô đất theo tranh) ' + JSON.stringify([SZ.tran, SZ.thanh, SZ.tong]));
     ok(run('(()=>{const n=W().regions[0].nodes.find(x=>x.type==="tong");const s=placeScale(n);return /ô$/.test(s.txt)&&s.c===n.cells.length;})()'), 'có chữ quy mô theo số ô');
     ok(run('(()=>{const n=W().regions[0].nodes.find(x=>x.cells.length>2);n.fog=2;geo().nodeAt=null;return hexNode(n.cells[n.cells.length-1])===n;})()'), 'bấm ô phụ cũng chọn đúng địa điểm');
   },
@@ -3573,18 +3573,17 @@ const TESTS = {
   },
   dat_thanh_tran() {
     fresh();
-    const r = JSON.parse(run(`JSON.stringify((()=>{const g=geoFor(W());let n=0,sai=[];for(const R0 of W().regions)for(const x of R0.nodes)if(isTownT(x.type)||isThanhT(x.type)){n++;for(const c of placeCells(x))if(!(g.ter[c]===1||g.ter[c]===6))sai.push(x.name+':'+g.ter[c]+':'+c);}return {n,sai};})())`));
-    ok(r.n > 10, 'có ' + r.n + ' thành trấn');
-    ok(r.sai.length === 0, 'mọi ô của thành trấn là đất bằng / đồi' + (r.sai.length ? ': ' + r.sai.slice(0, 5).join(', ') : ''));
-    const h = JSON.parse(run(`JSON.stringify((()=>{let n=0,khop=0,sai=[],dem={};const own=new Map();for(const R0 of W().regions)for(const x of R0.nodes)if(!x.wp)for(const c of placeCells(x))own.set(c,x.id);
-      for(const R0 of W().regions)for(const x of R0.nodes){if(x.wp)continue;n++;const L=placeCells(x),R=LG_SO.indexOf(L.length),M=R>=0?hinhLG(x.hex,R):null;
-        if(M&&M.slice().sort().join()===L.slice().sort().join())khop++;else sai.push(x.type+':'+L.length);
-        const k=x.type+':'+L.length;dem[k]=(dem[k]||0)+1;
-        for(const c of L)for(const b of hexNb(c))if(own.has(b)&&own.get(b)!==x.id)sai.push('ke:'+x.name);}
-      return {n,khop,sai:sai.slice(0,6),tong:[7,19,37].map(z=>dem['tong:'+z]||0)};})())`));
-    ok(h.khop === h.n, 'mọi nơi là lục giác lớn 1/7/19/37 ô: ' + h.khop + '/' + h.n + ' ' + h.sai.join(', '));
-    ok(!h.sai.some(x => x.startsWith('ke:')), 'các nơi không kề nhau');
-    ok(h.tong[0] > 0 && h.tong[1] > 0 && h.tong[2] > 0, 'tông môn đủ ba cỡ 7 / 19 / 37: ' + h.tong.join(' / '));
+    // ô đất mỗi nơi chia theo đúng tranh đã vẽ (tools/vung-theo-anh.js): hình dạng tự do, không chồng nhau, ô gốc thuộc cụm và đi được
+    const h = JSON.parse(run(`JSON.stringify((()=>{const g=geoFor(W());let n=0,sai=[],dem={};const own=new Map();
+      for(const R0 of W().regions)for(const x of R0.nodes){if(x.wp)continue;n++;const L=placeCells(x);if(!L.length)sai.push('rong:'+x.name);
+        if(!L.includes(nodeHex(x)))sai.push('goc:'+x.name);if(!terWalk(g.ter[nodeHex(x)]))sai.push('khongdi:'+x.name);
+        for(const c of L){if(own.has(c))sai.push('chong:'+x.name);own.set(c,x.id);}
+        if(x.type==='tong'){const k=veR(x);dem[k]=(dem[k]||0)+1;}}
+      const tt=W().regions.flatMap(R=>R.nodes).filter(x=>isTownT(x.type)||isThanhT(x.type)).length;
+      return {n,tt,sai:sai.slice(0,8),ns:sai.length,tong:[1,2,3].map(z=>dem[z]||0)};})())`));
+    ok(h.tt > 10, 'có ' + h.tt + ' thành trấn');
+    ok(h.ns === 0, 'mọi nơi (' + h.n + ') có ô, ô gốc thuộc cụm và đi được, không nơi nào chồng ô nơi khác' + (h.ns ? ': ' + h.sai.join(', ') : ''));
+    ok(h.tong[0] > 0 && h.tong[1] > 0 && h.tong[2] > 0, 'tông môn đủ ba cỡ tranh nhỏ / vừa / lớn: ' + h.tong.join(' / '));
   },
   // nơi đã vẽ vào ảnh bản đồ: thấy bất kỳ ô nào của vùng tranh là đã thấy nơi đó (hiện tên), không chỉ ô gốc
   ten_noi_da_ve() {

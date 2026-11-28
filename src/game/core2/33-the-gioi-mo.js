@@ -168,6 +168,8 @@ function ensureCounts(w){if(w.ens===1)return;const g=geoFor(w);const all=[];for(
       if(cand.length){conv(cand[Math.floor(R()*cand.length)],'tran');have++;continue;}const c=pickCell(D.cells,k);if(c<0)break;if(add(k,'tran',c))have++;else break;}}
   w.ens=1;}
 {const _sw=snapWorld;snapWorld=function(w){_sw(w);if(w&&w.regions){if(GEN_NEW&&!w.v2&&!w.ens)expandWorld(w);ensureCounts(w);if(w.sep!==4){for(const R0 of w.regions)for(const n of R0.nodes)delete n.cells;w.sep=4;}growPlaces(w);}};}
+// cỡ tranh (0..3) và ô neo tranh: sau khi chia lại ô đất theo tranh (tools/vung-theo-anh.js) cụm ô có hình tự do, cỡ tranh lấy từ veR
+function veR(n){return n.veR!=null?n.veR:({1:0,7:1,19:2,37:3}[placeCells(n).length]||0);}
 function placeCells(n){return n&&n.cells&&n.cells.length?n.cells:n?[nodeHex(n)]:[];}
 function canGoBack(){return false;}
 
@@ -207,7 +209,7 @@ function visCells(h,R){const g=geo();const e0=g.el[h];R*=1+Math.min(0.6,e0*0.07)
   return out;}
 // nơi đã vẽ thẳng vào ảnh bản đồ (O_ANH.ve): tranh trải rộng hơn ô gốc, nên thấy BẤT KỲ ô nào của vùng tranh là đã thấy nơi đó (hiện tên), không thì người chơi thấy nhà trong ảnh mà không có tên
 const VE_O={};let VE_S=null;function thayVe(n,M){M=M||VNOW;if(!VE_S)VE_S=new Set((typeof O_ANH!=='undefined'&&O_ANH.ve)||[]);if(!VE_S.has(n.id))return false;
-  let L=VE_O[n.id];if(!L){const R={1:0,7:1,19:2,37:3}[placeCells(n).length]||0;const P=placeCells(n);L=VE_O[n.id]=[...new Set(vungVe(nodeHex(n),R,n.type,0).concat(P,P.flatMap(c=>hexNb(c))))];} // vùng tranh + cụm ô + một vòng quanh (tranh nơi 1 ô rộng hơn ô gốc)
+  let L=VE_O[n.id];if(!L){const R=veR(n);const P=placeCells(n);L=VE_O[n.id]=[...new Set(vungVe(n.veHex!=null?n.veHex:nodeHex(n),R,n.type,0).concat(P,P.flatMap(c=>hexNb(c))))];} // vùng tranh + cụm ô + một vòng quanh (tranh nơi 1 ô rộng hơn ô gốc)
   for(const c of L)if(M[c])return true;return false;}
 function visR(){return senseR()*1.15/HEXW;}
 function sense(){const r=G.run,w=W();if(!r)return false;visLoad();const p=playerMapXY();const h=hexAt(p[0],p[1]);

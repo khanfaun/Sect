@@ -63,9 +63,8 @@ function mapTap(n,c,w,zf){const r=G.run;if(!r||r.scene)return;UI.hold=null;
     if(here){UI.mark=null;UI.sel=n?n.id:null;UI.cell=n?null:(UI.cell===c?null:c);render();return;}
     const g=geo(),walk=n?n.fog>=1:(g.reg[c]>=0&&terWalk(g.ter[c]));
     if(!walk){UI.mark=null;UI.sel=null;UI.cell=null;render();return;}
-    const k=n?'n'+n.id:'c'+c;
-    if(UI.mark&&UI.mark.k===k){UI.mark=null;UI.sel=null;UI.cell=null;if(n)ACT.go(n.id);else ACT.goCell(c);render();return;}
-    UI.mark={k,th:n?hexAt(...mapNode(n)):c};UI.sel=null;UI.cell=null;render();return;}
+    // chạm một lần: mở thẻ (có nút Đi tới + thời gian), không còn chạm hai lần để đi (người dùng 2026-11-28)
+    UI.mark=null;if(n){UI.sel=UI.sel===n.id?null:n.id;UI.cell=null;}else{UI.cell=UI.cell===c?null:c;UI.sel=null;}render();return;}
   // thu nhỏ hết cỡ: chạm đại khu vực nào thì hiện thẻ mô tả đại khu vực đó (không hiện quận, không chọn địa điểm)
   if(zf!=null&&zf<0.12){const k=c!=null?geo().reg[c]:-1;UI.sel=null;UI.cell=null;UI.pop=k>=0&&!(UI.pop&&UI.pop.k===k)?{k,wx:w[0],wy:w[1]}:null;render();return;}
   UI.pop=null;if(zf!=null&&zf<0.5)n=null;else if(!n&&c!=null){const at=nodeById(r.at);if(at&&at.wp&&nodeHex(at)===c)n=at;} // mức thấy quận: icon địa điểm đang ẩn nên chỉ xem quận
