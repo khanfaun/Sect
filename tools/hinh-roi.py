@@ -29,16 +29,17 @@ def tach_nen(a, giu_nho=0.002):
 
 def khu_xanh(a, al, k):
     """BƯỚC 2 — khử xanh, CHỈ trên phần đã giữ lại sau khi tách nền (al > 0):
-    điểm nửa trong: bỏ phần màu nền lẫn vào (unmix); dải mép ≤14 điểm ảnh và điểm nửa trong: kênh xanh không vượt đỏ
-    và không vượt trung bình đỏ-lam (mực sepia không có xanh lá); toàn hình: xanh không vượt hẳn đỏ/lam."""
-    con = al > 0
-    am = np.maximum(al, 0.05)[..., None]
-    col = np.where(con[..., None], np.clip((a - (1 - am) * k) / am, 0, 255), 0)
-    r, g, b = col[..., 0], col[..., 1], col[..., 2]
-    g = np.minimum(g, np.maximum(r, b) * 0.98 + 6)
-    mep = con & ((ndi.distance_transform_edt(al > 0.5) < 14) | (al < 0.98))
-    g = np.where(mep, np.minimum(np.minimum(g, r * 0.95), (r + b) / 2 + 6), g)
-    col[..., 1] = g
+    điểm đặc (al ≥ 0,98): kênh xanh không vượt hẳn đỏ/lam (mực sepia không có xanh lá);
+    điểm mép / nửa trong: lấy màu của điểm đặc gần nhất bên trong (không unmix, không hạ riêng kênh xanh -> không viền hồng tím),
+    độ mềm của mép do độ trong (al) đảm nhận."""
+    col = a.copy(); r, g, b = col[..., 0], col[..., 1], col[..., 2]
+    col[..., 1] = np.minimum(g, np.maximum(r, b) * 0.98 + 6)
+    dac = al >= 0.98
+    if dac.any():
+        _, (iy, ix) = ndi.distance_transform_edt(~dac, return_indices=True)
+        mep = (al > 0) & ~dac
+        col[mep] = col[iy[mep], ix[mep]]
+    col[al <= 0] = 0
     return col
 
 def tach_xanh(im, giu_nho=0.002):
