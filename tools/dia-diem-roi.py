@@ -34,6 +34,17 @@ TONG = ("a grand, majestic immortal cultivation sect: a large steep main mountai
         "PLUS several small floating rock islands drifting in the air around it, each carrying a pavilion or a small pagoda, some joined to the main peak by hanging chains or slender bridges; "
         "long horizontal bands of clouds cross the scene at different heights, drawn as crisp ink LINE-ART scroll clouds with curly outlined edges and flat cream fill exactly like the clouds in image 2 — "
         "NOT soft smoky mist, NOT airbrushed fog")
+
+# tông môn kiểu ảnh mẫu người dùng (2026-11-29): núi chính phủ kín điện các xếp tầng như một thành trên núi, bậc thang giữa;
+# đảo đá lơ lửng mang chùa tháp, thác nước đổ xuống từ mép đảo; xích sắt nối đảo với núi; mây cuộn nét quanh đỉnh
+TONG2 = ["a grand immortal sect: one large steep mountain whose whole upper half is densely covered by tiers of palace halls, pagodas and terraces like a city climbing the peak, "
+         "a long central stone stairway from a gateway at the foot to the great hall at the summit; behind and above it four small FLOATING rock islands with jagged hanging roots, "
+         "each crowned by a pagoda or palace, thin waterfalls pouring down from the islands' edges; a few pines on the slopes",
+         "a grand immortal sect on a steep peak: the great hall and a tall pagoda on top, many halls on stepped terraces down the slopes with stairways between them; "
+         "ONE large floating rock island above the peak carrying a palace, tied to the mountain by two long iron chains; "
+         "curly ink LINE-ART scroll clouds wrapping around the island and the summit (outlined curls with cream fill, not soft mist)",
+         "a grand immortal sect: a cluster of three steep peaks joined by bridges, palace halls and pagodas on every summit, a stairway up the middle peak, "
+         "two small floating islands with pavilions drifting beside the peaks with waterfalls falling from them, bands of line-art scroll clouds between the peaks"]
 THEM = ". Every gap inside and around the subject shows the same flat green background; there is NO white paper and NO white area anywhere"
 
 def nan_mau(im):
@@ -49,7 +60,25 @@ def nan_mau(im):
     a[..., :3] = a[..., :3] * (1 - w[..., None] * 0.6) + np.array(SANG_MAX, np.float32) * (w[..., None] * 0.6)
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
-if A[0] == 've':
+if A[0] == 'tong2':   # vẽ thử 3 biến thể tông môn theo mô tả ảnh mẫu (thêm tong-ref-*.png vào ảnh mẫu nếu có)
+    m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
+    xanh = 'work/dia-diem-roi/mau/nen-xanh.png'; Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
+    ref = [f for f in ('work/dia-diem-roi/mau/tong-ref-1.png', 'work/dia-diem-roi/mau/tong-ref-2.png') if os.path.exists(f)]
+    mau = ref + MAU[:3]
+    for f in mau: lo.up(f)
+    od = OD + 'tong2/'; os.makedirs(od, exist_ok=True)
+    for i, mo in enumerate(TONG2):
+        P = ("Image 1 is a blank flat green canvas. The other images are samples of an antique hand-painted Chinese fantasy world map (style references only). "
+             "On the green canvas paint ONE single isolated asset for that map: " + mo + ". SIZE: the largest and most magnificent piece. "
+             + CAM + ' ' + NET.replace('sample images 2 to 6', 'sample images') + ' ' + MAUSAC + " Centered, complete, nothing cut off, no ground plane around it, no scenery, no text, no frame" + THEM + '.')
+        w = m.wf('nen-xanh.png', P, 501 + i, f'tong2-{i}', img2=os.path.basename(mau[0]), res=1024)
+        for j, f in enumerate(mau[1:]):
+            k = str(40 + j); w[k] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {j + 3}'}}
+            w['8']['inputs'][f'images.image_{j + 3}'] = [k, 0]
+        xr = od + f'{i}-xanh.png'; lo.chay(w, xr)
+        nan_mau(hr.cat_sat(hr.tach_xanh(Image.open(xr)))).save(od + f'{i}.png'); print('tông môn', i, 'xong', flush=True)
+    print('HET', flush=True)
+elif A[0] == 've':
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
     xanh = 'work/dia-diem-roi/mau/nen-xanh.png'; Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
     for f in MAU: lo.up(f)
