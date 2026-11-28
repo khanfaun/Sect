@@ -161,8 +161,9 @@ STAT_IC['Hậu thiên khí vận']=['spark','jade'];
 
 TFX[0]={hi:'#ffb3a8',lo:'#3a0606',m1:'#c0392b',m2:'#6e1410',m3:'#9a2a20',dk:'#1e0404',gem:['#ffd0c8','#b01e1e','#3a0404'],acc:'#5a0e0e',glow:'rgba(160,20,20,.35)'};
 function tfAs1(t,fn){const sv=TFX[1];TFX[1]=TFX[0];try{return fn(Object.assign({},t,{tier:1}));}finally{TFX[1]=sv;}}
-talFrameSVG=function(t,id){if(!t||t.tier<0||t.tier===1)return '';if(t.tier===0)return tfAs1(t,x=>talFrameX(x,id));return talFrameX(t,id);};
-{const _tco=talCardOrn;talCardOrn=function(t){if(t.tier===1)return '';if(t.tier===0)return tfAs1(t,x=>_tco(x)).replace(/tcx1/g,'tcx0');return _tco(t);};}
+talFrameSVG=function(t,id){if(!t||t.tier<0)return ''; // Bình phàm (bậc 1) cũng có khung đồng (người dùng 2026-11-29)
+  if(t.tier===0)return tfAs1(t,x=>talFrameX(x,id));return talFrameX(t,id);};
+{const _tco=talCardOrn;talCardOrn=function(t){if(t.tier===0)return tfAs1(t,x=>_tco(x)).replace(/tcx1/g,'tcx0');return _tco(t);};}
 
 // thông tin NPC để xét điều kiện quan hệ
 function npcInfo(n){const r=G.run,w=W();const k=(w.rivals||[]).findIndex(x=>x.ten===n);if(k>=0){const rv=(r.rivals||[]).find(x=>x.i===k);return {g:w.rivals[k].g,realm:rv?rv.realm:r.realm,sect:w.rivals[k].s};}

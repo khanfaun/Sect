@@ -40,7 +40,10 @@ const GLYPH={
 const P2D={};function p2d(k){return P2D[k]||(P2D[k]=new Path2D(GLYPH[k]||GLYPH.tran));}
 const NODE_CAT={tran:'gold',thanh:'gold',tong:'acc',rung:'jade',nui:'jade',song:'jade',bien:'jade',hoang:'jade',thien:'acc',phe:'vio',dong:'vio',ma:'seal',sao:'seal',ai:'ink',linhdia:'acc',khoang:'vio',duoc:'jade',cho:'gold',ancu:'acc',dam:'jade',tutran:'acc',tuthanh:'acc',bicanh:'vio',dongthien:'vio',como:'seal',yeusao:'seal',ditich:'vio'};
 
-const HERO_IMG={};function heroImg(){const u=ASSET.hero.me;if(!u||typeof Image==='undefined')return null;if(!HERO_IMG[u]){const im=new Image();im.onload=()=>Map2.invalidate();im.src=u;HERO_IMG[u]=im;}return HERO_IMG[u];}
+const HERO_IMG={};function heroImg(){let u=ASSET.hero.me,cr=null;
+  // chân dung = ảnh nhân vật theo ngoại hình (giao-dien/NhanVatThien.jsx avatarHTML): cắt đúng vùng đầu-vai như .avd (doll3.css)
+  try{if(typeof ngoaiHinh==='function'&&window.anhI){const N=ngoaiHinh();const k=N.nu?'de-tu-1':N.anh;const v=window.anhI(k);if(v){u=v;cr=N.nu?[0.353,0.0176,0.294]:[0.3415,0.0895,0.317];}}}catch(e){}
+  if(!u||typeof Image==='undefined')return null;if(!HERO_IMG[u]){const im=new Image();im.onload=()=>Map2.invalidate();im.src=u;HERO_IMG[u]=im;}HERO_IMG[u].cr=cr;return HERO_IMG[u];}
 const ENT_GLYPH={thutrieu:'paw',di:'star',tuantra:'shield',thienkieu:'medal',truysat:'sword',khach:'walk'};const ICPATH={};function icPath(k){return ICPATH[k]||(ICPATH[k]=new Path2D(ICP[k]));}
 function entCol(t,C){return ['thutrieu','truysat'].includes(t)?C.seal:t==='di'?C.vio:t==='thuong'?C.gold:C.acc;}
 function avLetter(name){const w=String(name||'?').trim().split(/\s+/);return (w[w.length-1]||'?')[0].toUpperCase();}
@@ -103,7 +106,7 @@ const Map2=(()=>{
   function center(){const r=G.run;if(!r)return;const w0=playerXY(),p=mapXY(r.region,w0[0],w0[1]);cam.x=p[0];cam.y=p[1];cam.follow=true;cam.reg=r.region;clampCam();dirty=true;}
   function zAt(f){const m=zMin();return clamp(m*Math.pow(ZREF/m,f),zFloor(),ZMAX);}
   function zoomOutAll(){wide=true;cam.z=zFloor();cam.follow=false;cam.x=WORLD_W/2;cam.y=WORLD_H/2;clampCam();dirty=true;}
-  function locate(){cam.z=zAt(0.53);center();dirty=true;}
+  function locate(){cam.z=ZMAX;center();dirty=true;} // nút định vị: về người chơi, phóng to hết cỡ (người dùng 2026-11-29)
   function focus(x,y){const p=mapXY(clamp(Math.floor(x/1000),0,4),x,y);cam.x=p[0];cam.y=p[1];cam.follow=false;clampCam();dirty=true;}
   function zoom(f,sx,sy){const z0=cam.z;if(f<1&&cam.z<=zMin()*1.001&&!wide)bump();cam.z=clamp(cam.z*f,zFloor(),ZMAX);if(sx!=null){const wx=(sx-W0/2)/z0+cam.x,wy=(sy-VCY)/z0+cam.y;cam.x=wx-(sx-W0/2)/cam.z;cam.y=wy-(sy-VCY)/cam.z;cam.follow=false;}clampCam();dirty=true;}
   const SX=x=>(x-cam.x)*cam.z+W0/2,SY=y=>(y-cam.y)*cam.z+VCY;
@@ -412,17 +415,16 @@ const Map2=(()=>{
     UI._mapImN=0;UI._mapBadgeN=0;UI._mapVeN=0;for(const k in NPOS)delete NPOS[k];
     if(showIc)for(const R0 of w.regions)for(const n of R0.nodes){const k=R0.k;if(n.fog<1)continue;if(HT[n.type])continue;const [nx,ny]=mapNode(n);let x=SX(nx),y=SY(ny);if(x<-60||y<-60||x>W0+60||y>H0+60)continue;const under=OCC.has(n.id);const sN=s0;
       const sure=n.fog>=2||n.memory;const old=n.fog>=2&&n.seenT>=0&&w.t-n.seenT>HY;NPOS[n.id]=[x,y+s0/2+(under?5:3)+(CFG.font==='m'?14:17)+(old&&!under?14:0),y-sN*0.95];const ruin=(n.vstate||'ok')==='ruin'&&n.fog>=2;const sel=UI.sel===n.id;
-      const col=C[NODE_CAT[n.type]||'ink'];
-      
+      const col=C[NODE_CAT[n.type]||'ink'];let dau=null;
       // nơi đã vẽ thẳng vào ô ảnh bản đồ (O_ANH.ve, tools/quan-ve.py): không chồng ảnh rời / huy hiệu, chỉ vòng chọn + tên
-      if(sure&&!ruin&&oVe(n)){const ft=mapFoot(n);x=SX(ft.x);y=SY(ft.y);UI._mapVeN=(UI._mapVeN||0)+1;const rr=dauNoi(n,x,y,DC[dangerTag(n)],sel);y+=rr*2-s0/2+2;}
+      if(sure&&!ruin&&oVe(n)){const ft=mapFoot(n);x=SX(ft.x);y=SY(ft.y);UI._mapVeN=(UI._mapVeN||0)+1;const rr=dauNoi(n,x,y,DC[dangerTag(n)],sel);dau=[x,y,rr];y+=rr*2-s0/2+2;}
       else{const ik=sure?mapKey(n,ruin):null,im=ik&&mapIc(ik);
         if(im){const ft=mapFoot(n),a0=hexCenter(n.hex),sz=sN/0.97*im.naturalWidth/64,fy=SY(a0[1])+sz/2,dg=dangerTag(n);x=SX(a0[0]); // tâm ảnh = tâm ô gốc (tools/dd2-comfy.py)
           ctx.save();if(old)ctx.globalAlpha=0.72;
           
           if(sel&&lv>0){ctx.shadowColor=C.gold;ctx.shadowBlur=10;}ctx.globalCompositeOperation=UI.mapBlend||'source-over';ctx.drawImage(im,x-sz/2,fy-sz,sz,sz);x=SX(ft.x);ctx.restore();UI._mapImN=(UI._mapImN||0)+1;}
         else{badge(x,y,sN,ruin?C.ink3:(sure?DC[dangerTag(n)]:col),sure?(ruin?'ruin':n.type):'?',{hollow:!sure,dash:!sure,sel});UI._mapBadgeN=(UI._mapBadgeN||0)+1;}}if(under){if(CFG.names)bangTen(n.name,SX(nx),SY(ny)+s0/2+5,{s:CFG.font==='m'?12:14});continue;}
-      if(n.dp&&n.fog>=3){ctx.beginPath();ctx.arc(x+s0/2-1,y-s0/2+1,4,0,6.3);ctx.fillStyle=C.jade;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();}
+      if(n.dp&&n.fog>=3){ctx.beginPath();if(dau)ctx.arc(dau[0]+dau[2]*0.78,dau[1]-dau[2]*0.78,Math.max(3,dau[2]*0.32),0,6.3);else ctx.arc(x+s0/2-1,y-s0/2+1,4,0,6.3);/* chấm xanh ngọc: khai được động phủ */ctx.fillStyle=C.jade;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();}
       if(n.grave&&n.fog>=1){ctx.fillStyle=C.ink2;ctx.fillRect(x-s0/2-2,y-s0/2-2,5,7);}
       if(QN.has(n.id)){const T=oVe(n)?tamTranh(n):null,qx=x+Math.max(10,HEXW*z*0.55),qy=T?Math.max(SY(T[0])+HEXW*z*0.9,y-HEXW*z*0.3):y-s0*0.1;const qk=QN.get(n.id),ik=mapIc('map-ev-'+qk[1]),sz=Math.max(26,HEXW*z*1.05);if(ik){const im=ik,r0=im.naturalWidth/im.naturalHeight,w0=r0>=1?sz:sz*r0,h0=r0>=1?sz/r0:sz;ctx.drawImage(im,qx-w0*0.2,qy-h0,w0,h0);}coNv(qx+sz*0.75,qy,Math.max(24,HEXW*z*1.0),qk[0],tt0);}
       if(CFG.notes&&notes[n.id]){ctx.beginPath();ctx.arc(x-s0/2+1,y+s0/2-1,4.5,0,6.3);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.paper;ctx.lineWidth=1.5;ctx.stroke();}
@@ -455,7 +457,7 @@ const Map2=(()=>{
         for(let k=0;k<3;k++){const q=((p*2.4)+k/3)%1;ctx.beginPath();ctx.arc(x,y,rr+q*rr*2.6,0,6.3);ctx.strokeStyle=`rgba(${C2},${(1-q)*0.8*fa})`;ctx.lineWidth=2.5*(1-q)+0.5;ctx.stroke();}
         const rg=ctx.createRadialGradient(x,y,rr*0.5,x,y,rr*2.4);rg.addColorStop(0,`rgba(${C3},${0.6*fa})`);rg.addColorStop(1,`rgba(${C3},0)`);ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,rr*2.4,0,6.3);ctx.fill();ctx.restore();}else UI.lvGlow=null;}
       {const tg=talGrad(ctx,x,y,rr+3.5,playerTal());ctx.beginPath();ctx.arc(x,y,rr+(tg?3.5:2.5),0,6.3);ctx.fillStyle=tg||C.seal;ctx.fill();}ctx.beginPath();ctx.arc(x,y,rr,0,6.3);ctx.fillStyle=C.paper;ctx.fill();
-      const hi=heroImg();if(hi&&hi.complete&&hi.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,rr,0,6.3);ctx.clip();ctx.drawImage(hi,x-rr,y-rr,rr*2,rr*2);ctx.restore();}
+      const hi=heroImg();if(hi&&hi.complete&&hi.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,rr,0,6.3);ctx.clip();if(hi.cr){const W_=hi.naturalWidth,H_=hi.naturalHeight,c=hi.cr;ctx.drawImage(hi,c[0]*W_,c[1]*H_,c[2]*W_,c[2]*H_,x-rr,y-rr,rr*2,rr*2);}else ctx.drawImage(hi,x-rr,y-rr,rr*2,rr*2);ctx.restore();}
       else{ctx.fillStyle=C.ink;ctx.font=`500 ${Math.round(rr*1.05)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(avLetter(r.ten),x,y+1);}
 }
     // thẻ chú thích gắn theo địa điểm / đại khu vực: bám vị trí trên bản đồ, nằm trên icon, hết chỗ thì xuống dưới

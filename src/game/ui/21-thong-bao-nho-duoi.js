@@ -24,7 +24,7 @@ ACT.devOpen=()=>{UI.panel=null;UI.modal={k:'dev'};};
 // ----- máu thấp: rìa màn hình nhấp nháy u ám chậm rãi; thoát mức đỏ hoặc hết trọng thương: thở phào màu xanh -----
 function hpRatio(){const r=G.run;if(!r)return 1;const sc=r.scene;if(sc&&sc.type==='combat'&&sc.units){const me=sc.units.find(u=>u.isMain);if(me)return me.hp/Math.max(1,me.max);}return r.hp/Math.max(1,S().maxHp);}
 function edgeHeal(){UI.healT=performance.now()+2600;}
-setInterval(()=>{if(!G.run||G.screen!=='map'){UI.lowPrev=null;UI.injPrev=null;return;}const now=performance.now();
+setInterval(()=>{if(!G.run||G.screen!=='map'){UI.lowPrev=null;UI.injPrev=null;UI.healT=0;const e0=document.getElementById('lowfx');if(e0&&e0.dataset.s){e0.dataset.s='';e0.className='';}return;}const now=performance.now(); // rời bản đồ (chết, luân hồi, màn đầu): xoá hiệu ứng, không để viền đỏ/xanh đọng lại
   const low=hpRatio()<=0.2||(UI.devLow&&now<UI.devLow);const inj=injured();
   if(UI.lowPrev&&!low)edgeHeal();if(UI.injPrev&&!inj)edgeHeal();UI.lowPrev=low;UI.injPrev=inj;
   const el=document.getElementById('lowfx')||(()=>{const d=document.createElement('div');d.id='lowfx';document.body.appendChild(d);return d;})();

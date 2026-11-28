@@ -35,4 +35,4 @@ export function avatarHTML() {
   if (N.nu) return `<span class="avd nu"><span class="doll3 av-doll"><img class="nu-i" src="${I('de-tu-1')}" alt=""></span></span>`;
   return `<span class="avd t-${N.hien}"><span class="doll3 av-doll" data-tuoi="${N.hien}"><span class="nvk"><img src="${I(N.anh) || I(MAC.anh)}" alt=""></span></span></span>`;
 }
-if (typeof window !== 'undefined') window.avatarMe = avatarHTML; // PS là Proxy đọc theo tên toàn cục, nên gắn vào window
+if (typeof window !== 'undefined') { window.avatarMe = avatarHTML; window.anhI = I; } // anhI: mã bản đồ (ui/05 heroImg) lấy đúng ảnh chân dung // PS là Proxy đọc theo tên toàn cục, nên gắn vào window

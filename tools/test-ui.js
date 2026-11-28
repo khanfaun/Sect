@@ -117,6 +117,21 @@ const TESTS = {
     ok(h.nthieu === 0, 'nơi đã vẽ ở vùng đã mở đều đã biết (' + h.mo + ' nơi; chưa biết: ' + h.thieu.join(',') + ')');
     console.log('   z', h.z);
   },
+  // sửa 2026-11-29: nút định vị phóng to hết cỡ về người chơi; hiệu ứng máu thấp không đọng khi rời bản đồ; khung Bình phàm; icon người chơi = chân dung
+  async sua_1129(p) {
+    await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(300);
+    const z = await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoomOutAll(); ACT.center(); return { z: Map2.cam.z, zmax: Map2.zmax }; });
+    ok(z.z === z.zmax, 'nút định vị: phóng to hết cỡ (' + z.z + ' / ' + z.zmax + ')'); await p.waitForTimeout(800); await shot(p, 'dinh-vi');
+    await ev(p, () => { UI.devLow = performance.now() + 60000; }); await p.waitForTimeout(700);
+    const a = await ev(p, () => (document.getElementById('lowfx') || {}).className || '');
+    await ev(p, () => { G.screen = 'title'; render(); }); await p.waitForTimeout(700);
+    const b = await ev(p, () => (document.getElementById('lowfx') || {}).className || '');
+    ok(a === 'low' && b === '', 'hiệu ứng máu thấp tắt khi rời bản đồ (trên bản đồ: ' + a + ', màn đầu: "' + b + '")');
+    await ev(p, () => { UI.devLow = 0; G.screen = 'map'; render(); });
+    ok(await ev(p, () => talFrameSVG({ tier: 1 }, 'x').includes('<svg')), 'Bình phàm có khung chân dung');
+    const hi = await ev(p, () => { const h = heroImg(); return { cr: !!(h && h.cr), src: h ? h.src.slice(-30) : '' }; });
+    ok(hi.cr && /nv-|anh-nv|de-tu/.test(hi.src), 'icon người chơi trên bản đồ dùng ảnh chân dung (' + hi.src + ')');
+  },
   // điểm sự kiện (core2/92): dấu chấm than trên bản đồ, chạm một lần mở thẻ có nút Đi tới (không chạm hai lần); tên chỉ cho tông môn / thành / trấn
   async diem_su_kien(p) {
     await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(300);
