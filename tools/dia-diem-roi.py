@@ -30,8 +30,6 @@ elif A[0] == 'ghep':
             if not os.path.exists(p): continue
             h = Image.open(p); w = int(x['w'] * S); h = h.resize((w, max(1, int(w * h.height / h.width))), Image.LANCZOS)
             px, py = int((x['x'] - x0) * S - w / 2), int((x['y'] - y0) * S - h.height)
-            A_ = np.asarray(h)[..., 3].astype(np.float32) / 255; sh = Image.new('RGBA', nen.size, (0, 0, 0, 0))   # bóng đổ sát hình
-            sh.paste(Image.new('RGBA', h.size, (35, 22, 10, 255)), (px + max(1, int(w * 0.015)), py + max(1, int(w * 0.012))), Image.fromarray((A_ * 110).astype(np.uint8)))
-            nen = Image.alpha_composite(nen, sh.filter(ImageFilter.GaussianBlur(max(1.2, w * 0.012))))
+            # không bóng đổ (người dùng 2026-11-29)
             l = Image.new('RGBA', nen.size, (0, 0, 0, 0)); l.paste(h, (px, py)); nen = Image.alpha_composite(nen, l)
         nen.convert('RGB').save(OD + f'ghep-{ban}.jpg', quality=90); print('ghép', ban, flush=True)
