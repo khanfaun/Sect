@@ -36,6 +36,8 @@ description: Vẽ địa điểm (tông môn, thành, trấn, nơi nhỏ) thẳn
 
 - Cập nhật 2026-11-28: vùng khoanh cọ mềm TRẮNG ĐẶC 100% (viền mềm ~N/160 đ.ả), hình elip có lồi lõm ngẫu nhiên; mép ghép hẹp (rong = 3% khung). Lời tả nét cọ đậm + `KM_L=0` (không kéo sáng) — trước đó nét mờ nhạt do mép nhoè rộng, lời tả "fine/faded" và ghép kéo sáng. Vẽ lại: tông môn / thành 90%, nơi nhỏ 75% (90% hay xoá trắng). Mặt nạ theo hình vector đã thử, bỏ (tông môn thưa nhạt). Klein vẽ theo phác: 58 giây, kiểu game — không dùng.
 
+- Cập nhật 2026-11-28 tối (người dùng chê nơi bám vách đá / chỉ vẽ một nửa): KHÔNG cho tiền cảnh che nữa (vẽ trọn); nơi dốc/vách (`pm.do_doc` > 0,3) phác thêm nền đá kè (`pm.nen_ke`); đầm trên vách → am cư; lời tả "complete, on flat ground or a stone terrace". `CHE=1` trở lại cách cũ. Soát bằng `tools/soat-luoi.py <q> <thư mục>` (lưới kết quả ghi khung/loại/id), lỗi logic: bám vách, che nửa, trên mặt nước, sai loại, trống/chỉ cây/chỉ cổng. Vẽ lại: `tools/xoa.py q k` rồi `SEED=… DN=… XUAT=0 python tools/quan-phac.py q ve <id>`, cuối đợt `xuat_ve(q)`. `O_ANH.ve` lấy theo cờ `ra/done-<k>` (`da_ve`).
+
 ## Vẽ cả quận (cách cũ, chỉ Klein)
 1. Dọn `work/quan-<q>/ra` cũ, `cp nen.png lam.png`.
 2. `python tools/quan-ve-lo.py <q> [id ...]`: tông môn trước (Klein + 2 ảnh mẫu `qv5-ref-tong-1/2.png`, rồi Qwen 8 bước vẽ lại 60%, khung 1280), rồi thành (khung 768), nơi 1 ô (khung 640, cỡ tranh 1,6 = `VE_LUAT.co`) — đều chỉ Klein + 2 ảnh mẫu. Gọi thẳng ComfyUI ở 127.0.0.1:8000; mỗi nơi ~20–60 giây.

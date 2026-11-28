@@ -42,7 +42,7 @@ m.P_VB = _PV(m.P_VB)
 for t_ in ('yeusao', 'sao', 'ma', 'thien'): pm.MAU.setdefault(t_, pm.MAU['bicanh'])  # ve_k cần lời tả (chỉ ghi vào wf phụ)
 P = lambda t: ("Image 1 is a piece of an antique hand-painted Chinese fantasy world map. Paint into it " + TA[t] + ", following the composition already blocked in on the map "
                "(the positions, sizes and shapes of every building, wall, tower, tree and rock). Painted in exactly the map's own style: bold confident brush strokes with thick dark brown-black ink outlines and strong dark ink wash shading on roofs, cliffs and shadows, "
-               "as dark, heavy and high-contrast as the trees and mountains of the map, warm sepia, ochre and grey-green tones; not a thin technical line drawing, not pale. Seen from the front and above like the map, not isometric. Trees and rocks in front stay in front. "
+               "as dark, heavy and high-contrast as the trees and mountains of the map, warm sepia, ochre and grey-green tones; not a thin technical line drawing, not pale. Seen from the front and above like the map, not isometric. Every building is drawn complete and whole, standing on flat ground or on a flat stone terrace cut into the slope, never clinging to a vertical cliff face, never cut off or half hidden. "
                "Keep everything outside it exactly as it is. No text, no circles, rings or map markers.")
 
 def m_tong_17(box, goc_size):
@@ -75,10 +75,15 @@ def lam_mot(q, n, k, che_do, seed):
     mk = np.asarray(Image.open(d + f'ra/qv{q}-v{k}-mn.png').convert('L'), np.float32) / 255
     ys, xs = np.nonzero(mk > 0.5); bw, bh = xs.max() - xs.min(), ys.max() - ys.min(); box = (xs.min() + bw * 0.12, ys.min() + bh * 0.1, xs.max() - bw * 0.12, ys.max() - bh * 0.06)  # bố cục nằm hẳn trong lõi vùng khoanh
     blob, chan = pm.tien_canh(goc)
+    if t == 'dam' and os.environ.get('CHE', '0') != '1' and pm.do_doc(goc, box) > 0.3: t = 'ancu'; print('   đầm trên vách / dốc: vẽ thành am cư (nhà sàn bám vách là vô lý)', flush=True)
     if t == 'tong' and n['id'] == 17: lop = m_tong_17(box, N)
     else:
         mau = lambda b: pm.MAU.get(t, pm.MAU['phe'])(b, None); box = pm.ne_tien_canh(goc, mau, box, chan, mk); lop = mau(box)   # né tiền cảnh
         if pm.ti_le_che(lop, chan, N) > 0.45: chan = np.zeros_like(chan); blob = np.zeros_like(blob); print('   nằm lọt trong rừng: vẽ thành khoảng trống, không cho cây che', flush=True)
+    if os.environ.get('CHE', '0') != '1':   # người dùng 2026-11-28: công trình phải vẽ TRỌN, không để tiền cảnh che mất một nửa
+        chan = np.zeros_like(chan); blob = np.zeros_like(blob)
+        doc = pm.do_doc(goc, box)
+        if t != 'tong' and doc > 0.3: lop = pm.nen_ke(box) + lop; print(f'   nơi dốc / vách ({doc:.2f}): phác nền đá kè phẳng làm chỗ đứng', flush=True)
     phac = pm.ve_lop(goc, lop, chan)
     loi = ndi.gaussian_filter(ndi.binary_erosion(mk > 0.9, iterations=max(4, N // 80)).astype(np.float32), 3)[..., None]   # chỉ dán phác vào lõi đặc: mép vùng khoanh LanPaint giữ ảnh vào -> sót nét phác
     phac = Image.fromarray((np.asarray(goc, np.float32) * (1 - loi) + np.asarray(phac, np.float32) * loi).astype(np.uint8)); phac.save(d + f'ra/qv{q}-v{k}-phac.png')
@@ -96,6 +101,7 @@ def lam_mot(q, n, k, che_do, seed):
     sau = Image.open(d + 'lam.png').convert('RGB').crop((v['x'], v['y'], v['x'] + N, v['y'] + N))
     o = Image.new('RGB', ((c[2] - c[0]) * 3 + 20, c[3] - c[1]), 'white'); o.paste(goc.crop(c), (0, 0)); o.paste(phac.crop(c), (c[2] - c[0] + 10, 0)); o.paste(sau.crop(c), (2 * (c[2] - c[0]) + 20, 0)); o.save(d + f'so-{k}.png')
     open(d + f'ra/done-{k}', 'w').write(str(round(tg)))
+    if os.environ.get('CHE', '0') != '1': open(d + f'ra/moi-{k}', 'w').write('1')   # vẽ theo cách mới (trọn, có nền kè)
     return tg
 
 if __name__ == '__main__':
@@ -108,7 +114,9 @@ if __name__ == '__main__':
         k = KCO.get(n['id']) or max([99, *KCO.values()]) + 1; KCO[n['id']] = k
         if che_do == 've' and os.path.exists(d + f'ra/done-{k}'): continue
         if che_do == 've' and os.environ.get('HAN') and time.time() + (90 if n['t'] == 'tong' else 40) > float(os.environ['HAN']): print('HẾT GIỜ, dừng trước', n['t'], n['id'], flush=True); open(d + 'ra/het-gio', 'w').write('1'); break
-        tg = lam_mot(q, n, k, che_do, int(os.environ.get('SEED', 900)) + k); T.append((n['t'], n['id'], k, round(tg)))
+        try: tg = lam_mot(q, n, k, che_do, int(os.environ.get('SEED', 900)) + k)
+        except ValueError as e: print(f'BỎ QUA {n["t"]} id {n["id"]} khung {k}: vùng vẽ trống (lọt trong vùng nơi khác)', flush=True); open(d + 'bo-qua.txt', 'a').write(f'{n["id"]} {k} {n["t"]}' + chr(10)); continue
+        T.append((n['t'], n['id'], k, round(tg)))
         print(f'[{i + 1}/{len(ds)}] {n["t"]} id {n["id"]} khung {k}: {tg:.0f}s', flush=True)
-    if che_do == 've': m.xuat_ve(q)
+    if che_do == 've' and os.environ.get('XUAT', '1') != '0': m.xuat_ve(q)
     print('TỔNG', round(time.time() - t_all), 's; Qwen', sum(x[3] for x in T), 's;', json.dumps(T, ensure_ascii=False))

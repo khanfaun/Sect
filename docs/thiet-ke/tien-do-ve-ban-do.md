@@ -1,46 +1,47 @@
 # Tiến độ vẽ địa điểm vào bản đồ
 
-Cập nhật: 2026-11-28 lúc 3h30 (đã dừng mọi tiến trình vẽ lúc 3h28).
+Cập nhật: 2026-11-28, 20h50. **Đã vẽ xong toàn bản đồ:** 385/386 nơi (30 quận, 0–29) nằm trong ô ảnh và trong `O_ANH.ve`.
 
 Cách vẽ, quy trình và bẫy: xem skill `.claude/skills/ve-dia-diem-ban-do` và `docs/thiet-ke/ve-dia-diem-ban-do.md`.
 
-## Đã vẽ (30 quận, đánh số 0–29)
+## Còn lại
 
-| Quận | Số nơi | Trạng thái |
-|---|---|---|
-| 5, 6, 7 | 17 / 19 / 6 | Xong (phiên trước) |
-| 8 | 14 | Xong, không lỗi |
-| 9 | 8 | Xong (đã vẽ lại di tích 160) |
-| 10 | 13 | Xong (di tích 177 vẽ lại vẫn thưa, tạm chấp nhận) |
-| 11 | 17 | Xong (đã vẽ lại tông môn 118 ở 80%, linh địa 130, trấn 179 và 182) |
-| 12 | 3 | Xong |
-| 13 | 25 | Xong (đã vẽ lại tông môn 218 ở 70%, cổ mộ 261, đầm 226) |
-| 14 | 13 | Xong, không lỗi |
-| 15 | 4 | Xong, còn 1 lỗi (xem dưới) |
-| 16 | 10 | Xong, không lỗi |
-| 17 | 20 | Đã vẽ cả 20, còn 3 lỗi (xem dưới) |
-| 18 | 10 | **Dở**: đã vẽ 9/10; còn thiếu động thiên 334 và 2 lỗi |
+- **Động thiên 466 (quận 27):** không vẽ. Vùng tranh của nó nằm lọt trong vùng của nơi khác, nên game vẫn dùng ảnh rời cho nơi này. Muốn vẽ thì phải dời nó trong bố cục (`DD_BOCUC`).
+- **Hơi yếu nhưng chấp nhận được:**
+  - Tông môn 214 (quận 17) và 318 (quận 19): thưa.
+  - Yêu sào 436 (quận 29): ra một sân có tường bao.
+  - Thành 236 (quận 13): sát mép nước.
+  - Di tích 177 (quận 10): thưa.
 
-Còn lại chưa vẽ: quận 0, 1, 2, 3, 4, 19–29 (khoảng 230 nơi, ước tính 1,5–2 giờ máy, cộng thời gian soát và vẽ lại).
+## Rà soát toàn bộ (người dùng yêu cầu 2026-11-28)
 
-## Nơi hỏng cần vẽ lại (lệnh: `python tools/xoa.py <q> <khung>` rồi `SEED=<khác> [DN=…] python tools/quan-phac.py <q> ve <id>`)
+Tiêu chí logic người dùng đặt ra:
+- Công trình không được bám lơ lửng trên vách đá dựng đứng.
+- Công trình không được chỉ vẽ một nửa (bị tiền cảnh che hoặc bị cắt).
 
-- Quận 15, khung 102, tu trấn 260: ra cái cây. Đã thử 75% và 60%, lần nào cũng ra cây; có thể phải sửa bản phác hoặc lời tả.
-- Quận 17, khung 100, tông môn 214: trống (chỉ có mảng giấy trắng) → vẽ lại với `DN=0.7`.
-- Quận 17, khung 102, tông môn 212: trống → `DN=0.7`.
-- Quận 17, khung 115, trấn 275: ra đá và cây, không có nhà.
-- Quận 18, khung 105, trấn 331: mảng trắng nhoè, gần như trống.
-- Quận 18, khung 106, phế tích 335: ra vòng mực đen xoáy.
+Ngoài ra loại các nơi: trống, chỉ ra cây hoặc cổng, nằm trên mặt nước, vẽ sai loại.
 
-## Kinh nghiệm phiên này
+- **Cách vẽ mới (mặc định từ quận 21):**
+  - Không cho tiền cảnh che: công trình luôn vẽ trọn.
+  - Nơi dốc hoặc vách (`do_doc` > 0,3) thì phác thêm nền đá kè phẳng (`nen_ke`).
+  - Đầm nằm trên vách thì đổi thành am cư.
+  - Lời tả thêm ý "vẽ trọn, đứng trên đất bằng hoặc nền kè".
+  - Bật lại cách cũ bằng `CHE=1`. Nơi vẽ bằng cách mới có cờ `ra/moi-<k>`.
+- **Đợt 1:** vẽ lại 101 nơi, gồm:
+  - Mọi nơi vẽ bằng cách cũ ở quận 5–20 có `do_doc` > 0,3 (`tools/tim-vach.py`), trừ tông môn.
+  - Các nơi hỏng ghi lại trong lúc soát từng quận.
+- **Đợt 2:** vẽ lại 18 nơi còn hỏng sau khi soát lại cả 30 quận bằng `tools/soat-luoi.py` (lưới ảnh kết quả có ghi số khung, loại, id).
+- **Đã sửa:** `O_ANH.ve` trước đây bỏ sót các loại đầm, động, yêu sào, ma, thiên (đã vẽ mà game vẫn chồng ảnh rời lên). Giờ danh sách lấy từ các cờ `ra/done-<k>` (`da_ve` trong quan-ve.py).
 
-- Tông môn trên đất bằng hoặc đất trống ở 90% hay bị xoá sạch, hoặc chỉ còn mây. Hạ xuống 70–80% (`DN=0.7`) thì ra đủ quần thể.
-- Nơi nhỏ thỉnh thoảng chỉ ra một cái cây dù bản phác có nhà; hạ % chưa chắc sửa được.
-- Công cụ phiên này:
-  - `tools/chay-lo.sh` chạy lần lượt các quận, dừng khi tới hạn giờ `HAN` (giây epoch).
-  - `tools/quan-phac.py` cũng đọc `HAN`: không bắt đầu ảnh mới nếu không kịp xong trước hạn.
-  - `tools/xoa.py` xoá vùng của khung về nền.
-  - `tools/soat.py` ghép ảnh soát trước | sau.
-  - `tools/bocuc-q5.sh` cập nhật `BO_CUC_Q5`.
-- Vẽ lại song song với lô được (ComfyUI tự xếp hàng), nhưng sau đó nên chạy lại `xuat_ve(q)` cho các quận đã vẽ lại, để bảng ô ảnh không bị ghi đè lẫn nhau.
-- Quận 18: chạy tiếp bằng `python tools/quan-phac.py 18 ve` (đã xoá cờ `het-gio`). Nơi đã có `done-<k>` sẽ được bỏ qua.
+## Kinh nghiệm
+
+- Tông môn, thành trên đất bằng hoặc đất trống ở 90% hay bị xoá trắng: hạ xuống 70–80% (`DN=0.7`).
+- Nơi nhỏ chỉ ra cây, cổng hoặc trống: vẽ lại với hạt giống khác ở 60–75%.
+- Công cụ:
+  - `tools/chay-lo.sh` chạy nhiều quận, dừng theo hạn giờ `HAN`.
+  - `tools/xoa.py` xoá vùng về nền.
+  - `tools/soat-luoi.py` tạo lưới ảnh soát.
+  - `tools/tim-vach.py` đo độ dốc nơi đã vẽ.
+  - `tools/bocuc-q5.sh` cập nhật bài kiểm tra.
+- Vẽ lại hàng loạt: đặt `XUAT=0` để không xuất ô ảnh sau mỗi nơi, cuối đợt chạy `xuat_ve(q)` cho từng quận.
+- Nơi có vùng vẽ trống (lọt trong vùng nơi khác) được bỏ qua và ghi vào `work/quan-<q>/bo-qua.txt`.

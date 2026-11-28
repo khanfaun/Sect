@@ -261,3 +261,21 @@ def m_dam(box, rnd):
     return [(y1, f)]
 
 MAU.update({'tong': m_tong, 'dong': m_khoang, 'cho': lambda b, r: m_tran(b, r), 'duoc': m_am_cu, 'dam': m_dam})
+
+
+def do_doc(goc, box):
+    """Tỉ lệ mực tối có vân (vách đá, sườn núi) ở nửa dưới bố cục: cao = nơi không có đất bằng để đứng."""
+    g = np.asarray(goc.convert('L'), np.float32); x0, y0, x1, y1 = [int(v) for v in box]; ym = (y0 + y1) // 2
+    c = g[ym:y1, x0:x1]; tex = ndi.gaussian_filter(np.abs(c - ndi.gaussian_filter(c, 2)), 3)
+    return float(((ndi.gaussian_filter(c, 3) < 150) | (tex > 7)).mean()) if c.size else 0.0
+
+def nen_ke(box):
+    """Nền đá kè phẳng dưới cả cụm (bậc thềm đẽo vào vách): mặt bằng sáng + tường kè đá, vẽ đầu tiên (xa nhất)."""
+    x0, y0, x1, y1 = box; W = x1 - x0; H = y1 - y0; top = y1 - H * 0.3; bot = y1 + H * 0.06
+    def f(d):
+        d.polygon([(x0 - W * 0.04, top), (x1 + W * 0.04, top), (x1 + W * 0.08, top + H * 0.2), (x0 - W * 0.08, top + H * 0.2)], fill=(222, 205, 170), outline=MUC)
+        d.polygon([(x0 - W * 0.08, top + H * 0.2), (x1 + W * 0.08, top + H * 0.2), (x1 + W * 0.02, bot), (x0 - W * 0.02, bot)], fill=DA, outline=MUC)
+        for i in range(1, 9):
+            xx = x0 - W * 0.06 + (W * 1.12) * i / 9; d.line((xx, top + H * 0.2, xx - W * 0.01, bot), fill=MUC, width=1)
+        d.line((x0 - W * 0.05, (top + H * 0.2 + bot) / 2, x1 + W * 0.05, (top + H * 0.2 + bot) / 2), fill=MUC, width=1)
+    return [(top - 1, f)]

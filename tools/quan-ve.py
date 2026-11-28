@@ -8,7 +8,7 @@
 #   python tools/quan-ve.py xuat <quận>        -> cắt ô ảnh src/assets/ban-do/o/<mức>/<x>-<y>.webp + bảng O_ANH (core2/03d-o-anh.js)
 #
 # Toạ độ: mức 2 = 3 điểm ảnh / đơn vị thế giới (bản đồ ảo 10668×6000), mức 1 = 1,5, mức 0 = 0,75. Ô ảnh 512.
-import json, os, sys, subprocess, math
+import json, os, sys, subprocess, math, glob
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 from scipy import ndimage as ndi
@@ -508,6 +508,13 @@ def xuat_ve(q, k=999):
     xuat(q, d + 'bocuc-ve.json')
 
 # ---------- cắt ô ảnh ----------
+def da_ve(q):
+    d = f'work/quan-{q}/ra/'; o = set()
+    for f in glob.glob(d + 'v*.json'):
+        k = os.path.basename(f)[1:-5]
+        if k.isdigit() and os.path.exists(d + f'done-{k}'): o.add(json.load(open(f))['id'])
+    return o
+
 def xuat(q, bc=None):
     d = D(q); B = json.load(open(bc or d + 'bocuc.json', encoding='utf-8')); K = B['K']
     lam = Image.open(d + 'lam.png').convert('RGB'); W, H = lam.size
@@ -539,7 +546,7 @@ def xuat(q, bc=None):
         m = re.search(r'O_ANH=(\{.*\});', open(p, encoding='utf-8').read())
         if m: j = json.loads(m.group(1)); cu = j.get('o', {}); ve = set(j.get('ve', []))
     for lv, L in ds.items(): cu[str(lv)] = sorted(set(cu.get(str(lv), [])) | set(L))
-    ve |= {n['id'] for n in B['noi'] if n['t'] in XAY}  # nơi đã vẽ vào ảnh: game không chồng ảnh rời lên
+    ve |= da_ve(q)  # nơi đã vẽ vào ảnh (có ra/done-<k>): game không chồng ảnh rời lên
     open(p, 'w', encoding='utf-8', newline='\n').write(
         '// Sinh bởi tools/quan-ve.py xuat. Đừng sửa tay.\n'
         '// Ô ảnh bản đồ chi tiết (src/assets/ban-do/o/<mức>/<x>-<y>.webp, 512×512): mức 0/1/2 = 0,75 / 1,5 / 3 điểm ảnh mỗi đơn vị thế giới.\n'
