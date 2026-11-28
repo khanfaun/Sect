@@ -177,28 +177,28 @@ def _main_cu():
 
 # ======================= Phương án KHỐI ĐẤT LỤC GIÁC (2026-11-29) =======================
 #   1) de    : vẽ một loạt khối đất mỏng hình lục giác trống (không công trình), cạnh trước song song đáy ảnh
-#   2) chon  : chấm từng khối theo độ khớp với lục giác đều của lưới (đỉnh nhọn trái/phải như lục giác lớn ghép từ ô), lấy khối tốt nhất
+#   2) chon  : chấm từng khối theo độ khớp với lục giác đều đỉnh nhọn trên/dưới (đúng hình ô lưới game), lấy khối tốt nhất
 #   3) ve2   : đặt ĐÚNG khối đó vào mỗi ô của bảng 3×3, Qwen vẽ công trình lên trên (giữ nguyên khối) -> mọi quân chung một lớp đất
 #   4) ghep2 : mỗi nơi là một lục giác lớn 1/7/19/37 ô (lg.json, theo lgCo/hinhLG của game); co giãn quân để khối đất trùm đúng lục giác đó
 #   python tools/quan-co.py de|chon            ;  python tools/quan-co.py ve2|ghep2 <quận> <muc|mau>
 NO_XANH = ("The model itself contains NO green color at all: trees, foliage, roofs, grass and everything on it are painted only in browns, ochres, "
            "warm greys and very dark olive-brown. Pure green is used ONLY for the flat background.")
 DE_DIR = 'work/quan-co/de/'
-def luc_giac(cx, cy, w, h=None):        # lục giác đỉnh nhọn trái/phải, rộng w (đỉnh-đỉnh), cao h (cạnh trên-dưới)
-    h = h or w * 0.866
-    return [(cx - w / 2, cy), (cx - w / 4, cy - h / 2), (cx + w / 4, cy - h / 2), (cx + w / 2, cy), (cx + w / 4, cy + h / 2), (cx - w / 4, cy + h / 2)]
+def luc_giac(cx, cy, w, h=None):        # lục giác ĐỈNH NHỌN TRÊN / DƯỚI, hai cạnh trái phải thẳng đứng (đúng ô lưới game), rộng w (cạnh-cạnh), cao h (đỉnh-đỉnh)
+    h = h or w * 1.1547
+    return [(cx, cy - h / 2), (cx + w / 2, cy - h / 4), (cx + w / 2, cy + h / 4), (cx, cy + h / 2), (cx - w / 2, cy + h / 4), (cx - w / 2, cy - h / 4)]
 
 def de():
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py'); os.makedirs(DE_DIR, exist_ok=True)
     REF = 'work/quan-5/ref-phong.png'; lo.up(REF)
-    for b, seed in ((0, 101), (1, 202)):
+    for b, seed in ((0, 303), (1, 404)):
         bg = Image.new('RGB', (SO * O, SO * O), (0, 255, 0)); d = ImageDraw.Draw(bg)
         for i in range(9):
-            cx, cy = (i % SO) * O + O / 2, (i // SO) * O + O / 2; d.polygon(luc_giac(cx, cy, O * 0.78), outline=(0, 200, 0), width=3)
+            cx, cy = (i % SO) * O + O / 2, (i // SO) * O + O / 2; d.polygon(luc_giac(cx, cy, O * 0.68), outline=(0, 200, 0), width=3)
         lay = DE_DIR + f'luoi-{b}.png'; bg.save(lay); lo.up(lay)
         P = ("Image 1 is a green sheet with nine faint hexagon outlines in a 3 by 3 grid. Image 2 is an antique Chinese fantasy map (style and color reference only). "
-             "In each of the nine cells draw ONE EMPTY thin hexagonal slab of packed earth, exactly filling the hexagon outline of its cell: a regular hexagon with its "
-             "pointed corners at the left and right and flat edges at the top and the bottom, seen from high above so the top face keeps almost its true regular hexagon shape, "
+             "In each of the nine cells draw ONE EMPTY thin hexagonal slab of packed earth, exactly filling the hexagon outline of its cell: a regular hexagon with one pointed corner at the TOP and one pointed corner at the BOTTOM "
+             "and two straight VERTICAL sides on the left and on the right (like a pointy-top hex tile of a board game), seen from high above so the top face keeps almost its true regular hexagon shape, "
              "the front edges showing a very thin layer of soil and stone only about 2 millimetres thick. The slabs are completely EMPTY and flat: no buildings, no trees, no rocks, "
              "no grass, no objects at all, just bare packed earth in warm ochre and sepia like image 2, with subtle texture. " + NO_XANH +
              " Background: flat solid pure chroma-key green (#00FF00); no outlines drawn, no text.")
@@ -207,9 +207,9 @@ def de():
         print('bảng đất', b, 'xong', flush=True)
 
 def iou_lg(mk):
-    """Độ khớp của hình khối với lục giác đều đỉnh nhọn trái/phải (cùng bề rộng, căn trên)."""
+    """Độ khớp của hình khối với lục giác đều đỉnh nhọn trên/dưới như ô lưới game (cùng bề rộng, căn trên)."""
     ys, xs = np.nonzero(mk); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; w = x1 - x0
-    lg = Image.new('L', mk.shape[::-1], 0); ImageDraw.Draw(lg).polygon(luc_giac((x0 + x1) / 2, y0 + w * 0.433, w), fill=255); lg = np.asarray(lg) > 0
+    lg = Image.new('L', mk.shape[::-1], 0); ImageDraw.Draw(lg).polygon(luc_giac((x0 + x1) / 2, y0 + w * 0.5774, w), fill=255); lg = np.asarray(lg) > 0
     return float((mk & lg).sum() / max((mk | lg).sum(), 1))
 
 def chon():
@@ -231,7 +231,7 @@ def chon():
         t = Image.open(f); t.thumbnail((C - 10, C - 10)); out.paste(t, (i * C + 5, 24), t); dr.text((i * C + 6, 4), f'{s:.3f}' + (' CHON' if i == 0 else ''), fill='white')
     out.save(DE_DIR + 'cham.jpg', quality=88)
 
-SLAB_W = 0.74   # bề ngang khối đất trong ô bảng (phần của O)
+SLAB_W = 0.62   # bề ngang khối đất trong ô bảng (phần của O)
 def ve2(q, kieu):
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
     L = [n for n in json.load(open(f'work/quan-co/q{q}/lg.json'))['noi'] if 'R' in n]; od = f'work/quan-co/q{q}/lg-{kieu}/'; os.makedirs(od, exist_ok=True)
@@ -289,7 +289,7 @@ def ghep2(q, kieu, S=2.5, luoi=False):
         rw = {y: (np.nonzero(A0[y])[0].min(), np.nonzero(A0[y])[0].max()) for y in lo_}; yw = max(rw, key=lambda y: rw[y][1] - rw[y][0])
         sw_ = rw[yw][1] - rw[yw][0] + 1; m_.update(sw=sw_, sh=sw_ * rt, sx=rw[yw][0], sy=yb + 1 - sw_ * rt)
         # cỡ cụm ô thật: rộng (2R+1) ô, cao 2R hàng + một ô (ô đỉnh nhọn trên/dưới); một ô lẻ thì lấy trung bình hai chiều
-        Wt = ((2 * n['R'] + 1) * 30 if n['R'] else 33) * S; Ht = ((2 * n['R'] * 30 * 0.866 + 34.6) if n['R'] else 31) * S
+        Wt = (2 * n['R'] + 1) * 30 * S; Ht = (2 * n['R'] * 30 * 0.866 + 34.64) * S   # ô lẻ: đúng 30 × 34,6 như ô lưới
         kx = Wt / m_['sw']; ky = Ht / (m_['sh'] * 0.94)                 # mặt trên khối ~94% chiều cao khối (phần còn lại là mép dày)
         ky = min(max(ky, kx * 0.9), kx * 1.15)                          # chỉ nắn dọc tối đa ±15% để công trình không méo
         h = h.resize((max(1, int(h.width * kx)), max(1, int(h.height * ky))), Image.LANCZOS); w = h.width
