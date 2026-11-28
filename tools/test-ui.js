@@ -105,6 +105,18 @@ const TESTS = {
   // việc ở địa điểm (cổng sơn môn, thăm dò…) mở sự kiện thành hộp trắng ngay trên cảnh địa điểm
   // xem ảnh từng ô của thành / trấn / tông môn / nơi hoang dã trên bản đồ (chỉ để chụp: --shot <thư mục>)
   // bản đồ chia ô ảnh (O_ANH, tools/quan-ve.py): phóng sát tải ô mức chi tiết của chỗ đang xem, thu xa dùng mức thô; nơi đã vẽ vào ảnh không chồng ảnh rời
+  // nơi đã vẽ vào ảnh mà đang hiện trên màn (vùng đã mở): phải có tên (ảnh người dùng 2026-11-28: thấy nhà mà không tên)
+  async ten_noi_tren_ban_do(p) {
+    await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(300);
+    const r = await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); const n0 = nodeById(G.run.at); Map2.focus(n0.x, n0.y); Map2.zoom(1); Map2.invalidate(); return 1; });
+    await p.waitForTimeout(800);
+    const h = await ev(p, () => { const w = W(), ve = new Set(O_ANH.ve), cv = document.querySelector('#mapcv'), b = cv.getBoundingClientRect(); const z = Map2.cam.z;
+      const dang = []; for (const R0 of w.regions) for (const n of R0.nodes) { if (!ve.has(n.id)) continue; const L = [nodeHex(n), ...hexNb(nodeHex(n))]; if (!L.some(c => VIS[c])) continue; dang.push(n); }
+      const thieu = dang.filter(n => n.fog < 1).map(n => n.type + n.id);
+      return { z, mo: dang.length, thieu: thieu.slice(0, 8), nthieu: thieu.length }; });
+    ok(h.nthieu === 0, 'nơi đã vẽ ở vùng đã mở đều đã biết (' + h.mo + ' nơi; chưa biết: ' + h.thieu.join(',') + ')');
+    console.log('   z', h.z);
+  },
   async o_anh_ban_do(p) {
     const bc = await ev(p, () => { const g = geo(); let h = 0; for (let i = 0; i < HN; i++) h = (h * 31 + g.dist[i] + 7) | 0; return { cd: W().ddCoDinh, h, ve: W().regions.flatMap(R => R.nodes).filter(n => O_ANH.ve.includes(n.id)).map(n => n.type + placeCells(n).length + '@' + n.hex).join(',') }; });
     ok(bc.cd === 20261125 && bc.ve.split(',').every(x => BO_CUC_Q5.split(',').includes(x)), 'thế giới trong trình duyệt dùng đúng bố cục cố định đã vẽ (' + bc.ve.slice(0, 40) + '…)');
