@@ -89,8 +89,10 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
   - **Hiệu năng bản đồ**:
     - Mở hết bản đồ thì bỏ lớp mặt nạ (`visFull`). Nhìn xa dùng ảnh thu nhỏ sẵn (`bkNho`). Màu khu vực + ranh khu vực/quận vẽ sẵn một lớp (`ovLayer`), chỉ vẽ lại khi đổi mức thu phóng. Nhãn không dùng `shadowBlur`.
     - Đo: `node tools/test-ui.js hieu_nang_ban_do` (in thời gian từng phần `Map2.pf`). Trong game: Dev test > Bản đồ > Bảng hiệu suất (ui/39-hieu-suat.js).
-  - **Dấu tròn địa điểm** ở trọng tâm cụm ô (`dauNoi`, ui/05): nền màu độ nguy hiểm, giữa là hình bóng icon loại nơi (`icTrang`).
-  - **Icon riêng của game** (chú giải, dấu tròn, thực thể qua lại): `src/assets/ui/map-ic-<loại>.webp`, `map-ic-e-<thực thể>.webp`, vẽ bằng `python tools/icon-chu-giai.py [khoá]`. Đầu hổ = thú triều (trước là dấu chân).
-  - **Hình rời tách nền** (`tools/hinh-roi.py`): vẽ trên nền xanh lá rồi khoá màu (`tach_xanh`, khử ánh xanh mép); cách 2 `lai`: Qwen vẽ lại ảnh sẵn có lên nền xanh. Tách nền trắng cũ (`tach` ở quan-ve) để lại quầng trắng.
+  - **Dấu tròn địa điểm** ở trọng tâm cụm ô (`dauNoi`, ui/05): nền màu độ nguy hiểm, giữa là icon SVG loại nơi. Icon là **SVG vẽ tay** ở `ui/40-dau-noi.js` (`DAU_NOI`, lớp 'f' kem / 'h' khoét / 's' nét); một nguồn cho cả bản đồ (`dauVe`, canvas) và chú giải (`dauSvg`) nên hai chỗ luôn giống nhau. Không dùng ảnh cho icon địa điểm.
+  - Icon thực thể qua lại (chú giải + bản đồ) vẫn là ảnh nét mực `src/assets/ui/map-ic-e-<loại>.webp` (`tools/icon-chu-giai.py e-<loại>`). Đầu hổ = thú triều (trước là dấu chân).
+  - **Hình rời tách nền** (`tools/hinh-roi.py`): vẽ trên nền xanh lá rồi khoá màu theo đúng thứ tự: `tach_nen` (chỉ tính độ trong, cắt nền) TRƯỚC, rồi `khu_xanh` (chỉ trên phần còn lại: unmix, kênh xanh ≤ đỏ ở mép). Cách 2 `lai`: giữ nguyên hình của ảnh nền trắng sẵn có, Qwen chỉ vẽ lại dải mép + nền (mặt nạ độ mạnh). Tách nền trắng cũ (`tach` ở quan-ve) để lại quầng trắng.
+  - **Tiền cảnh che hình rời** (`tools/tien-canh.py`): mặt nạ vật nhô (cây, đá, núi) của bản đồ gốc, mỗi điểm có "chân" (dòng thấp nhất của khối). Dán hình có chân ở dòng y thì cắt chỗ trùm lên khối có chân thấp hơn y (`ghep`). Mặt nạ: `tt` (Qwen vẽ thẳng khuôn trắng/đen, `TT=1 tools/do-sau.py`, tốt nhất, mặc định), `anh` (đo từ nét mực), `sau` (bản đồ độ sâu Qwen tăng tương phản theo mặt đất cục bộ), `ket` (chung anh + sau).
+  - Thử vẽ cả bản đồ một lượt (giấy Transition-map + địa hình mờ + phác công trình, bản đồ gốc làm mẫu): `tools/ban-do-mot-luot.py huong|ve|soat`.
   - Điểm sự kiện tránh cả cụm ô, vùng tranh và 1 vòng quanh cụm ô của mọi địa điểm (2 vòng thì quanh chỗ khởi đầu không còn ô trống).
 

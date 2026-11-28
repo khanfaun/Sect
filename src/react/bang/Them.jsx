@@ -41,8 +41,8 @@ function O({ act, k, on, children }) {
 function ChuGiai() {
   const { CFG, GLYPH, ENT_T, ENT_DESC, ENT_GLYPH, DTAG, LK_N } = PS;
   const HT = CFG.hideT || {}, HE = CFG.hideE || {}, any = Object.keys(HT).length + Object.keys(HE).length > 0;
-  // icon riêng của game (src/assets/ui/map-ic-*.webp, tools/icon-chu-giai.py); thiếu ảnh thì dùng nét cũ
-  const gi = k => I('map-ic-' + k) ? <img className="lgi lgim" src={I('map-ic-' + k)} alt="" /> : <svg className="lgi" viewBox="0 0 24 24" style={{ background: 'var(--ink2)' }}><path d={GLYPH[k]} /></svg>;
+  // dấu địa điểm SVG (ui/40-dau-noi.js dauSvg): đúng hình dấu tròn trên bản đồ (nền nâu mực thay cho màu nguy hiểm)
+  const gi = k => window.DAU_NOI && window.DAU_NOI[k] ? <span className="lgi lgd" dangerouslySetInnerHTML={{ __html: window.dauSvg(k) }} /> : <svg className="lgi" viewBox="0 0 24 24" style={{ background: 'var(--ink2)' }}><path d={GLYPH[k]} /></svg>;
   return <>
     <p className="hint">Bỏ chọn loại nào thì loại đó ẩn khỏi bản đồ.</p>
     <div className="hbtns"><button data-act="legAll">{any ? 'Chọn hết' : 'Bỏ chọn hết'}</button></div>
@@ -71,7 +71,7 @@ function ChuGiai() {
       <div><svg className="lgsv" viewBox="-4 -42 30 46"><path d="M0,0 L0,-38" stroke="#2e1c0c" strokeWidth="3.4" strokeLinecap="round" /><path d="M0,-37 Q11,-39 22,-34 L15,-28 L22,-21 Q11,-23 0,-21 Z" fill="#1f6b55" stroke="#f0c860" strokeWidth="1.5" /></svg>Nhiệm vụ tông môn giao: nơi cần tới</div>
       <div><i className="sq" style={{ background: '#f0e0b0', outline: '1.5px dashed #8a6a3a' }}></i>Cụm ô sáng lên: đất của nơi đang chọn (theo đúng tranh trên bản đồ)</div>
     </div>
-    <h4 className="sgrp">Mức nguy hiểm so với ngươi (xem trong thẻ địa điểm)</h4>
+    <h4 className="sgrp">Màu dấu tròn địa điểm: mức nguy hiểm so với ngươi</h4>
     <div className="lgg">{DTAG.map((d, i) => <div key={i} className={'nc-g dg' + i}><i></i>{d}</div>)}</div>
     <h4 className="sgrp">Linh khí</h4>
     <p className="hint">{LK_N.join(' · ')}: xem trong thẻ địa điểm. Linh khí càng dồi dào, bế quan càng nhanh.</p>

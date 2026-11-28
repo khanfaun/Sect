@@ -288,13 +288,8 @@ const Map2=(()=>{
       g.strokeStyle=hexA(BR,0.85*dA);g.lineWidth=GW/zq;g.setLineDash([5/zq,4/zq]);g.stroke(hx.dist);g.stroke(hx.macro);g.setLineDash([]);}
     return OVC;}
   const PF={};
-  // dấu tròn ở trọng tâm vùng đất của nơi đã vẽ: màu nền = độ an toàn / nguy hiểm, giữa là nét biểu tượng loại nơi (người dùng 2026-11-29)
-  function dauNoi(n,x,y,col,sel){const rr=clamp(HEXW*cam.z*0.26,6.5,12);ctx.save();ctx.beginPath();ctx.arc(x,y+1.2,rr+1.5,0,6.3);ctx.fillStyle='rgba(30,18,8,0.35)';ctx.fill();
-    ctx.beginPath();ctx.arc(x,y,rr,0,6.3);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=sel?2.4:1.6;ctx.strokeStyle=sel?'#f0c860':'#3a2310';ctx.stroke();
-    const ti=icTrang(n.type);if(ti){const s=rr*1.62;ctx.drawImage(ti,x-s/2,y-s/2,s,s);}else{ctx.translate(x,y);const k=rr*1.3/24;ctx.scale(k,k);ctx.translate(-12,-12);ctx.strokeStyle='#fbf3dc';ctx.lineWidth=2.1;ctx.lineCap='round';ctx.lineJoin='round';try{ctx.stroke(p2d(n.type));}catch(e){}}ctx.restore();return rr;}
-  // icon loại nơi (map-ic-<loại>, tools/icon-chu-giai.py) tô một màu kem làm hình bóng trong dấu tròn
-  const ICT={};function icTrang(k){if(ICT[k]!==undefined)return ICT[k];if(!ASSET.map||!ASSET.map['map-ic-'+k]){ICT[k]=null;return null;}const im=mapIc('map-ic-'+k);if(!im)return null;
-    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(im,0,0,64,64);g.globalCompositeOperation='source-in';g.fillStyle='#fbf3dc';g.fillRect(0,0,64,64);ICT[k]=c;return c;}
+  // dấu tròn ở trọng tâm vùng đất của nơi đã vẽ: màu nền = độ an toàn / nguy hiểm, giữa là icon SVG loại nơi (ui/40-dau-noi.js, chung với chú giải)
+  function dauNoi(n,x,y,col,sel){const rr=clamp(HEXW*cam.z*0.28,7,13);if(!dauVe(ctx,n.type,x,y,rr,col,sel)){ctx.save();ctx.translate(x,y);const k=rr*1.3/24;ctx.scale(k,k);ctx.translate(-12,-12);ctx.strokeStyle=DAU_KEM;ctx.lineWidth=2.1;ctx.lineCap='round';ctx.lineJoin='round';try{ctx.stroke(p2d(n.type));}catch(e){}ctx.restore();}return rr;}
   let FONT='serif';
   function draw(now,dt){
     let _tp=performance.now();const pm=k=>{const t=performance.now();PF[k]=(PF[k]||0)*0.9+(t-_tp)*0.1;_tp=t;}; // đo từng phần (bảng hiệu suất Dev test)

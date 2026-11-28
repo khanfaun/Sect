@@ -800,7 +800,8 @@ const TESTS = {
   // Việc 9: xem tận mắt các màn mới (chụp ảnh khi có --shot): chú giải, thẻ thành tu sĩ, nắm quyền, hộp thư, báo đói giữa đường
   async man_moi(p) {
     await ev(p, () => {UI.modal=null;UI.panel='more';UI.tab.more='legend';render();});await p.waitForTimeout(200);
-    ok(await ev(p, () => /trấn tu sĩ|thành tu sĩ/i.test(document.querySelector('#panel').innerText)), 'chú giải có thành trấn tu sĩ');await shot(p,'1-chu-giai');
+    ok(await ev(p, () => /trấn tu sĩ|thành tu sĩ/i.test(document.querySelector('#panel').innerText)), 'chú giải có thành trấn tu sĩ');
+    ok(await ev(p, () => document.querySelectorAll('#panel .lgd svg.dau-svg').length >= 25), 'chú giải dùng đúng dấu tròn SVG như trên bản đồ (ui/40-dau-noi.js)');await shot(p,'1-chu-giai');
     await ev(p, () => {const r=G.run;r.pham=0;r.realm=1;const n=W().regions.flatMap(x=>x.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');r.at=n.id;r.region=n.r;arrive(n.id);UI.panel=null;r.scene=null;UI.sel=n.id;render();});await p.waitForTimeout(250);
     await shot(p,'2-the-thanh-tu');
     await ev(p, () => {openPlace(G.run.at);G.run.scene.venue='quyen';render();});await p.waitForTimeout(200);
