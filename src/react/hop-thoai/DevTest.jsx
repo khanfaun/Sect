@@ -191,7 +191,7 @@ export function DevTest() {
         {d.tab === 'ai' && <TuChoi />}
         {d.tab === 'tran' && <DanTran d={d} />}
         {d.tab === 'cg' && <CanhGioi d={d} />}
-        {d.tab === 'map' && <><p className="hint">Hiện toàn bộ bản đồ và mọi địa điểm.</p><div className="devg"><button className="btn pri" data-act="devMap">Mở toàn bộ bản đồ</button></div></>}
+        {d.tab === 'map' && <><p className="hint">Hiện toàn bộ bản đồ và mọi địa điểm.</p><div className="devg"><button className="btn pri" data-act="devMap">Mở toàn bộ bản đồ</button><button className="btn" data-act="devPerf">{typeof PERF_ON !== 'undefined' && PERF_ON ? 'Tắt bảng hiệu suất' : 'Bật bảng hiệu suất'}</button></div><p className="hint">Bảng hiệu suất: khung hình/giây, thời gian vẽ từng phần bản đồ, số lần khựng, bộ nhớ.</p></>}
         {d.tab === 'vat' && <VatPham d={d} />}
         {d.tab === 'kv' && <KhiVan d={d} />}
         {d.tab === 'thuong' && <ThuongThe />}

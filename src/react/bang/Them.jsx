@@ -41,7 +41,8 @@ function O({ act, k, on, children }) {
 function ChuGiai() {
   const { CFG, GLYPH, ENT_T, ENT_DESC, ENT_GLYPH, DTAG, LK_N } = PS;
   const HT = CFG.hideT || {}, HE = CFG.hideE || {}, any = Object.keys(HT).length + Object.keys(HE).length > 0;
-  const gi = k => <svg className="lgi" viewBox="0 0 24 24" style={{ background: 'var(--ink2)' }}><path d={GLYPH[k]} /></svg>;
+  // icon riêng của game (src/assets/ui/map-ic-*.webp, tools/icon-chu-giai.py); thiếu ảnh thì dùng nét cũ
+  const gi = k => I('map-ic-' + k) ? <img className="lgi lgim" src={I('map-ic-' + k)} alt="" /> : <svg className="lgi" viewBox="0 0 24 24" style={{ background: 'var(--ink2)' }}><path d={GLYPH[k]} /></svg>;
   return <>
     <p className="hint">Bỏ chọn loại nào thì loại đó ẩn khỏi bản đồ.</p>
     <div className="hbtns"><button data-act="legAll">{any ? 'Chọn hết' : 'Bỏ chọn hết'}</button></div>
@@ -52,12 +53,12 @@ function ChuGiai() {
       <div key={'d' + name} className="lgg">{ks.map(k => <O key={k} act="legT" k={k} on={!HT[k]}>{gi(k)}{PS.capS(PS.TYPE_NAME[k])}</O>)}</div>,
     ])}
     <h4 className="sgrp">Người, vật qua lại</h4>
-    <p className="hint">Ô tròn có chữ là người. Dấu chân là bầy thú. Ngôi sao là dị tượng (cơ duyên, không phải người hay thú). Xe là thương đội.</p>
+    <p className="hint">Đầu hổ là thú triều (bầy thú kéo qua). Ngôi sao là dị tượng (cơ duyên, không phải người hay thú). Xe bò là thương đội.</p>
     <div className="lgg">
       {Object.keys(ENT_T).map(k => (
         <O key={k} act="legE" k={k} on={!HE[k]}>
           <span className={'lav e-' + k} {...tip(ENT_DESC[k] || '')}>
-            {k === 'thuong' ? <img className="lwag" src={PS.WAGON_URI} alt="" /> : ENT_GLYPH[k] ? <Ic n={ENT_GLYPH[k]} /> : PS.avLetter(ENT_T[k].n)}
+            {I('map-ic-e-' + k) ? <img className="lwag" src={I('map-ic-e-' + k)} alt="" /> : k === 'thuong' ? <img className="lwag" src={PS.WAGON_URI} alt="" /> : ENT_GLYPH[k] ? <Ic n={ENT_GLYPH[k]} /> : PS.avLetter(ENT_T[k].n)}
           </span>{ENT_T[k].n}
         </O>
       ))}

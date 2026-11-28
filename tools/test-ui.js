@@ -120,9 +120,13 @@ const TESTS = {
   // điểm sự kiện (core2/92): dấu chấm than trên bản đồ, chạm một lần mở thẻ có nút Đi tới (không chạm hai lần); tên chỉ cho tông môn / thành / trấn
   async diem_su_kien(p) {
     await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(300);
-    const h = await ev(p, () => { const r = G.run; r.scene = null; UI.panel = null; UI.modal = null; sense(); r.evPts = []; r.evpM = -1; evpTick(); const pt = r.evPts[0];
+    const h = await ev(p, () => { const r = G.run; r.scene = null; UI.panel = null; UI.modal = null; sense(); r.evPts = []; r.evpM = -1; evpTick(); for (let k = 0; k < 24 && !r.evPts.length; k++) { r.evpM = -1; W().t += HM; evpTick(); } const pt = r.evPts[0]; if (!pt) { const g = geo(), h0 = nodeHex(nodeById(r.at)), [x0, y0] = hexCenter(h0); let v = 0, w2 = 0; for (let c = 0; c < HN; c++) { if (!VIS[c]) continue; const d = Math.hypot(hexCenter(c)[0] - x0, hexCenter(c)[1] - y0) / HEXW; if (d >= 2 && d <= EVP_R) { v++; if (g.reg[c] >= 0 && terWalk(g.ter[c]) && g.ter[c] !== 4) w2++; } } return { n: 0, c: -1, v, w2, L: evpList().length, at: r.at }; }
       const [x, y] = hexCenter(pt.c); Map2.focus(x, y); Map2.zoom(1.2); Map2.invalidate(); render(); return { n: r.evPts.length, c: pt.c }; });
-    ok(h.n > 0, 'có điểm sự kiện quanh người chơi (' + h.n + ')');
+    ok(h.n > 0, 'có điểm sự kiện quanh người chơi (' + h.n + ') ' + JSON.stringify(h));
+    const cham = await ev(p, () => { const occ = new Set(); for (const R0 of W().regions) for (const n of R0.nodes) for (const c of placeCells(n)) for (const b of [c, ...hexNb(c)]) occ.add(b); const L = []; for (let k = 0; k < 6; k++) { G.run.evPts = []; G.run.evpM = -1; W().t += HM; evpTick(); L.push(...G.run.evPts); } return { n: L.length, cham: L.filter(p => occ.has(p.c)).map(p => p.c) }; });
+    ok(cham.n > 0 && cham.cham.length === 0, 'điểm sự kiện không chạm địa điểm (' + cham.n + ' điểm, chạm: ' + cham.cham.join(',') + ')');
+    await ev(p, () => { for (let k = 0; k < 12 && !G.run.evPts.length; k++) { G.run.evpM = -1; W().t += HM; evpTick(); } if (!G.run.evPts.length) { G.run.evPts = []; G.run.evpM = -1; evpTick(); } const [x, y] = hexCenter(G.run.evPts[0].c); Map2.focus(x, y); Map2.invalidate(); });
+    h.c = await ev(p, () => G.run.evPts[0].c);
     await p.waitForTimeout(1500); await ev(p, () => { Map2.invalidate(); render(); }); await p.waitForTimeout(500); await shot(p, 'diem-su-kien');
     const anh = await ev(p, () => ({ co: Object.keys(ASSET.map || {}).filter(k => k.startsWith('map-ev-')).length, k: G.run.evPts.map(x => x.k).join(',') }));
     ok(anh.co >= 8 && anh.k, 'có ảnh sự kiện theo nhóm (' + anh.co + ' ảnh; điểm: ' + anh.k + ')');
@@ -145,37 +149,29 @@ const TESTS = {
   async hieu_nang_ban_do(p) {
     await p.setViewportSize({ width: 1440, height: 860 }); await p.waitForTimeout(300);
     await ev(p, () => { const r = G.run; r.scene = null; UI.panel = null; UI.modal = null; devMoMap(); for (let i = 0; i < HN; i++) VIS[i] = 1; VIS_N++; render(); });
+    for (let i = 0; i < 40 && !(await ev(p, () => Map2.anhLon)); i++) await p.waitForTimeout(250); // chờ ảnh bản đồ lớn nạp xong
     const kq = [];
     const VAR = process.env.HN_VAR ? JSON.parse(process.env.HN_VAR) : [{}];
     for (const cf of VAR) for (const zf of (process.env.HN_Z ? JSON.parse(process.env.HN_Z) : [0, 1])) {
-      const ms = await ev(p, async ([zf, cf]) => { Object.assign(CFG, cf); if (cf._noO) { window.__oa = window.__oa || O_ANH.o; O_ANH.o = { 0: [], 1: [], 2: [] }; } else if (window.__oa) O_ANH.o = window.__oa; const zm = Map2.cam.z; Map2.zoomOutAll(); const z0 = Map2.cam.z, z1 = Map2.zmax; const z = z0 * Math.pow(z1 / z0, zf); const L = [];
+      const ms = await ev(p, async ([zf, cf]) => { Object.assign(CFG, cf); const zm = Map2.cam.z; Map2.zoomOutAll(); const z0 = Map2.cam.z, z1 = Map2.zmax; const z = z0 * Math.pow(z1 / z0, zf); const L = [];
         for (let i = 0; i < 24; i++) { Map2.zoom(z * (1 + 0.01 * (i % 2))); Map2.cam.x += (i % 2 ? 3 : -3); Map2.invalidate(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); L.push(Map2.ms); }
         const kq = Math.round(L.slice(6).reduce((a, b) => a + b, 0) / (L.length - 6) * 10) / 10; for (const k in cf) if (k[0] !== '_') CFG[k] = !cf[k]; return kq; }, [zf, cf]);
-      kq.push(JSON.stringify(cf) + ' zf ' + zf + ': ' + ms + ' ms');
+      kq.push(JSON.stringify(cf) + ' zf ' + zf + ': ' + ms + ' ms ' + JSON.stringify(await ev(p, () => Object.fromEntries(Object.entries(Map2.pf || {}).map(([k, v]) => [k, Math.round(v * 10) / 10])))));
     }
-    console.log('   ' + kq.join(' · ')); console.log('   phần:', JSON.stringify(await ev(p, () => Object.fromEntries(Object.entries(window.__P || {}).filter(([k]) => k !== 't').map(([k, v]) => [k, Math.round(v * 10) / 10])))));
+    console.log('   ' + kq.join(' · ')); console.log('   phần:', JSON.stringify(await ev(p, () => Object.fromEntries(Object.entries(Map2.pf || {}).map(([k, v]) => [k, Math.round(v * 10) / 10])))));
     ok(true, 'đo xong');
   },
   async o_anh_ban_do(p) {
     const bc = await ev(p, () => { const g = geo(); let h = 0; for (let i = 0; i < HN; i++) h = (h * 31 + g.dist[i] + 7) | 0; return { cd: W().ddCoDinh, h, ve: W().regions.flatMap(R => R.nodes).filter(n => O_ANH.ve.includes(n.id)).map(n => n.type + placeCells(n).length + '@' + n.hex).join(',') }; });
     ok(bc.cd === 20261125 && bc.ve.split(',').every(x => BO_CUC_Q5.split(',').includes(x)), 'thế giới trong trình duyệt dùng đúng bố cục cố định đã vẽ (' + bc.ve.slice(0, 40) + '…)');
     ok(bc.h === QUAN_HASH, 'ranh quận trong trình duyệt khớp bản luật (' + bc.h + ')');
+    // bản đồ là MỘT ảnh lớn (tools/ban-do-lon.py), không còn ô ảnh ghép
     await p.setViewportSize({ width: 1440, height: 860 });
-    const co = await ev(p, () => ({ ve: (O_ANH.ve || []).length, o2: (O_ANH.o[2] || []).length }));
-    ok(co.ve > 0 && co.o2 > 0, 'có quận đã vẽ: ' + co.ve + ' nơi, ' + co.o2 + ' ô ảnh mức 2');
-    await ev(p, () => { devMoMap(); for (const R0 of W().regions) for (const n of R0.nodes) n.fog = Math.max(n.fog, 2); G.run.scene = null; UI.panel = null; UI.modal = null; render(); NK.on = true; NK.clear(); });
-    const n = await ev(p, () => { const n = W().regions.flatMap(R => R.nodes).filter(n => O_ANH.ve.includes(n.id)).sort((a, b) => placeCells(b).length - placeCells(a).length)[0]; Map2.zoom(50); Map2.focus(n.x, n.y); Map2.invalidate(); return { t: n.type, o: placeCells(n).length, z: Map2.cam.z, zmax: Map2.zmax }; });
-    ok(n.z > 1.5 && n.z === n.zmax, 'phóng sâu hơn trước (z ' + n.z + ')');
-    let st = null;
-    for (let i = 0; i < 20; i++) { await p.waitForTimeout(250); st = await ev(p, () => ({ ...Map2.oAnh, nap: NK.dump(200).split(String.fromCharCode(10)).filter(x => /map\.o /.test(x)).map(x => x.match(/"id":"([^"]+)"/)[1]), ve: UI._mapVeN || 0 })); if (st.use > 0 && st.nap.some(x => x.startsWith('2/'))) break; }
-    ok(st.use > 0 && st.nap.some(x => x.startsWith('2/')), 'phóng sát: tải ô ảnh mức 2 (' + st.nap.filter(x => x.startsWith('2/')).length + ' ô, đang vẽ ' + st.use + ')');
-    ok(st.nap.filter(x => !x.startsWith('0/')).length < 30, 'chỉ tải ô chi tiết quanh chỗ đang xem (' + st.nap.filter(x => !x.startsWith('0/')).length + ' ô mức 1–2; mức thô cả bản đồ ' + st.nap.filter(x => x.startsWith('0/')).length + ')');
-    ok(st.ve > 0, 'nơi đã vẽ vào ảnh không chồng ảnh rời (' + st.ve + ' nơi; ' + n.t + ' ' + n.o + ' ô)');
-    await shot(p, 'o-anh-gan');
-    await ev(p, () => { NK.clear(); Map2.zoomOutAll(); Map2.invalidate(); });
-    for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); st = await ev(p, () => ({ ...Map2.oAnh, nap: NK.dump(200).split(String.fromCharCode(10)).filter(x => /map\.o /.test(x)).map(x => x.match(/"id":"([^"]+)"/)[1]) })); if (st.lv >= 0 && st.lv < 2 && st.use > 0) break; }
-    ok(st.lv >= 0 && st.lv < 2 && st.use > 0 && !st.nap.some(x => x.startsWith('2/')), 'thu xa: dùng ô mức thô (mức ' + st.lv + ', ' + st.use + ' ô; ô mức thô có thể đã tải sẵn khi phóng sát) ' + st.nap.join(','));
-    await shot(p, 'o-anh-xa');
+    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.invalidate(); });
+    let w = 0; for (let i = 0; i < 40 && !w; i++) { await p.waitForTimeout(250); w = await ev(p, () => Map2.anhLon); }
+    ok(w >= 4096, 'đã nạp ảnh bản đồ lớn (' + w + ' điểm ảnh ngang)');
+    await shot(p, 'o-anh-gan'); await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(400); await shot(p, 'o-anh-xa');
+    await ev(p, () => { Map2.zoom(1.6); Map2.focus(520, 1450); Map2.invalidate(); }); await p.waitForTimeout(400); await shot(p, 'o-anh-tay-nam'); // góc tây nam (ảnh người dùng 2026-11-29: tên có mà không thấy tranh)
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
   async o_ban_do_anh(p) {

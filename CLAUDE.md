@@ -67,7 +67,7 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 - **Ảnh bản đồ** (`Hidden-map - Backup.webp` = đã khám phá, `Hidden-map.webp` = chưa khám phá, phác mờ có trang trí, cố ý): vẽ lại bằng Qwen Image 2.1 bản đầy đủ (`qwen-image-2.1-UC`, 25 bước) theo 15 mảnh gối nhau, giữ nguyên vị trí địa hình (MAPD lấy từ ảnh nên không được dời), cỡ gốc 4128×2304, bản nén 2752: `python tools/ban-do-ve-lai.py ve` rồi `ghep <ra.png>`; `BAN=an` cho bản chưa khám phá (vẽ từ chính nó, không từ bản đã mở). Ghép giữ tông màu mảng lớn của bản cũ. Thử mô hình: tools/thu-model.py (MiniMax H3 cần cập nhật ComfyUI).
 - **Địa điểm = lục giác lớn** 1/7/19/37 ô (`hinhLG`, `lgCo` ở core2/33 `growPlaces`): tông môn 7/19/37, thành 7/19, trấn 1/7. Không đặt lên núi / ô `O_CHE`; tông môn lõi 7 ô phải trống, vòng ngoài lấn núi ≤1/3 (vùng toàn núi thì nới dần). Mỗi nơi giữ cả **vùng tranh** (`vungVe`, `VE_LUAT`) không chồng nơi khác; vùng tranh thành trấn không dính nước (`O_NUOC` đo từ ảnh), vách núi, dốc. Nơi hoang dã mỗi quận 2–4. Soát bố cục trước khi vẽ: `python tools/bo-cuc-xem.py <quận>`. Bài `dat_thanh_tran`, `ten_co_dinh` (tên chỉ ngẫu nhiên khi tạo thế giới, kiếp sau giữ nguyên).
 - **Bố cục cố định là DỮ LIỆU**: `DD_BOCUC` (core2/03e, sinh bằng `node tools/dd-luu.js`), `ddBoCuc` đọc từ đó — đừng sinh lại bằng máy ngẫu nhiên (lệch so với ảnh đã vẽ). core2/91 phải nạp TRƯỚC ui/ (thế giới đầu tiên tạo lúc nạp trang). Đổi luật đặt nơi thì phải chạy lại dd-luu và vẽ lại các quận đã vẽ.
-- **Bản đồ chia ô ảnh** (`O_ANH` core2/03d, `oAnh` ở ui/05-gfx.js): ô 512 ở 3 mức 0,75/1,5/3 điểm ảnh mỗi đơn vị (src/assets/ban-do/o/<mức>/<x>-<y>.webp), phóng tới đâu tải tới đó, chưa tải thì mượn mức thô; nơi trong `O_ANH.ve` không chồng ảnh rời. Phóng tối đa `ZMAX`=3, ngưỡng hiện chữ/icon theo `ZREF`=1.5. Bài giao diện `o_anh_ban_do`.
+- **Bản đồ = MỘT ảnh lớn** (2026-11-29, thay ô ảnh ghép O_ANH cũ: lệch ranh, rơi ô, nền đen, giật khi đổi mức): `src/assets-goc/ban-do/ban-do-lon.webp` (8192 rộng; bản 4096 ở src/assets cho mức Tiết kiệm), gộp nền + phần đã vẽ mọi quận bằng `python tools/ban-do-lon.py` (ra cả work/ban-do-lon.png 3 điểm ảnh/đơn vị để soát). `mapImg('lon')` ở ui/05-gfx.js, nhìn xa dùng bản thu nhỏ sẵn (`bkNho`). `O_ANH` (core2/03d) giờ chỉ còn danh sách `ve` (nơi đã vẽ vào ảnh). Phóng tối đa `ZMAX`=3. Bài `o_anh_ban_do`.
 - **Vẽ địa điểm vào bản đồ**: làm theo skill `.claude/skills/ve-dia-diem-ban-do`. Cách đang dùng: phác bố cục bằng vector (`tools/phac-mau.py`, né / nằm sau tiền cảnh) rồi Qwen 2.1 vẽ lại 90% theo phác (`python tools/quan-phac.py <quận> phac|ve`), ghép kiểu cũ. Soát từng nơi ở độ phân giải gốc. **Đã vẽ cả bản đồ** (385/386 nơi), tiến độ và việc còn lại: docs/thiet-ke/tien-do-ve-ban-do.md. Công trình phải vẽ trọn, đứng trên đất bằng hoặc nền kè (không bám vách, không bị che nửa).
 - **Bản đồ sau khi vẽ đủ (2026-11-28 tối)**:
   - Ô đất mỗi nơi chia theo đúng tranh đã vẽ, hình dạng tự do: `python tools/vung-theo-anh.py && node tools/vung-theo-anh.js`. Lệnh này sửa `cells/hex/x/y` trong core2/03e. Cỡ và ô neo tranh giữ ở `veR`/`veHex`, mã game dùng `veR(n)`.
@@ -77,7 +77,7 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
   - Chạm một lần vào địa điểm là mở thẻ có nút Đi tới (19-main `mapTap`), thẻ đặt tránh tranh (`tamTranh`).
   - Điểm sự kiện (dấu chấm than vàng, core2/92 `evpTick`/`evpArrive`): tới nơi là sự kiện đi đường bắt đầu.
   - Các bài kiểm tra: `diem_su_kien`, `ten_noi_tren_ban_do`, `vung_khop_anh` (chỉ chụp), luật `dat_thanh_tran`, `ten_noi_da_ve`.
-  - **Xuất ô ảnh**: dùng `python tools/xuat-het.py`. Ô ảnh = ảnh nền gốc + phần đã vẽ của mọi quận (chỗ `lam` khác `nen`), nên thứ tự quận không làm mất tranh quận bên. Không dùng `xuat_ve` từng quận để chốt nữa.
+  - **Xuất ảnh bản đồ**: `python tools/ban-do-lon.py` (xuat-het.py giờ gọi nó). Ảnh = nền gốc + phần đã vẽ của mọi quận (chỗ `lam` khác `nen`). Không dùng `xuat_ve` từng quận nữa.
   - Ảnh gốc 4128×2304 không đúng tỉ lệ 16:9 của thế giới: cắt nền phải dùng tỉ lệ dọc riêng (`sy`, đã sửa trong quan-ve). `tools/can-doc.py` đã kéo giãn ô ảnh và ảnh làm việc cũ cho khớp.
   - Dời một nơi (ví dụ tông môn quá dày):
     1. `tools/xoa.py`, cất `ra/v<k>.json` vào `ra/cu/`.
@@ -87,6 +87,10 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
   - Hình sự kiện / nhiệm vụ: `src/assets/ui/map-ev-<nhóm>.webp` (`tools/su-kien-anh.py`), nhóm đoán theo lời kể (`evpNhom`). Nhiệm vụ: hình (diệt = yêu, đưa = thư) + lá cờ (`coNv`; treo thưởng đỏ, tông môn xanh ngọc).
   - Điểm sự kiện dùng `seeded(...)` riêng, đừng gọi `R()` chung (làm lệch bài kiểm tra có hạt giống).
   - **Hiệu năng bản đồ**:
-    - Mở hết bản đồ thì bỏ lớp mặt nạ (`visFull`). Nhìn xa dùng ảnh toàn đồ gộp sẵn (`toanDo`) và ảnh nền thu nhỏ (`bkNho`). Nhãn không dùng `shadowBlur`.
-    - Đo: `node tools/test-ui.js hieu_nang_ban_do`.
+    - Mở hết bản đồ thì bỏ lớp mặt nạ (`visFull`). Nhìn xa dùng ảnh thu nhỏ sẵn (`bkNho`). Màu khu vực + ranh khu vực/quận vẽ sẵn một lớp (`ovLayer`), chỉ vẽ lại khi đổi mức thu phóng. Nhãn không dùng `shadowBlur`.
+    - Đo: `node tools/test-ui.js hieu_nang_ban_do` (in thời gian từng phần `Map2.pf`). Trong game: Dev test > Bản đồ > Bảng hiệu suất (ui/39-hieu-suat.js).
+  - **Dấu tròn địa điểm** ở trọng tâm cụm ô (`dauNoi`, ui/05): nền màu độ nguy hiểm, giữa là hình bóng icon loại nơi (`icTrang`).
+  - **Icon riêng của game** (chú giải, dấu tròn, thực thể qua lại): `src/assets/ui/map-ic-<loại>.webp`, `map-ic-e-<thực thể>.webp`, vẽ bằng `python tools/icon-chu-giai.py [khoá]`. Đầu hổ = thú triều (trước là dấu chân).
+  - **Hình rời tách nền** (`tools/hinh-roi.py`): vẽ trên nền xanh lá rồi khoá màu (`tach_xanh`, khử ánh xanh mép); cách 2 `lai`: Qwen vẽ lại ảnh sẵn có lên nền xanh. Tách nền trắng cũ (`tach` ở quan-ve) để lại quầng trắng.
+  - Điểm sự kiện tránh cả cụm ô, vùng tranh và 1 vòng quanh cụm ô của mọi địa điểm (2 vòng thì quanh chỗ khởi đầu không còn ô trống).
 
