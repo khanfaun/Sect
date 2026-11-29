@@ -265,3 +265,8 @@ Hai ảnh mẫu tông môn của người dùng: `mau/tong-ref-1.webp`, `mau/ton
    - đưa bố trí mới vào game: `DD_BOCUC` / `core2/03e`, ô đất, tên, các bài kiểm tra `dat_thanh_tran` và `ten_noi_da_ve`;
    - vẽ hình rời cho khoảng 320 nơi. Mỗi hình mất khoảng 40–60 giây, tổng khoảng 4–5 giờ máy; chạy nền và theo dõi nhiệt GPU.
 3. Đưa hình rời vào game: vẽ hình lên canvas bản đồ thay cho phần tranh trong `ban-do-lon` (khi đó ảnh nền là `Hidden-map - Backup`), giữ dấu tròn và tên.
+
+## 8. Đang dở (2026-11-29 16:26, tắt máy)
+- Đã vào game (main 9091829): core2/93 đặt nơi ngẫu nhiên (CHO_DAT từ tools/cho-dat.py), gộp thành/trấn tu sĩ (n.goc, n.tuSi), quận ≤2 thành ≥2 trấn; hình rời map-dd-* (tools/dd-xuat.py); ui/41 thử giả 3D/tilt-shift.
+- Vẽ: 263/317 hình ở work/dia-diem-roi/het (khung 512, lớn 1024). Vẽ tiếp: `python tools/dia-diem-roi.py het` (bỏ qua hình đã có), rồi `python tools/dd-xuat.py`, `npm run build`.
+- Còn 24 bài luật hỏng (am_dat, am_hoi, am_npc_doi, loi_ct… — phần lớn tìm thành/trấn tu sĩ theo loại cũ hoặc isTuT(n.type)); xem lại danh sách bằng cách chạy lại các bài đó.
