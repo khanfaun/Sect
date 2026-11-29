@@ -2,6 +2,8 @@
 
 Người dùng không phải lập trình viên: trả lời ngắn, ít thuật ngữ; chỉ đọc đúng tệp cần thiết (dùng grep, không quét cả dự án).
 
+**Đang làm dở (2026-11-29): asset địa điểm dạng hình rời. Đọc `docs/thiet-ke/quy-trinh-asset-dia-diem.md` trước khi làm tiếp (quy trình, lời tả Qwen, luật đặt nơi, việc tiếp theo).**
+
 ## Cách kiểm tra (ưu tiên chữ, rất ít khi chụp ảnh)
 1. **Luật chơi (không cần trình duyệt):** `node tools/test.js` (hoặc `node tools/test.js crush ngovan`, thêm `--log` để xem nhật ký). Thêm bài mới vào `TESTS` trong `tools/test.js`.
 2. **Giao diện (trình duyệt không màn hình):** `npm run build` rồi `node tools/test-ui.js` (thêm tên bài, `--log`). Kiểm bằng DOM và nhật ký. Chỉ khi thật cần nhìn bố cục mới dùng `--shot <thư mục>` (thư mục trong scratchpad), và xem ảnh thưa thôi.

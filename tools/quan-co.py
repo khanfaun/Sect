@@ -68,7 +68,7 @@ def rong_quan(n):   # bề ngang quân cờ (đơn vị thế giới) theo cỡ 
 # ---------- chỗ đặt hợp lý ----------
 def dat(q):
     G = Image.open(GOC).convert('RGB'); gw, gh = G.size; bx, by = gw / WW, gh / WH
-    tt = np.asarray(Image.open('work/tien-canh/mask-tt.png').convert('L')) > 127           # vật nhô (núi, cây, đá)
+    tt = np.asarray(Image.open('work/tien-canh/mask-tt.png' if os.path.exists('work/tien-canh/mask-tt.png') else 'src/assets-goc/dia-diem-roi/du-lieu/mask-tt.png').convert('L')) > 127           # vật nhô (núi, cây, đá)
     g = np.asarray(G, np.float32); r_, g_, b_ = g[..., 0], g[..., 1], g[..., 2]
     nuoc = ndi.binary_opening((b_ - r_ > -12) & (g.mean(2) > 120), iterations=3)          # mặt nước: xám xanh, không ngả vàng như giấy
     nui = ndi.binary_opening(tt, iterations=3)
@@ -99,7 +99,8 @@ def dat(q):
     return out
 
 def khung(q):  # khung cắt quận (đơn vị thế giới) bao mọi quân
-    D = json.load(open(f'work/quan-co/q{q}/dat.json', encoding='utf-8'))
+    f_ = f'work/quan-co/q{q}/dat.json'
+    D = json.load(open(f_ if os.path.exists(f_) else f'src/assets-goc/dia-diem-roi/du-lieu/dat-q{q}.json', encoding='utf-8'))
     x0 = min(d['x'] - d['w'] for d in D); x1 = max(d['x'] + d['w'] for d in D); y0 = min(d['y'] - d['w'] * 1.2 for d in D); y1 = max(d['y'] + d['w'] * 0.4 for d in D)
     return max(0, x0), max(0, y0), min(WW, x1), min(WH, y1)
 
@@ -108,7 +109,7 @@ SO = 3; O = 448     # lưới 3×3, mỗi ô 448 -> ảnh 1344
 def ve(q, kieu):
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
     D = json.load(open(f'work/quan-co/q{q}/dat.json', encoding='utf-8')); od = f'work/quan-co/q{q}/{kieu}/'; os.makedirs(od, exist_ok=True)
-    REF = 'work/quan-5/ref-phong.png'; lo.up(REF)
+    REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png'); lo.up(REF)
     for b in range(0, len(D), SO * SO):
         nhom = D[b:b + SO * SO]
         # ảnh 1 = tờ xanh có lưới 3×3 + elip mờ đánh dấu chỗ bệ (to nhỏ theo cỡ quân) -> Qwen giữ đúng thứ tự, đúng ô
@@ -190,7 +191,7 @@ def luc_giac(cx, cy, w, h=None):        # lục giác ĐỈNH NHỌN TRÊN / DƯ
 
 def de():
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py'); os.makedirs(DE_DIR, exist_ok=True)
-    REF = 'work/quan-5/ref-phong.png'; lo.up(REF)
+    REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png'); lo.up(REF)
     for b, seed in ((0, 303), (1, 404)):
         bg = Image.new('RGB', (SO * O, SO * O), (0, 255, 0)); d = ImageDraw.Draw(bg)
         for i in range(9):
@@ -236,7 +237,7 @@ def ve2(q, kieu):
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
     L = [n for n in json.load(open(f'work/quan-co/q{q}/lg.json'))['noi'] if 'R' in n]; od = f'work/quan-co/q{q}/lg-{kieu}/'; os.makedirs(od, exist_ok=True)
     de_ = Image.open(DE_DIR + 'chon.png'); sw = int(O * SLAB_W); de_ = de_.resize((sw, int(sw * de_.height / de_.width)), Image.LANCZOS)
-    REF = 'work/quan-5/ref-phong.png'; lo.up(REF); vi = {}
+    REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png'); lo.up(REF); vi = {}
     for b in range(0, len(L), 9):
         nhom = L[b:b + 9]; bg = Image.new('RGB', (SO * O, SO * O), (0, 255, 0))
         for i, x in enumerate(nhom):

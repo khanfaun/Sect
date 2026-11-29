@@ -1,11 +1,11 @@
 # Địa điểm dạng HÌNH RỜI (2026-11-29): mỗi nơi một ảnh trên nền xanh, tách nền trước rồi khử xanh (tools/hinh-roi.py),
 # đặt ở chỗ hợp lý (tools/quan-co.py dat) rồi ghép lên 2 bản đồ (không bóng đổ):
-#   mo = bản đồ đã khám phá gốc (Hidden-map - Backup);  an = bản đồ chưa khám phá (Hidden-map).
+#   chỉ ghép lên bản đồ đã khám phá gốc (Hidden-map - Backup), không dùng bản chưa mở nữa.
 # Bản 2 (người dùng 2026-11-29): CHỈ dùng bảng màu trích từ bản đồ (BANG), không xanh lá, không trắng toát; góc máy cố định
 # xiên 45° từ trên xuống, mặt chính quay về người xem; tông môn hoành tráng (núi nhỏ / lầu các lơ lửng, mây nét cuộn vắt ngang);
 # nhiều ảnh mẫu cắt từ bản đồ đã vẽ (work/dia-diem-roi/mau/) để đồng bộ nét vẽ. Sau khi tách: nắn màu (hết xanh, chặn độ sáng).
 #   python tools/dia-diem-roi.py ve <quận>     -> work/dia-diem-roi/q<quận>/<id>.png   (VE_LAI=1 vẽ lại cả)
-#   python tools/dia-diem-roi.py ghep <quận>   -> work/dia-diem-roi/q<quận>/ghep-mo.jpg, ghep-an.jpg
+#   python tools/dia-diem-roi.py ghep <quận>   -> work/dia-diem-roi/q<quận>/ghep-mo.jpg
 import sys, os, json, importlib.util
 import numpy as np
 from PIL import Image
@@ -15,14 +15,16 @@ sys.argv = ['x']
 def nap(t, p):
     s = importlib.util.spec_from_file_location(t, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 qc = nap('qc', 'tools/quan-co.py'); hr = nap('hr', 'tools/hinh-roi.py')
-D = json.load(open(f'work/quan-co/q{q}/dat.json', encoding='utf-8'))
+_d = f'work/quan-co/q{q}/dat.json'
+if not os.path.exists(_d): _d = f'src/assets-goc/dia-diem-roi/du-lieu/dat-q{q}.json'   # phiên mới: work/ trống
+D = json.load(open(_d, encoding='utf-8'))
 
 # bảng màu chính của bản đồ (k-means 10 màu trên Hidden-map - Backup) + 2 màu phụ hiếm
 BANG = ['#3d2c1d', '#56422c', '#6c5439', '#816747', '#977955', '#ad8c60', '#c09c6b', '#cda979', '#d7b587', '#e0c198']
 PHU = ['#8e9a9b', '#7d7550']
 SANG_MAX = (0xe0, 0xc1, 0x98)
-MAU = ['work/dia-diem-roi/mau/may-nguoi-dung.png', 'work/dia-diem-roi/mau/tong-0.png', 'work/dia-diem-roi/mau/tong-2.png',
-       'work/dia-diem-roi/mau/thanh-0.png', 'work/dia-diem-roi/mau/tutran-3.png']
+MAU = ['src/assets-goc/dia-diem-roi/mau/may-nguoi-dung.png', 'src/assets-goc/dia-diem-roi/mau/tong-0.png', 'src/assets-goc/dia-diem-roi/mau/tong-2.png',
+       'src/assets-goc/dia-diem-roi/mau/thanh-0.png', 'src/assets-goc/dia-diem-roi/mau/tutran-3.png']
 CAM = ("CAMERA (identical for every asset): seen from above at a fixed 45-degree oblique angle looking down — NOT a top-down view and NOT a flat front elevation; "
        "the main facade and the main gate face the viewer, toward the bottom of the image; the place is not rotated sideways and not seen from a corner.")
 MAUSAC = ("COLORS: use ONLY this palette taken from the map: " + ', '.join(BANG) + ", with only tiny accents of muted grey-blue " + PHU[0] + " and dull olive-brown " + PHU[1] + ". "
@@ -62,8 +64,8 @@ def nan_mau(im):
 
 if A[0] == 'tong2':   # vẽ thử 3 biến thể tông môn theo mô tả ảnh mẫu (thêm tong-ref-*.png vào ảnh mẫu nếu có)
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
-    xanh = 'work/dia-diem-roi/mau/nen-xanh.png'; Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
-    ref = [f for f in ('work/dia-diem-roi/mau/tong-ref-1.png', 'work/dia-diem-roi/mau/tong-ref-2.png') if os.path.exists(f)]
+    xanh = 'work/dia-diem-roi/nen-xanh.png'; os.makedirs('work/dia-diem-roi', exist_ok=True); Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
+    ref = [f for f in ('src/assets-goc/dia-diem-roi/mau/tong-ref-1.png', 'src/assets-goc/dia-diem-roi/mau/tong-ref-2.png') if os.path.exists(f)]
     mau = ref + MAU[:3]
     for f in mau: lo.up(f)
     od = OD + 'tong2/'; os.makedirs(od, exist_ok=True)
@@ -80,7 +82,7 @@ if A[0] == 'tong2':   # vẽ thử 3 biến thể tông môn theo mô tả ảnh
     print('HET', flush=True)
 elif A[0] == 've':
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
-    xanh = 'work/dia-diem-roi/mau/nen-xanh.png'; Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
+    xanh = 'work/dia-diem-roi/nen-xanh.png'; os.makedirs('work/dia-diem-roi', exist_ok=True); Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
     for f in MAU: lo.up(f)
     for x in D:
         ra = OD + f"{x['id']}.png"
@@ -99,7 +101,7 @@ elif A[0] == 've':
     print('HET', flush=True)
 elif A[0] == 'ghep':
     S = 2.5; x0, y0, x1, y1 = qc.khung(q)
-    for ban, f in (('mo', 'Hidden-map - Backup.webp'), ('an', 'Hidden-map.webp')):
+    for ban, f in (('mo', 'Hidden-map - Backup.webp'),):   # chỉ ghép lên bản đồ ĐÃ MỞ (người dùng 2026-11-29)
         G = Image.open('src/assets-goc/ban-do/' + f).convert('RGB'); gw, gh = G.size
         nen = G.crop((int(x0 * gw / 3556), int(y0 * gh / 2000), int(x1 * gw / 3556), int(y1 * gh / 2000))).resize((int((x1 - x0) * S), int((y1 - y0) * S)), Image.LANCZOS).convert('RGBA')
         for x in sorted(D, key=lambda d: d['y']):

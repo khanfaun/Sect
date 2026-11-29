@@ -5,14 +5,15 @@
 #   - Giảm số thành trấn (GIAM), giữ tỉ lệ theo từng đại khu vực; khoảng cách tối thiểu giữa thành trấn và giữa tông môn (CACH).
 #   python tools/bo-tri.py          -> work/bo-tri/plan.json, xem.jpg (dấu màu theo loại), bao-cao.txt
 #   (cần work/bo-tri/luoi.json: ô lưới + nơi hiện tại, xuất từ game bằng tools/run.js)
-import json, math, random
+import json, math, random, os
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 Image.MAX_IMAGE_PIXELS = None
 WW, WH = 3556, 2000; S = 1.0                      # làm việc ở 1 điểm ảnh / đơn vị thế giới
-J = json.load(open('work/bo-tri/luoi.json')); C = J['C']; N = J['N']
-tt = np.asarray(Image.open('work/tien-canh/mask-tt.png').convert('L').resize((WW, WH), Image.BILINEAR)) > 127
+J = json.load(open('work/bo-tri/luoi.json' if os.path.exists('work/bo-tri/luoi.json') else 'src/assets-goc/dia-diem-roi/du-lieu/bo-tri-luoi.json'))
+os.makedirs('work/bo-tri', exist_ok=True); C = J['C']; N = J['N']
+tt = np.asarray(Image.open('work/tien-canh/mask-tt.png' if os.path.exists('work/tien-canh/mask-tt.png') else 'src/assets-goc/dia-diem-roi/du-lieu/mask-tt.png').convert('L').resize((WW, WH), Image.BILINEAR)) > 127
 G = Image.open('src/assets-goc/ban-do/Hidden-map - Backup.webp').convert('RGB').resize((WW, WH), Image.LANCZOS); g = np.asarray(G, np.float32)
 nuoc = ndi.binary_opening((g[..., 2] - g[..., 0] > -12) & (g.mean(2) > 120) & ~tt, iterations=2)
 # đỉnh núi: khối trắng lớn; điểm thuộc 30% trên cùng của khối theo từng cột
