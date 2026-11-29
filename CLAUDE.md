@@ -2,7 +2,7 @@
 
 Người dùng không phải lập trình viên: trả lời ngắn, ít thuật ngữ; chỉ đọc đúng tệp cần thiết (dùng grep, không quét cả dự án).
 
-**Đang làm dở (2026-11-29): asset địa điểm dạng hình rời. Đọc `docs/thiet-ke/quy-trinh-asset-dia-diem.md` trước khi làm tiếp (quy trình, lời tả Qwen, luật đặt nơi, việc tiếp theo).**
+**Đang làm dở (2026-11-30): ảnh cảnh bên trong địa điểm + công trình (vẽ từ phác). Đọc `docs/thiet-ke/canh-dia-diem.md` trước khi làm tiếp (yêu cầu màu/nét, cách phác, việc tiếp theo). Hình rời bản đồ đã xong (docs/thiet-ke/quy-trinh-asset-dia-diem.md).**
 
 ## Cách kiểm tra (ưu tiên chữ, rất ít khi chụp ảnh)
 1. **Luật chơi (không cần trình duyệt):** `node tools/test.js` (hoặc `node tools/test.js crush ngovan`, thêm `--log` để xem nhật ký). Thêm bài mới vào `TESTS` trong `tools/test.js`.

@@ -34,8 +34,26 @@ REF = {}  # mọi nơi dùng REF_TONG cho Klein (đừng lấy bản Klein cũ l
 ESC_T = {}  # cỡ tranh nơi 1 ô = VE_LUAT.co (1,6) ở core2/33, đúng vùng đã giữ chỗ trong bố cục (to hơn thì đè nơi bên cạnh)  # trấn cần vùng to hơn 1 ô mới ra dáng trấn
 BO_QUA = {int(x) for x in os.environ.get('BO_QUA', '').split(',') if x}  # nơi bỏ qua (vd nằm lọt trong tranh tông môn)  # ảnh mẫu phong cách cho Klein: phần tông môn đã duyệt
 def up(f):
+    cho_may()
     with open(f, 'rb') as fh: r = requests.post(H + '/upload/image', files={'image': (os.path.basename(f), fh)}, data={'overwrite': 'true'}); r.raise_for_status()
+_DEM = [0]
+def cho_may(phut=20):   # máy vẽ tắt / đang khởi động lại: chờ tới khi trả lời lại
+    for _ in range(phut * 12):
+        try:
+            requests.get(H + '/system_stats', timeout=3); return True
+        except Exception: time.sleep(5)
+    raise RuntimeError('ComfyUI không trả lời')
 def chay(w, ra):
+    cho_may()
+    fd = 'work/.dem-ve'   # bộ đếm lưu ra tệp: mỗi lệnh vẽ là một tiến trình riêng
+    try: _DEM[0] = int(open(fd).read())
+    except Exception: pass
+    _DEM[0] += 1
+    try: os.makedirs('work', exist_ok=True); open(fd, 'w').write(str(_DEM[0]))
+    except Exception: pass
+    if _DEM[0] % 3 == 0:   # cứ 3 lần vẽ (người dùng 2026-11-30) thì giải phóng bộ nhớ (ComfyUI từng tắt sau ~9 lần vẽ khổ lớn liên tục)
+        try: requests.post(H + '/free', json={'free_memory': True}, timeout=30)
+        except Exception: pass
     pid = requests.post(H + '/prompt', json={'prompt': w}).json()
     if 'prompt_id' not in pid: raise RuntimeError(json.dumps(pid)[:600])
     pid = pid['prompt_id']
