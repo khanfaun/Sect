@@ -3360,7 +3360,7 @@ const TESTS = {
       const hq=new Set(all.filter(n=>isTownT(n.type)&&!isTuT(n.type)).map(n=>n.fa));
       return {tot:all.length,bad,types:[...types],dupId:all.length-ids.size,dupHex:all.length-cells.size,
         noChu:all.filter(n=>isTownT(n.type)&&!n.fa).length,hq:[...hq].filter(f=>THE_LUC[f]&&THE_LUC[f].loai==='hq').length,hqAll:Object.keys(THE_LUC).filter(f=>THE_LUC[f].loai==='hq').length,
-        walk:all.filter(n=>!terWalk(g.ter[n.hex])).length,anchors:all.filter(n=>n.anchor).length,
+        walk:all.filter(n=>!terWalk(g.ter[n.hex])&&!n.nuoc&&n.type!=="song"&&n.type!=="bien").length,anchors:all.filter(n=>n.anchor).length,
         tuChu:all.filter(n=>isTuT(n.type)).every(n=>n.fa&&(n.fa.startsWith('tong:')||THE_LUC[n.fa])),
         lk:(()=>{const a=anchorOf(w,'LOC02');return a&&a.fa;})(),
         hqKv:[0,1,2,3,4].map(k=>new Set(all.filter(n=>idReg(n.id)===k&&n.type==='thanh').map(n=>n.fa)).size)};})())`));

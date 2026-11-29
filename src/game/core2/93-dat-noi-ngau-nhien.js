@@ -69,7 +69,9 @@ function datNoi(w){const g=geoFor(w);
           n=Object.assign(JSON.parse(JSON.stringify(tp)),{id:mkId(k,j),r:k,type:'tran',name:placeName('tran',w),anchor:0,dp:0,sectFix:0,owner:null,shop:null,quy:0,tuSi:R()<DN_TUSI?1:0,datOk:0});
           R0.nodes.push(n);all.push(n);const nb=R0.nodes[0];if(nb&&nb!==n)R0.edges.push({a:n.id,b:nb.id,len:1});cho.push(n);}
         if(!n)break;
-        const got=tim(n,k,'rb',x=>x===d,[0,1,2,3])||tim(n,k,'sb',x=>x===d,[2,3,4])||tim(n,k,'skd',x=>x===d,[3,4])||tim(n,k,'rbskd',x=>x===d,[4]);
+        let got=tim(n,k,'rb',x=>x===d,[0,1,2,3])||tim(n,k,'sb',x=>x===d,[2,3,4])||tim(n,k,'skd',x=>x===d,[3,4])||tim(n,k,'rbskd',x=>x===d,[4]);
+        if(!got){let c=-1;for(let q=0;q<HN&&c<0;q++)if(!blk[q]&&g.dist[q]===d&&g.reg[q]===k&&!nuocK(q))c=q; // quận chật / toàn núi: ô trống bất kỳ trong quận
+          if(c>=0){const [x,y]=hexCenter(c);got={c,x,y,kh:dnKhung(n.type,x,y),cells:[c]};dbg('dn.tranEp',{d});}}
         if(!got)break;cho.splice(cho.indexOf(n),1);dat(n,got,k);}}
     for(const n of cho.slice()){const k=regOf(n);const got=tim(n,k,'rb',d=>qd(d,'tran')<DN_TRAN_MAX,[0,1,2]);if(got){dat(n,got,k);continue;}
       if(boDuoc(n)){n.xoa=1;thieu++;}else{const g2=tim(n,k,'rbsk',null,[3,4]);if(g2)dat(n,g2,k);}}
