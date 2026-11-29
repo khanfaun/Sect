@@ -2,6 +2,47 @@
 
 Đọc hết trước khi làm tiếp. Phần MÃ đã xong và đã lên main; phần ẢNH đang làm dở (đã duyệt hướng, chưa vẽ hàng loạt).
 
+## 0. Yêu cầu gốc của người dùng (2026-11-30, chép nguyên văn) và trạng thái
+
+Ảnh mẫu người dùng gửi: `docs/thiet-ke/anh-mau-canh/mau-1.jpg` … `mau-10.jpg`, đúng thứ tự "ảnh 1…10" trong yêu cầu.
+- Ảnh 1, 3, 8: ba bộ công trình thành trấn khác nhau.
+- Ảnh 2, 4, 7: tông môn.
+- Ảnh 7, 9: ma đạo âm u.
+- Ảnh 5, 6: giao diện riêng khi bấm một công trình.
+- Ảnh 9, 10: tên công trình viết dọc.
+
+Chỉ tham khảo bố cục và cách chơi. Không chép hình, nét vẽ hay tên của trò chơi trong ảnh.
+
+> tôi muốn làm lại UI của modal chi tiết địa điểm. bên trong mỗi địa điểm sẽ có các công trình.
+> xem các ảnh đi, kiểu background nào đó có liên quan, đặt công trình lên background 1 cách hợp lý (ko phải kiểu lơ lửng). click vào mỗi công trình sẽ ra giao diện riêng như ảnh 5,6.
+> các địa điểm như tông môn thế lực sẽ giống ảnh 2,4,7. các tông môn/thế lực ma đạo thì âm u như ảnh 7,9.
+> chú ý: chừa khoảng trống ở trên như các ảnh mẫu, sau này để list npc có mặt tại đó.
+> chú ý: trong ảnh là giao diện desktop. cần phải làm mobile nữa, nhưng mobile thì lại dọc ko phải ngang, vậy giờ phải làm sao?
+> chú ý: các asset công trình có thể dùng lại giống nhau ở các nơi khác nhau, ví dụ: trấn A dùng bộ asset này thì trấn B có thể dùng lại. tuy nhiên: 5 đại khu vực có 5 bộ asset công trình khác nhau. vd: ảnh 1,3,8 là 3 bộ khác nhau đó.
+> trong tông môn, tên công trình làm thử dạng dọc giống 2 ảnh cuối xem.
+> Thêm vào mỗi thành (không có trấn), tông môn, thế lực -> công trình "truyền tống trận" (triển khai luôn tính năng này, dùng linh thạch để truyền tống, đi càng xa càng tốn. cách dùng: click vào công trình mở minimap lên, trên đó có các địa điểm có truyền tống trận, click cái nữa xác nhận truyền tống, nút truyền tống ghi rõ linh thạch tiêu hao, có icon linh thạch, và thời gian hao tốn, thời gian hao tốn không nhiều bằng việc tự di chuyển).
+> Quan trọng: chưa làm UI chi tiết tông môn, bây giờ triển khai luôn đi. xem trong ảnh mẫu có tham khảo được gì ko và còn thiếu gì không thì bổ sung, tham khảo các truyện tiên hiệp xem.tôi muốn các chức năng công trình trong tông môn được làm hoàn thiện luôn
+
+Người dùng nói thêm sau đó:
+- "Asset công trình không cần đế bục ở dưới."
+- "Thống nhất góc máy front view giống ảnh mẫu, background cũng vậy."
+- Các yêu cầu về màu, nét và dáng công trình: ghi ở mục 2.
+
+**Trạng thái từng ý:**
+
+| Ý | Trạng thái |
+|---|---|
+| Cảnh có nền, công trình đặt hợp lý trên nền (không lơ lửng ở thành trấn) | Xong mã (`CanhNoi.jsx`). Ảnh: 10 nền thành trấn đã vẽ, đã duyệt; công trình chưa vẽ hàng loạt. |
+| Bấm công trình → giao diện riêng như ảnh 5, 6 | **Tông môn: xong** (`CongTrinhTong.jsx`: mái nhà có biển tên, việc bên trái, người tiếp chuyện bên phải). **Thành trấn: CHƯA.** Bấm vẫn mở danh sách việc ở bảng dưới như cũ; cần làm hộp riêng tương tự. |
+| Tông môn, thế lực giống ảnh 2, 4, 7 | Xong mã. Nền tông môn kiểu đảo lơ lửng: đã có phác, chưa vẽ. |
+| Ma đạo âm u như ảnh 7, 9 | Có bộ `ma` (nền tối, `MAUSAC_MA`, sương tím, đỏ máu). Chưa vẽ nền `ma tong`. |
+| Chừa khoảng trống phía trên cho danh sách NPC | Xong: dải `.cn-npc` (15% trên cùng) để trống, nền vẽ trời trống ở đó. **Danh sách NPC chưa làm.** |
+| Điện thoại màn dọc | Đã chốt: giữ cảnh ngang 16:9 cao bằng nửa trên màn, vuốt ngang để xem, vừa vào thì cuộn tới giữa; nửa dưới là bảng lời kể. Không vẽ nền dọc riêng. |
+| Dùng lại bộ công trình; 5 khu vực có 5 bộ khác nhau | Xong mã: bộ theo khu vực của nơi (`BO_KV` = tc, dh, nt, tl, bn); mọi thành trấn cùng khu dùng chung bộ; tông môn có bộ `chinh` / `ma`. Kiểu nhà từng bộ nằm ở `NHA` trong canh-dd.py. |
+| Tên công trình dọc trong tông môn | Xong (`.cn-ct.doc`). |
+| Truyền tống trận (thành, tông môn, thế lực; minimap; nút ghi linh thạch có biểu tượng và thời gian; nhanh hơn đi bộ) | Xong, có bài kiểm tra. |
+| Tông môn đủ chức năng, tham khảo tiên hiệp | Xong 15 công trình (mục 1). Có thể bổ sung sau: đại hội tông môn, đệ tử, sư phụ, tông chiến. |
+
 ## 1. Đã xong, đã lên main
 
 **Cảnh bên trong địa điểm:**
