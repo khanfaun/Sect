@@ -65,7 +65,14 @@ def nan_mau(im):
 if A[0] == 'tong2':   # vẽ thử 3 biến thể tông môn theo mô tả ảnh mẫu (thêm tong-ref-*.png vào ảnh mẫu nếu có)
     m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
     xanh = 'work/dia-diem-roi/nen-xanh.png'; os.makedirs('work/dia-diem-roi', exist_ok=True); Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
-    ref = [f for f in ('src/assets-goc/dia-diem-roi/mau/tong-ref-1.png', 'src/assets-goc/dia-diem-roi/mau/tong-ref-2.png') if os.path.exists(f)]
+    ref = []   # ảnh mẫu tông môn người dùng: tong-ref-1/2 dạng .png hoặc .webp (webp đổi sang png trước khi gửi ComfyUI)
+    for i in (1, 2):
+        for ext in ('png', 'webp', 'jpg'):
+            f = f'src/assets-goc/dia-diem-roi/mau/tong-ref-{i}.{ext}'
+            if os.path.exists(f):
+                os.makedirs('work/dia-diem-roi', exist_ok=True); g = f'work/dia-diem-roi/tong-ref-{i}.png'
+                Image.open(f).convert('RGB').save(g); ref.append(g); break
+    print('ảnh mẫu tông môn:', ref, flush=True)
     mau = ref + MAU[:3]
     for f in mau: lo.up(f)
     od = OD + 'tong2/'; os.makedirs(od, exist_ok=True)

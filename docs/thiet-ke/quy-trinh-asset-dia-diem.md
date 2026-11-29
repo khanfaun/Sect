@@ -45,7 +45,7 @@ Tài liệu này ghi **cách đang làm** để phiên sau làm tiếp mà khôn
 |---|---|---|
 | Tách nền xanh (dùng chung) | `tools/hinh-roi.py` (`tach_nen` → `khu_xanh`, `tach_xanh`, `cat_sat`) | Tách lại không vẽ: `python tools/hinh-roi.py tach <ảnh xanh> <ra.png>` |
 | Hình địa điểm (bản 2) | `python tools/dia-diem-roi.py ve <quận>` | Ra `work/dia-diem-roi/q<quận>/<id>.png` (+ `<id>-xanh.png`). `VE_LAI=1` vẽ lại, `SEED=` đổi hạt |
-| Tông môn theo ảnh mẫu | `python tools/dia-diem-roi.py tong2 <quận>` | 3 biến thể `TONG2`. Có `mau/tong-ref-1.png`, `tong-ref-2.png` thì tự thêm làm ảnh mẫu |
+| Tông môn theo ảnh mẫu | `python tools/dia-diem-roi.py tong2 <quận>` | 3 biến thể `TONG2`. Tự thêm `mau/tong-ref-1/2` (.webp/.png) làm ảnh mẫu |
 | Ghép lên bản đồ đã mở | `python tools/dia-diem-roi.py ghep <quận>` | Ra `work/dia-diem-roi/q<quận>/ghep-mo.jpg`. Không bóng đổ, tông môn ×1.35 |
 | Chỗ đặt trong một quận | `python tools/quan-co.py dat <quận>` | Ra `work/quan-co/q<quận>/dat.json` (x, y = chân hình; w = bề ngang, đơn vị thế giới) |
 | Bố trí lại cả bản đồ | `python tools/bo-tri.py` | Ra `work/bo-tri/plan.json`, `xem.jpg`, `bao-cao.txt` |
@@ -256,7 +256,7 @@ Các nhóm sự kiện (`NHOM` trong `tools/su-kien-xanh.py`): nguoi (ông lão)
 | `thu-ve-lai-mep.png` | Thử tách nền xanh, cách 2 (giữ hình, chỉ vẽ lại mép) |
 | `quan-co-*.png`, `luc-giac-*.png` | Các hướng đã bỏ (quân cờ có bệ, khối lục giác) |
 
-Hai ảnh mẫu tông môn người dùng gửi trong chat **chưa có tệp**. Nếu người dùng lưu vào `mau/tong-ref-1.png` và `mau/tong-ref-2.png`, lệnh `tong2` sẽ tự dùng.
+Hai ảnh mẫu tông môn của người dùng: `mau/tong-ref-1.webp`, `mau/tong-ref-2.webp` (nhận cả .png/.jpg). Lệnh `tong2` tự đổi sang png và dùng làm ảnh mẫu đầu tiên.
 
 ## 7. Việc tiếp theo (chờ người dùng quyết)
 
