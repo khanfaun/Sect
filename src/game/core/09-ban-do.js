@@ -67,7 +67,7 @@ function isTownT(t){return t==='tran'||t==='thanh'||t==='tutran'||t==='tuthanh';
 function isTuT(t){return t==='tutran'||t==='tuthanh';}
 function isThanhT(t){return t==='thanh'||t==='tuthanh';}
 // nơi có đồ, việc của tu sĩ: thành trấn tu sĩ; ở thế giới sinh từ bản cũ (chưa chia hai loại) thì thành thường vẫn có cả hai
-function isTuK(t){return t==='tutran'||t==='tuthanh'||(t==='thanh'&&!(typeof W==='function'&&W()&&W().v2));}
+function isTuK(t){return t==='tutran'||t==='tuthanh'||(t==='thanh'&&!(typeof W==='function'&&W()&&W().v2&&!W().roi));} // bản đồ hình rời: thành đã gộp thành tu sĩ, có đủ việc của tu sĩ
 function isTuN(n){return !!n&&isTuK(n.type);}
 function nodeById(id){const w=W();const R0=w.regions[idReg(id)];if(!R0)return undefined;const n=R0.nodes[idIdx(id)];return n&&n.id===id?n:R0.nodes.find(x=>x.id===id);} // bản đồ hình rời (core2/93) bỏ bớt nơi: vị trí trong mảng có thể lệch mã
 function regionOf(k){return W().regions[k];}

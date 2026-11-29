@@ -21,7 +21,7 @@ function chuGan(w){const g=geoFor(w);const G2=hqNhom(w);w.hqG=G2;
   const tuCS=[];for(const n of all)if(n.type==='tong')tuCS.push({f:'tong:'+n.id,n});
   for(const id of FA_TU){const a=anchorOf(w,THE_LUC[id].noi);if(a)tuCS.push({f:id,n:a});}
   for(const n of all){if(!isTownT(n.type))continue;const k=idReg(n.id);
-    if(isTuT(n.type)){let best=null,bd=1e18;for(const c of tuCS){if(idReg(c.n.id)!==k)continue;const d=Math.hypot(c.n.x-n.x,c.n.y-n.y);if(d<bd){bd=d;best=c.f;}}
+    if(isTuT(n.goc||n.type)){let best=null,bd=1e18;for(const c of tuCS){if(idReg(c.n.id)!==k)continue;const d=Math.hypot(c.n.x-n.x,c.n.y-n.y);if(d<bd){bd=d;best=c.f;}}
       if(!best)for(const c of tuCS){const d=Math.hypot(c.n.x-n.x,c.n.y-n.y);if(d<bd){bd=d;best=c.f;}}
       n.fa=best;}
     else{const gi=G2[g.dist[n.hex]];n.fa=hq[k][gi==null?0:gi];}}
@@ -31,8 +31,8 @@ function chuGan(w){const g=geoFor(w);const G2=hqNhom(w);w.hqG=G2;
 function noiChu(t){return typeof NOI_CHU!=='undefined'?NOI_CHU[t]||null:null;}
 function hqChu(fa){return typeof HQ_CHU!=='undefined'&&fa?HQ_CHU[fa]||null:null;}
 {const _ar=arrive;arrive=function(id){const n=nodeById(id);const lan1=n&&n.fog<3&&!n.seenT;const x=_ar.apply(this,arguments);
-  const C=n&&noiChu(n.type);if(lan1&&C&&C.den&&C.den.length&&G.run){log(C.den[hashS('den'+n.id)%C.den.length]);dbg('chu.den',{t:n.type});}return x;};}
-{const _th=teaHouse;teaHouse=function(n){const res=_th.apply(this,arguments);const C=n&&noiChu(n.type),sc=G.run&&G.run.scene;
+  const C=n&&noiChu(n.goc||n.type);if(lan1&&C&&C.den&&C.den.length&&G.run){log(C.den[hashS('den'+n.id)%C.den.length]);dbg('chu.den',{t:n.type});}return x;};}
+{const _th=teaHouse;teaHouse=function(n){const res=_th.apply(this,arguments);const C=n&&noiChu(n.goc||n.type),sc=G.run&&G.run.scene;
   if(C&&C.tin&&C.tin.length&&sc&&Array.isArray(sc.msg)&&chance(0.5))sc.msg.push(pick(C.tin));return res;};}
 {const _pm=placeMeta;placeMeta=function(n){const o=_pm.apply(this,arguments);
-  if(o&&n&&n.fa&&isTownT(n.type)&&!isTuT(n.type)){const H=hqChu(n.fa);if(H&&H.tuc&&H.tuc.length){const t=H.tuc[hashS('tuc'+n.id)%H.tuc.length];o.desc=(o.desc?o.desc+' ':'')+t;}}return o;};}
+  if(o&&n&&n.fa&&isTownT(n.type)&&!isTuT(n.goc||n.type)){const H=hqChu(n.fa);if(H&&H.tuc&&H.tuc.length){const t=H.tuc[hashS('tuc'+n.id)%H.tuc.length];o.desc=(o.desc?o.desc+' ':'')+t;}}return o;};}

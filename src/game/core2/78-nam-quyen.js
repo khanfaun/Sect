@@ -1,8 +1,8 @@
 // ---------------- NẮM QUYỀN THÀNH TRẤN · NPC HỎI MUA CÔNG TRÌNH · TỊCH BIÊN (bảng NQ2: content/rules/nam-quyen.js) ----------------
 // n.quyen = {k:'ta', t, cach:'quan'|'chu'|'chiem'|'mua', fa0} — chỉ thế giới mới (n.fa có chủ).
 function nqTa(n){return !!(n&&n.quyen&&n.quyen.k==='ta');}
-function nqPham(n){return n&&(n.type==='tran'||n.type==='thanh');}
-function nqTu(n){return n&&(n.type==='tutran'||n.type==='tuthanh');}
+function nqPham(n){return n&&(n.type==='tran'||n.type==='thanh')&&!n.goc;}
+function nqTu(n){return n&&((n.goc||n.type)==='tutran'||(n.goc||n.type)==='tuthanh');}
 function nqCo(n){return !!(n&&W()&&W().v2&&n.fa&&(nqPham(n)||nqTu(n))&&n.state!=='ruin');}
 function nqGia(n){return Math.round(datGoc(n)*NQ2.giaX);}
 function nqGiaLt(n,x){return Math.ceil(nqGia(n)*(x||1)/DAT.mua.lt);}
@@ -12,7 +12,7 @@ function nqCam(n){const r=G.run;return ((r.nqCam||{})[n.id]||0)>W().t;}
 function nqDanh(n){return typeof danhOf==='function'?danhOf(n):0;}
 function nqOpts(n){const r=G.run,L=[];if(!nqCo(n))return L;const chu=chuTen(n.fa);
   if(nqTa(n)){L.push({id:'xem',l:contentText('nq2.daNam',[n.name]),d:contentText('nq2.daNamD'),h:0,st:0,g:{},no:''});return L;}
-  if(nqPham(n)){const can=NQ2.cong[n.type]||NQ2.cong.tran,co=chGet('fa:'+n.fa);
+  if(nqPham(n)){const can=NQ2.cong[n.goc||n.type]||NQ2.cong.tran,co=chGet('fa:'+n.fa);
     L.push({id:'quan',l:contentText('nq2.quan',[chu]),d:contentText('nq2.quanD',[chu,n.name,co,can]),h:24,st:0,g:{txt:contentText('nq2.gNam')},
       no:co<can?contentText('nq2.thieuCong',[co,can]):nqDanh(n)<NQ2.danhMin?contentText('nq2.danhXau'):''});return L;}
   // tu sĩ

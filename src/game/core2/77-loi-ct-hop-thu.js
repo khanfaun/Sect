@@ -2,7 +2,7 @@
 // Mỗi tháng (lịch thế giới), mọi ô có công trình ngươi sở hữu gửi lời về r.hopThu. Nhận ở đâu cũng được (ACT.hopNhan).
 // Thư: {m: tháng, L:[{node, noi, ct, bac, lt, an:[], pill:[], vat:{}, tin:[]}]}
 function hopL(r){r=r||G.run;if(!r)return [];if(!Array.isArray(r.hopThu))r.hopThu=[];return r.hopThu;}
-function loiPhe(n){return isTownT(n.type)&&isTuT(n.type)||n.type==='cho'||n.type==='tong'?'tu':'pham';}
+function loiPhe(n){return isTownT(n.type)&&isTuT(n.goc||n.type)||n.type==='cho'||n.type==='tong'?'tu':'pham';}
 function loiDong(n,c,m){if(!c||!c.ct||LOI_CT.boQua.includes(c.ct)||!CONG_TRINH[c.ct])return null;if(c.hu>W().t)return null;
   const phe=loiPhe(n),T=(LOI_CT.them[phe]||{})[c.ct]||{};const h=k=>wHash('loi|'+n.id+'|'+c.ct+'|'+m+'|'+k);
   const goc=datCtGia(c.ct)*LOI_CT.ty*(T.x||1);const o={node:n.id,noi:n.name,ct:c.ct,bac:0,lt:0,an:[],pill:[],vat:{},tin:[]};

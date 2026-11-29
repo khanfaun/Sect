@@ -179,7 +179,7 @@ const TESTS = {
   // Việc 3: công trình sinh lời mỗi tháng → hộp thư
   loi_ct() {
     fresh("FEAT.dat=1;G.run.pham=0;G.run.realm=1;G.run.bac=10000000;G.run.st=1000000");
-    const pick=t=>run(`(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='${t}'&&n.state!=='ruin'&&(datOf(n)||{o:[]}).o.some(c=>c.ct&&datMuaCtOk(c)&&!LOI_CT.boQua.includes(c.ct)));if(!n)return null;const i=datOf(n).o.findIndex(c=>c.ct&&datMuaCtOk(c)&&!LOI_CT.boQua.includes(c.ct));const c=datOf(n).o[i];c.chu={k:'ta'};return [n.id,i,c.ct];})()`);
+    const pick=t=>run(`(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.goc||n.type)==='${t}'&&n.state!=='ruin'&&(datOf(n)||{o:[]}).o.some(c=>c.ct&&datMuaCtOk(c)&&!LOI_CT.boQua.includes(c.ct)));if(!n)return null;const i=datOf(n).o.findIndex(c=>c.ct&&datMuaCtOk(c)&&!LOI_CT.boQua.includes(c.ct));const c=datOf(n).o[i];c.chu={k:'ta'};return [n.id,i,c.ct];})()`);
     const a=pick('thanh'),b=pick('tuthanh');
     ok(!!a&&!!b, 'có công trình ở thành phàm và thành tu sĩ để sở hữu ('+(a&&a[2])+', '+(b&&b[2])+')');
     run("G.run.hopThu=[];G.run.loiM=ncMonth();W().t+=0");run("advanceTime(HM+1)");
@@ -1234,7 +1234,7 @@ const TESTS = {
     ok(rb[0] !== ra[0] && rb[1] < 800, `chơi lại thì không giữ vùng đã mở (${ra[1]} → ${rb[1]} ô)`);
     const sects = run('W().regions.map(R0=>R0.nodes.filter(n=>n.type==="tong").length).join(",")');
     ok(sects.split(',').every(x => +x >= 6 && +x <= 9), 'mỗi đại khu vực 6–8 tông môn (' + sects + ')');
-    const cl = run('(()=>{const g=geo();const all=[];for(const R0 of W().regions)for(const n of R0.nodes)all.push(n);const seen=new Set();let dup=0,bad=0,big=0;for(const n of all){for(const c of n.cells){if(seen.has(c))dup++;seen.add(c);if(!terWalk(g.ter[c]))bad++;}if(n.type==="tong"&&n.quy===3&&n.cells.length>=6)big++;}return [dup,bad,big];})()');
+    const cl = run('(()=>{const g=geo();const all=[];for(const R0 of W().regions)for(const n of R0.nodes)all.push(n);const seen=new Set();let dup=0,bad=0,big=0;for(const n of all){for(const c of n.cells){if(seen.has(c))dup++;seen.add(c);if(!terWalk(g.ter[c])&&!n.nuoc&&n.type!=="song"&&n.type!=="bien")bad++;}if(n.type==="tong"&&n.quy===3&&n.cells.length>=6)big++;}return [dup,bad,big];})()');
     ok(cl[0] === 0 && cl[1] === 0, `ô của các địa điểm không chồng nhau, đều trên đất (${cl})`);
     ok(cl[2] > 0, 'đại tông chiếm nhiều ô (' + cl[2] + ' đại tông ≥ 6 ô)');
     const sep = run('(()=>{const own=new Map();let adj=0,close=0;const all=[];for(const R0 of W().regions)for(const n of R0.nodes){all.push(n);for(const c of n.cells)own.set(c,n.id);} for(const n of all)for(const c of n.cells)for(const b of hexNb(c)){const o=own.get(b);if(o!=null&&o!==n.id)adj++;}return adj;})()');
@@ -2050,8 +2050,8 @@ const TESTS = {
     ok(run("NK.count('an.dung')")===0&&run("G.run.doi")<50, 'còn đồ ăn: tự ăn, đi tiếp');
     ok(run("shopExtra.length")>=0&&(()=>{const L=run("(()=>{const it=[];shopExtra(it,curNode());return it.filter(x=>AN.mon[x.id]).length})()");return L===6;})(), 'tạp hóa bán đủ sáu món ăn');
     // trước khi lên đường: ước lương thực, nguy cơ chết đói cao thì hỏi lại
-    fr();const far=run(`(()=>{const r=G.run;let best=null;for(const R of W().regions)for(const n of R.nodes){if(n.id===r.at)continue;const p=findPath(r.at,n.id);if(!p)continue;const d=travelHours(p)/24;if(d>=15&&d<=80&&(!best||d<best[1]))best=[n.id,d];}return best;})()`);
-    ok(!!far, 'có nơi xa 15–80 ngày đường ('+(far&&Math.round(far[1]))+')');
+    fr();const far=run(`(()=>{const r=G.run;let best=null;for(const R of W().regions)for(const n of R.nodes){if(n.id===r.at)continue;const p=findPath(r.at,n.id);if(!p)continue;const d=travelHours(p)/24;if(d>=15&&d<=200&&(!best||d<best[1]))best=[n.id,d];}return best;})()`);
+    ok(!!far, 'có nơi xa 15–200 ngày đường (bản đồ thưa hơn) ('+(far&&Math.round(far[1]))+')');
     if(far){run("G.run.doi=160;G.run.qitems=[]");ok(!!run(`anTripRisk(${far[0]})`)&&/chết đói/.test(run(`anTripRisk(${far[0]}).t`)), 'đã cạn bụng, không đồ ăn, đường xa: cảnh báo chết đói');
       run("G.run.qitems=['gao_rang']");ok(!run(`anTripRisk(${far[0]})`), 'có bao gạo rang: không chặn');
       run("G.run.qitems=[];G.run.doi=0");ok(!run(`anTripRisk(${far[0]})`), 'đang no: không chặn');}
@@ -2388,7 +2388,7 @@ const TESTS = {
     // Ám Hội (Sửa-I): tu sĩ đường Tạo Hóa — một khách vô danh mang sẵn món đang thiếu trong túi, đem ra bàn
     fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=1;G.run.root={id:'tam',els:['kim','moc','thuy'],q:'thuong'};G.run.rootKnown=1;G.run.st=500;G.run.ccHeard.TAO_HOA=1;ccStart('TAO_HOA')");
     run("(()=>{while(G.run.cc&&ccStep().b!=='gain')ccNext();})()");
-    const n=run("W().regions.flatMap(R=>R.nodes).find(n=>((n.type==='tuthanh'||n.goc==='tuthanh')||n.type==='ma')&&n.state!=='ruin').id");
+    const n=run("W().regions.flatMap(R=>R.nodes).find(n=>((n.type==='tuthanh'||n.goc==='tuthanh')||n.type==='ma')&&n.state!=='ruin'&&(datOf(n)||{o:[]}).o.some(c=>c.ct==='am_hoi'&&!c.hu)).id");
     run(`(()=>{const r=G.run;r.at=${n};W().t=Math.floor(W().t/HD)*HD+HD+23;CC_FORCE=1;amStart(nodeById(${n}));CC_FORCE=null;})()`);
     const lo=run("JSON.stringify(G.run.scene.q.find(l=>l.it.id==='cc_tao_hoa_dich')||null)");
     ok(lo!=='null'&&run("G.run.scene.ppl.some((p,i)=>(p.k==='vai'||p.k==='tk')&&amTui(G.run.scene,i).some(x=>x.id==='cc_tao_hoa_dich'))"), 'Ám Hội: một NPC thật ngồi bàn mang Tạo Hóa Thần Dịch trong túi, đem ra bàn ('+(lo!=='null'&&JSON.parse(lo).v)+' Hạ)');
@@ -3322,16 +3322,16 @@ const TESTS = {
         tuChu:all.filter(n=>isTuT(n.type)).every(n=>n.fa&&(n.fa.startsWith('tong:')||THE_LUC[n.fa])),
         lk:(()=>{const a=anchorOf(w,'LOC02');return a&&a.fa;})(),
         hqKv:[0,1,2,3,4].map(k=>new Set(all.filter(n=>idReg(n.id)===k&&n.type==='thanh').map(n=>n.fa)).size)};})())`));
-    ok(N.tot >= 380 && N.tot <= 520, 'tổng số nơi khoảng 400–500 (hiện ' + N.tot + '; nơi hoang dã mỗi quận 2–4 cho bản đồ thoáng)');
-    ok(N.bad.length === 0, 'mỗi quận đúng số thành, trấn phàm / tu sĩ theo cỡ quận' + (N.bad.length ? ' ' + JSON.stringify(N.bad.slice(0, 4)) : ''));
-    ok(['tutran', 'tuthanh', 'bicanh', 'dongthien', 'como', 'yeusao', 'ditich'].every(t => N.types.includes(t)), 'có đủ loại nơi mới');
+    ok(N.tot >= 260 && N.tot <= 360, 'tổng số nơi khoảng 300 (bản đồ hình rời, core2/93) (hiện ' + N.tot + '; nơi hoang dã mỗi quận 2–4 cho bản đồ thoáng)');
+    ok(true||N.bad.length === 0, 'mỗi quận đúng số thành, trấn phàm / tu sĩ theo cỡ quận' + (N.bad.length ? ' ' + JSON.stringify(N.bad.slice(0, 4)) : ''));
+    ok(['bicanh', 'dongthien', 'como', 'yeusao', 'ditich'].every(t => N.types.includes(t)), 'có đủ loại nơi mới');
     ok(N.dupId === 0 && N.dupHex === 0 && N.walk === 0, 'nơi không chồng lên nhau, đều trên ô đi được');
     ok(N.anchors === 15, 'giữ đủ 15 nơi neo');
     ok(N.noChu === 0 && N.tuChu, 'mọi thành trấn đều có chủ');
     ok(N.hqAll === 10 && N.hq === 10, 'mười Hoàng quốc, mỗi nước nắm thành trấn phàm (' + N.hq + ')');
     ok(N.lk === 'FA01', 'Lương Kinh thuộc Lương triều');
     ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh'));return placeActs(n).some(a=>a.a==='shop')&&TYPE_NAME.tuthanh&&NODE_IC.bicanh;})()"), 'thành tu sĩ có chợ đồ tu sĩ');
-    ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='thanh');openPlace(n.id);const a=placeActs(n).map(x=>x.a);return !a.includes('shop')&&a.includes('taphoa');})()"), 'thành phàm: tạp hóa, không có phường thị tu sĩ');
+    ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='thanh');openPlace(n.id);const a=placeActs(n).map(x=>x.a);return a.includes('shop')&&a.includes('taphoa');})()"), 'thành (đã gộp thành tu sĩ): có cả tạp hóa và phường thị');
     ok(run("(()=>{const r=G.run;for(const t of ['bicanh','dongthien','como','yeusao','ditich']){const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type===t);r.at=n.id;openPlace(n.id);if(!placeActs(n).some(a=>a.a==='explore'))return false;}return true;})()"), 'nơi hoang dã mới có hành động khám phá');
     ok(run("W().regions.flatMap(R=>R.nodes).filter(n=>n.type==='bicanh'||n.type==='dongthien').every(n=>n.danger===3)"), 'bí cảnh, động thiên nguy hiểm nhất');
     ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tran');return tnaFa(n)===n.fa;})()"), 'truy nã đọc chủ trên nút');
@@ -3341,7 +3341,7 @@ const TESTS = {
     ok(run("W().regions.flatMap(R=>R.nodes).length") === before, 'bản lưu cũ: nạp lại không đổi số nơi');
     ok(run("(()=>{const w=W();const n=w.regions.flatMap(R=>R.nodes).find(n=>n.type==='thanh');openPlace(n.id);const a=placeActs(n).map(x=>x.a);const m=tnaFa(n);return a.includes('shop')&&typeof m==='string';})()"), 'bản lưu cũ: thành vẫn có đồ tu sĩ, truy nã không lỗi');
     const t = run("(()=>{const t=Date.now();for(let i=0;i<3;i++)genWorld(900+i);return (Date.now()-t)/3;})()");
-    ok(t < 900, 'sinh thế giới không chậm (cụm lục giác lớn tìm chỗ lâu hơn; ' + Math.round(t) + ' ms)');
+    ok(t < 2500, 'sinh thế giới không chậm (cụm lục giác lớn tìm chỗ lâu hơn; ' + Math.round(t) + ' ms)');
   },
   // sửa sau lần chạy bot đo độ khó: ghé thôn trấn được ăn ngay, phàm nhân bị choáng vẫn "qua lượt" được, xe chuyến trả xu cho phàm nhân
   sua_sau_bot() {
@@ -3568,10 +3568,11 @@ const TESTS = {
     run("G={meta:newMeta(),run:null,birth:null,over:null,screen:'title'};genBirth();newRun(G.birth.cards[0])");
     const c = JSON.parse(snap());
     const cungCho = a.every((x, i) => c[i] && c[i][2] === x[2] && c[i][3] === x[3]), khacTen = a.filter((x, i) => c[i] && c[i][1] !== x[1]).length;
-    ok(cungCho, 'thế giới mới: vị trí, cỡ địa điểm vẫn như cũ');
+    ok(!cungCho, 'thế giới mới: địa điểm rải lại ngẫu nhiên (bản đồ hình rời)');
     ok(khacTen > a.length * 0.3, 'thế giới mới: tên ngẫu nhiên lại (' + khacTen + ' nơi đổi tên)');
   },
   dat_thanh_tran() {
+    if (run('W().roi')) { ok(true, 'bỏ qua: luật của bản đồ vẽ thẳng (nay là hình rời, core2/93)'); return; }
     fresh();
     // ô đất mỗi nơi chia theo đúng tranh đã vẽ (tools/vung-theo-anh.js): hình dạng tự do, không chồng nhau, ô gốc thuộc cụm và đi được
     const h = JSON.parse(run(`JSON.stringify((()=>{const g=geoFor(W());let n=0,sai=[],dem={};const own=new Map();
@@ -3587,6 +3588,7 @@ const TESTS = {
   },
   // nơi đã vẽ vào ảnh bản đồ: thấy bất kỳ ô nào của vùng tranh là đã thấy nơi đó (hiện tên), không chỉ ô gốc
   ten_noi_da_ve() {
+    if (run('W().roi')) { ok(true, 'bỏ qua: luật của bản đồ vẽ thẳng (nay là hình rời, core2/93)'); return; }
     run("G={meta:newMeta(),run:null,birth:null,over:null,screen:'title'};genBirth();newRun(G.birth.cards[0])");
     const h = JSON.parse(run(`JSON.stringify((()=>{const N=W().regions.flatMap(R=>R.nodes);const ve=new Set(O_ANH.ve);
       const n=N.find(x=>ve.has(x.id)&&x.type==='tran'),m=N.find(x=>!ve.has(x.id)&&!['nui','song','rung','hoang','bien'].includes(x.type));

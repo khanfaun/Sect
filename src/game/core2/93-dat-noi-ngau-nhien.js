@@ -39,7 +39,7 @@ function datNoi(w){const g=geoFor(w);
     const quanDem={};const qd=(d,t)=>(quanDem[d+t]||0);
     const regOf=n=>{const h=nodeHex(n);return g.reg[h]>=0?g.reg[h]:idReg(n.id);};
     // tìm chỗ cho n trong khu k, loại chỗ `cho`, lọc quận `qf`; nới dần khoảng cách
-    function tim(n,k,cho,qf,lans){const R_=n.type==='tong'?2:isThanhT(n.type)||n.type==='ma'?1:0;
+    function tim(n,k,cho,qf,lans){const R_=n.type==='tong'?((n.quy||1)>=3?3:2):isThanhT(n.type)||n.type==='ma'?1:0;
       for(const lan of lans){const he=[1,0.8,0.6,0.45,0.3][lan];
         const C=[];for(const x of cho)if(theo[k+x])C.push(...theo[k+x]);tron(C);
         for(const c of C){if(blk[c]||(qf&&!qf(g.dist[c])))continue;const [x,y]=hexCenter(c);const kh=dnKhung(n.type,x,y);
@@ -80,11 +80,20 @@ function datNoi(w){const g=geoFor(w);
       if(!got&&!isTownT(n.type))got=tim(n,k,'bsrkd',null,[4]);
       if(got){dat(n,got,k);continue;}
       if(boDuoc(n)){n.xoa=1;thieu++;continue;}
-      thieu++;const c=nodeHex(n),[x,y]=hexCenter(c);dat(n,{c,x,y,kh:dnKhung(n.type,x,y),cells:[c]},k);dbg('dn.thieu',{id:n.id,t:n.type});}
+      thieu++;const c0=nodeHex(n),[x0,y0]=hexCenter(c0);let c=c0,bd=1e18;for(let q=0;q<HN;q++){if(blk[q]||g.reg[q]!==k||nuocK(q))continue;const [x,y]=hexCenter(q),d=(x-x0)**2+(y-y0)**2;if(d<bd){bd=d;c=q;}}const [x,y]=hexCenter(c);dat(n,{c,x,y,kh:dnKhung(n.type,x,y),cells:[c]},k);dbg('dn.thieu',{id:n.id,t:n.type});}
     for(const n of all)delete n.datOk;
     for(const R0 of w.regions){const xo=new Set(R0.nodes.filter(n=>n.xoa).map(n=>n.id));if(xo.size){R0.nodes=R0.nodes.filter(n=>!n.xoa);R0.edges=R0.edges.filter(e=>!xo.has(e.a)&&!xo.has(e.b));}
       for(const n of R0.nodes)if(!R0.edges.some(e=>e.a===n.id||e.b===n.id)){const o=R0.nodes.filter(m=>m!==n).sort((a,b)=>Math.hypot(a.x-n.x,a.y-n.y)-Math.hypot(b.x-n.x,b.y-n.y))[0];if(o)R0.edges.push({a:n.id,b:o.id,len:1});}}
-    for(const R0 of w.regions)for(const e of R0.edges){const a=R0.nodes.find(n=>n.id===e.a),b=R0.nodes.find(n=>n.id===e.b);if(a&&b)e.len=Math.round(Math.hypot(a.x-b.x,a.y-b.y));}
+    // đường nối dựng lại theo chỗ mới: mỗi nơi nối 3 nơi gần nhất, rồi nối các mảng rời cho cả khu liền một mạng
+    const allId=new Map();for(const R1 of w.regions)for(const n of R1.nodes)allId.set(n.id,n);
+    for(const R0 of w.regions){const N=R0.nodes,E=new Map(),key=(a,b)=>a<b?a+':'+b:b+':'+a,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const add=(a,b)=>{if(a!==b)E.set(key(a.id,b.id),{a:a.id,b:b.id,len:Math.round(d(a,b))});};
+      if(moi){for(const n of N)N.filter(m=>m!==n).sort((p,q)=>d(n,p)-d(n,q)).slice(0,3).forEach(m=>add(n,m));}else for(const e of R0.edges){const a=N.find(n=>n.id===e.a),b=N.find(n=>n.id===e.b);if(a&&b)add(a,b);}
+      const goc={};const tim=x=>goc[x]===undefined||goc[x]===x?(goc[x]=x):(goc[x]=tim(goc[x]));for(const e of E.values())goc[tim(e.a)]=tim(e.b);
+      for(let lap=0;lap<N.length;lap++){const nh={};for(const n of N)(nh[tim(n.id)]||(nh[tim(n.id)]=[])).push(n);const M=Object.values(nh);if(M.length<=1)break;
+        let best=null;for(const a of M[0])for(const L of M.slice(1))for(const b of L){const x=d(a,b);if(!best||x<best[2])best=[a,b,x];}add(best[0],best[1]);goc[tim(best[0].id)]=tim(best[1].id);}
+      for(const e of R0.edges){const a=allId.get(e.a),b=allId.get(e.b);if(a&&b&&(N.indexOf(a)<0||N.indexOf(b)<0))add(a,b);} // giữ đường sang khu khác
+      R0.edges=[...E.values()];}
     w.roi=1;if(GEO){GEO.paths={};GEO.nodeAt=null;}dbg('dn.xong',{n:all.length,thieu});return w;});}
 // công trình tu sĩ: thành có đủ, trấn có quầy tu sĩ (n.tuSi) thì thêm phường thị + ngân phường
 if(typeof DAT!=='undefined'){const T_=DAT.goc.tuthanh||[];DAT.goc.thanh=[...new Set([...(DAT.goc.thanh||[]),...T_])];
