@@ -4057,7 +4057,7 @@ function isThanhT(t){return t==='thanh'||t==='tuthanh';}
 // nơi có đồ, việc của tu sĩ: thành trấn tu sĩ; ở thế giới sinh từ bản cũ (chưa chia hai loại) thì thành thường vẫn có cả hai
 function isTuK(t){return t==='tutran'||t==='tuthanh'||(t==='thanh'&&!(typeof W==='function'&&W()&&W().v2));}
 function isTuN(n){return !!n&&isTuK(n.type);}
-function nodeById(id){const w=W();const R0=w.regions[idReg(id)];return R0&&R0.nodes[idIdx(id)];}
+function nodeById(id){const w=W();const R0=w.regions[idReg(id)];if(!R0)return undefined;const n=R0.nodes[idIdx(id)];return n&&n.id===id?n:R0.nodes.find(x=>x.id===id);} // bản đồ hình rời (core2/93) bỏ bớt nơi: vị trí trong mảng có thể lệch mã
 function regionOf(k){return W().regions[k];}
 function curNode(){return G.run?nodeById(G.run.at):null;}
 function curDanger(){const n=curNode();return n?n.danger:0;}
@@ -5653,7 +5653,7 @@ function snapWorld(w){if(!w||!w.regions)return;const g=geoFor(w);const used=new 
       used.add(c);if(!n.nw)ring(c);n.hex=c;const p=hexCenter(c);n.x=Math.round(p[0]*10)/10;n.y=Math.round(p[1]*10)/10;if(n.rx!=null){const pr=hexCenter(hexAt(n.rx,n.ry));n.rx=pr[0];n.ry=pr[1];}}
     for(const e of R0.edges){const a=nodeById2(w,e.a),b=nodeById2(w,e.b);if(a&&b)e.len=Math.round(Math.hypot(a.x-b.x,a.y-b.y));}}
   w.mo=1;}
-function nodeById2(w,id){const R0=w.regions[idReg(id)];return R0&&R0.nodes[idIdx(id)];}
+function nodeById2(w,id){const R0=w.regions[idReg(id)];if(!R0)return undefined;const n=R0.nodes[idIdx(id)];return n&&n.id===id?n:R0.nodes.find(x=>x.id===id);}
 {const _gw2=genWorld;genWorld=function(seed){const w=_gw2(seed);snapWorld(w);return w;};}
 {const _nm2=newMeta;newMeta=function(){const m=_nm2();snapWorld(m.world);return m;};}
 // đường đi qua các ô: biển đi được nhưng rất tốn (thuê thuyền), núi và sông hồ chậm hơn đồng bằng
@@ -16376,7 +16376,7 @@ anTripRisk=function(id){const r=G.run;if(!r||!feat('an')||r.anFree)return null;c
 // Thế lực nắm nơi đó có địch ý (đang truy nã ngươi ở đó, hoặc chính tà trái nhau): nguy hiểm.
 // Có địch ý và có người mạnh hơn ≥2 cảnh giới: tử địa. Giữ mức cũ nếu mức cũ cao hơn.
 function nhdMe(r){r=r||G.run;return r.pham?-1:(r.realm||0);}
-function nhdManh(n){const v=NHD.manh[n.type];return v==null?null:v;}
+function nhdManh(n){const v=NHD.manh[n.goc||n.type];return v==null?null:v;}
 // phe của nơi: 'chinh' | 'ta' | null (tông môn theo bảng sects; thành tu sĩ theo chủ n.fa là tông môn)
 function nhdPhe(n){let tong=null;if(n.type==='tong')tong=n;else if(n.fa&&String(n.fa).startsWith('tong:'))tong=nodeById(+String(n.fa).slice(5));
   if(tong){const s=W().sects.find(x=>x.n===tong.owner);const al=s&&s.al;return al==='ma'||al==='ta'?'ta':al==='chinh'?'chinh':null;}
@@ -16536,7 +16536,7 @@ function tcChuMoi(r,n){const fa=(r.chuFa||[])[0];if(fa)return {k:'fa',id:fa};con
 function tcTruyen(r){if(!r||!W()||typeof datStore!=='function')return 0;const D=datStore()||{};let k=0;
   for(const id in D){const n=nodeById(+id);if(!n)continue;(D[id].o||[]).forEach(c=>{if(!(c.chu&&c.chu.k==='ta'))return;c.chu=tcChuMoi(r,n);delete c.thueNo;delete c.thueKy;delete c.noQuan;k++;});}
   for(const R0 of W().regions)for(const n of R0.nodes){if(!(n.quyen&&n.quyen.k==='ta'))continue;const c=tcChuMoi(r,n);
-    if(c.k==='than')n.quyen={k:'than',ten:c.ten,t:W().t,fa0:n.quyen.fa0};else{if(c.k==='fa')n.fa=c.id;else if(c.k==='tong')n.fa=(r.chuFa||[]).find(x=>x.startsWith('tong:'))||n.fa;else if(isTuT(n.type))n.fa='tutri';delete n.quyen;}k++;}
+    if(c.k==='than')n.quyen={k:'than',ten:c.ten,t:W().t,fa0:n.quyen.fa0};else{if(c.k==='fa')n.fa=c.id;else if(c.k==='tong')n.fa=(r.chuFa||[]).find(x=>x.startsWith('tong:'))||n.fa;else if(isTuT(n.goc||n.type))n.fa='tutri';delete n.quyen;}k++;}
   r.hopThu=[];if(k)dbg('tc.truyen',{k,than:!!tcNguoiThan(r),fa:(r.chuFa||[])[0]||''});return k;}
 {const _d=die;die=function(){const r=G.run;try{if(r&&W())tcTruyen(r);}catch(e){dbg('tc.loi',{m:String(e.message||e)});}return _d.apply(this,arguments);};}
 {const _ct=datChuTen;datChuTen=function(chu){if(chu&&chu.k==='than')return contentText('tc.than',[chu.ten]);return _ct.apply(this,arguments);};}
@@ -16600,7 +16600,7 @@ function ddDo(id){const r=G.run,sc=r&&r.scene;if(!sc||sc.type!=='place')return f
 VENUE_N.dungdau=contentText('dd.n');VENUE_IN.dungdau=[contentText('dd.in1'),contentText('dd.in2')];
 {const _vo=venueOpts;venueOpts=function(n,v){if(v==='dungdau')return ddOpts(n);return _vo.apply(this,arguments);};}
 {const _vd=venueDo;venueDo=function(v,id){if(v==='dungdau')return ddDo(id);return _vd.apply(this,arguments);};}
-{const _pa=placeActs;placeActs=function(n){const L=_pa.apply(this,arguments);if(G.run&&ddKhoa(n)&&!L.some(a=>a.a==='dungdau'))L.push({a:'dungdau',i:'👑',l:contentText('dd.n'),h:0,tip:contentText('dd.tip',[ddDanh(ddKhoa(n)),ddTen(ddKhoa(n))]),dis:false,x:''});return L;};}
+{const _pa=placeActs;placeActs=function(n){const L=_pa.apply(this,arguments);const k_=G.run?ddKhoa(n):null;if(k_&&!L.some(a=>a.a==='dungdau'))L.push({a:'dungdau',i:'👑',l:contentText('dd.n'),h:0,tip:contentText('dd.tip',[ddDanh(k_),ddTen(k_)]),dis:false,x:''});return L;};}
 // faNow: người đứng đầu là ngươi (trong kiếp này)
 {const _fn=faNow;faNow=function(id){const o=_fn.apply(this,arguments);const r=G.run;const f=W()&&W().fa&&W().fa[id];if(o&&f&&f.chuTa&&r&&f.chuTa.kiep===(r.kiep||0))o.chu=r.ten;return o;};}
 // sang kiếp: thế lực chọn người mới; tông môn giao cho môn hạ
@@ -17072,7 +17072,7 @@ const dnLaNuoc=(g,c)=>!terWalk(g.ter[c])||g.ter[c]===4||(typeof O_NUOC!=='undefi
 function datNoi(w){const g=geoFor(w);
   return seeded('datnoi'+w.seed,()=>{
     const moi=!w.roi&&!w.giuSo;
-    if(moi)for(const R0 of w.regions)for(const n of R0.nodes){if(n.type==='tuthanh')n.type='thanh';else if(n.type==='tutran'){n.type='tran';n.tuSi=1;}else if(n.type==='tran'&&R()<DN_TUSI)n.tuSi=1;}
+    if(moi)for(const R0 of w.regions)for(const n of R0.nodes){if(n.type==='tuthanh'){n.type='thanh';n.goc='tuthanh';}else if(n.type==='tutran'){n.type='tran';n.tuSi=1;n.goc='tutran';}else if(n.type==='tran'&&R()<DN_TUSI)n.tuSi=1;}
     const all=[];for(const R0 of w.regions)for(const n of R0.nodes)all.push(n);
     const da=[],blk=new Uint8Array(HN);const nuocK=c=>dnLaNuoc(g,c);
     const theo={};for(let c=0;c<HN;c++){const k=g.reg[c];if(k<0)continue;let ch=CHO_DAT[c]||'0';if(nuocK(c))ch='n';else if(ch==='0')continue;

@@ -101,7 +101,7 @@ const TESTS = {
   // Việc 7: sang kiếp — truyền công trình, thành trấn đang nắm
   truyen_ct() {
     const setup=`(()=>{const r=G.run;const A=W().regions.flatMap(R=>R.nodes).filter(n=>n.state!=='ruin'&&n.fa&&datOf(n));
-      const ph=A.find(n=>n.type==='thanh'),tu=A.find(n=>n.type==='tutran');datOf(ph).o[0].chu={k:'ta'};datOf(tu).o[0].chu={k:'ta'};tu.quyen={k:'ta',t:0,fa0:tu.fa};return [ph.id,tu.id,ph.fa];})()`;
+      const ph=A.find(n=>n.type==='thanh'),tu=A.find(n=>(n.type==='tutran'||n.goc==='tutran'));datOf(ph).o[0].chu={k:'ta'};datOf(tu).o[0].chu={k:'ta'};tu.quyen={k:'ta',t:0,fa0:tu.fa};return [ph.id,tu.id,ph.fa];})()`;
     const ct=(id)=>run(`datOf(nodeById(${id})).o[0].chu.k`);
     fresh("FEAT.dat=1");run("G.run.family=[{ten:'Lý Nhị',qh:'con',song:1}]");let x=run(`JSON.stringify(${setup})`);x=JSON.parse(x);run("die('tho')");
     ok(ct(x[0])==='than'&&ct(x[1])==='than'&&run(`nodeById(${x[1]}).quyen.k`)==='than', 'còn người thân: công trình và thành trấn đang nắm về tay người thân');
@@ -130,13 +130,13 @@ const TESTS = {
     ok(run(`datPhat(nodeById(${ph}),datOf(nodeById(${ph})).o.find(c=>c.chu&&c.chu.k!=='ta'),false).length`)===0, 'phá công trình trong thành mình nắm: không bị phạt');
     run("G.run.hopThu=[];G.run.loiM=ncMonth();advanceTime(HM+1)");ok(run(`hopTong().dong.filter(d=>d.noi===nodeById(${ph}).name).length`)>=2, 'mọi công trình trong thành gửi lời về hộp thư');
     // thành tu sĩ: mua (mặc cả), đánh chiếm
-    const tu=run(`${A}.find(n=>n.type==='tutran').id`);go(tu);
+    const tu=run(`${A}.find(n=>(n.type==='tutran'||n.goc==='tutran')).id`);go(tu);
     const O=JSON.parse(run("JSON.stringify(nqOpts(curNode()).map(o=>o.id))"));ok(O.includes('chiem')&&O.includes('mua:0')&&O.includes('mua:2'), 'thành tu sĩ: đánh chiếm, mua lại, mặc cả');
     ok(!run("venueDo('quyen','mua:0')"), 'không đủ linh thạch: không mua được');
     run("G.run.st=1e7;NQ2.mac[2][1]=0");const s0=run("G.run.st");run("venueDo('quyen','mua:2')");run("NQ2.mac[2][1]=0.2");
     ok(!run(`nqTa(nodeById(${tu}))`)&&run("G.run.st")===s0&&/một năm/.test(run("nqOpts(curNode()).find(o=>o.id==='mua:0').no")), 'mặc cả hỏng: không mất tiền, đợi một năm');
     run(`G.run.nqCam={}`);const g=run(`nqGiaLt(nodeById(${tu}),1)`);run("venueDo('quyen','mua:0')");ok(run(`nqTa(nodeById(${tu}))`)&&run("G.run.st")===s0-g, 'trả đủ giá: mua được ('+g+' linh thạch)');
-    const tu2=run(`${A}.find(n=>n.type==='tuthanh'&&!n.quyen).id`);go(tu2);run("venueDo('quyen','chiem')");
+    const tu2=run(`${A}.find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&!n.quyen).id`);go(tu2);run("venueDo('quyen','chiem')");
     ok(run("G.run.scene&&G.run.scene.type")==='combat'&&run("G.run.scene.after.nqChiem")===tu2, 'đánh chiếm: vào trận với lực lượng giữ thành');
     run("(()=>{const sc=G.run.scene;sc.over='win';finishCombat(sc);})()");ok(run(`nqTa(nodeById(${tu2}))`)&&run(`nodeById(${tu2}).quyen.cach`)==='chiem', 'thắng: nơi đó về tay ngươi');
     ok(run(`tnaMuc(tnaK(nodeById(${tu2})))`)>=1, 'gây chiến: bị truy nã');
@@ -165,7 +165,7 @@ const TESTS = {
   nguy_hiem_dong() {
     fresh("FEAT.tna=1;G.run.pham=0;G.run.realm=1;G.run.karma=0");
     const A="W().regions.flatMap(R=>R.nodes).filter(n=>n.state!=='ruin')";
-    const tt=run(`${A}.find(n=>n.type==='tutran').id`),th=run(`${A}.find(n=>n.type==='tuthanh').id`),ph=run(`${A}.find(n=>n.type==='thanh').id`);
+    const tt=run(`${A}.find(n=>(n.type==='tutran'||n.goc==='tutran')).id`),th=run(`${A}.find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')).id`),ph=run(`${A}.find(n=>n.type==='thanh').id`);
     ok(run(`dangerTag(nodeById(${tt}))`)===0, 'Trúc Cơ ở trấn tu sĩ (người mạnh nhất ngang mình): an toàn');
     ok(run(`dangerTag(nodeById(${th}))`)===1&&/mạnh hơn/.test(run(`dangerWhy(nodeById(${th}))`)), 'Trúc Cơ ở thành tu sĩ (có Kết Đan): hơi nguy hiểm, có lý do');
     run("G.run.pham=1;G.run.realm=0");ok(run(`dangerTag(nodeById(${ph}))`)===0&&run(`dangerTag(nodeById(${tt}))`)===1, 'phàm nhân: thành phàm an toàn, trấn tu sĩ hơi nguy hiểm');
@@ -209,7 +209,7 @@ const TESTS = {
     fresh();
     ok(run("Object.keys(NOI_CHU).length")===9&&run("Object.values(NOI_CHU).every(C=>C.mt.length&&C.den.length&&C.tin.length)"), 'chín loại nơi đủ mô tả, câu lúc tới, tin đồn');
     ok(run("HQ_KV.flat().every(f=>HQ_CHU[f]&&THE_LUC[f].n===HQ_CHU[f].n)"), 'mười Hoàng quốc mang tên mới');
-    const id=run("W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin').id");
+    const id=run("W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&n.state!=='ruin').id");
     ok(run(`NOI_CHU.tuthanh.mt.includes(placeMeta(nodeById(${id})).desc)`), 'thẻ thành tu sĩ dùng mô tả mới');
     const ph=run("W().regions.flatMap(R=>R.nodes).find(n=>n.type==='thanh'&&n.fa&&n.state!=='ruin').id");
     ok(run(`(()=>{const n=nodeById(${ph});return HQ_CHU[n.fa].tuc.some(t=>placeMeta(n).desc.includes(t));})()`), 'thành phàm kể một phong tục của Hoàng quốc cai quản');
@@ -2388,7 +2388,7 @@ const TESTS = {
     // Ám Hội (Sửa-I): tu sĩ đường Tạo Hóa — một khách vô danh mang sẵn món đang thiếu trong túi, đem ra bàn
     fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=1;G.run.root={id:'tam',els:['kim','moc','thuy'],q:'thuong'};G.run.rootKnown=1;G.run.st=500;G.run.ccHeard.TAO_HOA=1;ccStart('TAO_HOA')");
     run("(()=>{while(G.run.cc&&ccStep().b!=='gain')ccNext();})()");
-    const n=run("W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.type==='ma')&&n.state!=='ruin').id");
+    const n=run("W().regions.flatMap(R=>R.nodes).find(n=>((n.type==='tuthanh'||n.goc==='tuthanh')||n.type==='ma')&&n.state!=='ruin').id");
     run(`(()=>{const r=G.run;r.at=${n};W().t=Math.floor(W().t/HD)*HD+HD+23;CC_FORCE=1;amStart(nodeById(${n}));CC_FORCE=null;})()`);
     const lo=run("JSON.stringify(G.run.scene.q.find(l=>l.it.id==='cc_tao_hoa_dich')||null)");
     ok(lo!=='null'&&run("G.run.scene.ppl.some((p,i)=>(p.k==='vai'||p.k==='tk')&&amTui(G.run.scene,i).some(x=>x.id==='cc_tao_hoa_dich'))"), 'Ám Hội: một NPC thật ngồi bàn mang Tạo Hóa Thần Dịch trong túi, đem ra bàn ('+(lo!=='null'&&JSON.parse(lo).v)+' Hạ)');
@@ -2399,7 +2399,7 @@ const TESTS = {
   // Sửa-L câu 47–48: người chơi tự đặt danh sách vật muốn nhận khi bán; NPC chỉ trả bằng thứ trong danh sách hoặc đề nghị đổi; đồng hồ dừng khi thương lượng
   am_dat() {
     fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=2;G.run.relics=[];G.run.pills=[];G.run.qitems=[];G.run.st=0;G.run.lt=[0,0,0];AM_LECH=0");
-    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);})()");
+    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);})()");
     ok(run("venueDo('amhoi','vao')"), 'ngồi vào bàn');
     // câu 48: đồng hồ dừng khi mở Thương lượng
     run("(()=>{const sc=G.run.scene;let g=0;while(sc.ph==='chon'&&g++<3)amAct('khong');})()");
@@ -2459,7 +2459,7 @@ const TESTS = {
     ok(run("tgL().length===2&&tgL().every(e=>e.bao)")&&run("tgView().every(v=>v.sap&&/còn \\d+ ngày/.test(v.con))")&&run("NK.count('tg.bao')")>0, 'sắp hết một năm: báo trước');
     run("W().t+=TAM_GIU.bao*HD;advanceTime(1)");ok(run("tgL().length")===0&&run("NK.count('tg.mat')")>=2, 'quá một năm chưa cất: mất');
     // Ám Hội: túi đầy vẫn trả giá; NPC túi đầy thì món nhận vào tạm giữ của NPC, có chỗ thì tự cất
-    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);venueDo('amhoi','vao');})()");
+    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);venueDo('amhoi','vao');})()");
     ok(run("G.run.scene&&G.run.scene.type==='amhoi'")&&run("amRoom()"), 'túi đầy vẫn ngồi bàn trả giá được');
     run("G.run.qitems.push('luong_kho');saveSoon();amDat(G.run.scene,'me',[{u:'x1',id:'rel',n:'Thử Ấn Đấu',q:1,rel:Object.assign(genRelic(1),{name:'Thử Ấn Đấu',seen:1})}])");
     ok(run("tgL().some(e=>e.n==='Thử Ấn Đấu')"), 'thắng đấu giá khi túi đầy: món vào tạm giữ');
@@ -2494,7 +2494,7 @@ const TESTS = {
   // Sửa-M câu 55: NPC bán ở Ám Hội, NPC khác đề nghị đổi bằng vật khác; người bán xét theo nhu cầu
   am_npc_doi() {
     fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=2;G.run.relics=[];G.run.pills=[];G.run.qitems=[];G.run.st=0;G.run.lt=[0,0,0];AM_LECH=0");
-    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);venueDo('amhoi','vao');})()");
+    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);venueDo('amhoi','vao');})()");
     run("(()=>{const sc=G.run.scene;let g=0;while(sc.ph==='chon'&&g++<3)amAct('khong');})()");
     ok(run("G.run.scene.ph==='lot'&&G.run.scene.q[G.run.scene.i].own!=='me'"), 'có lô do NPC bán');
     // dựng: người bán nêu danh sách chỉ có đan; mọi NPC khác không có đan/linh thạch, chỉ có pháp bảo (hợp nhu cầu) trong túi
@@ -2516,7 +2516,7 @@ const TESTS = {
   },
   am_hoi() {
     fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=2;G.run.relics=[];G.run.pills=[];G.run.qitems=[];G.run.st=0;G.run.lt=[0,0,0];AM_LECH=0");
-    const nid=run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);return n.id;})()");
+    const nid=run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh')&&n.state!=='ruin');G.run.at=n.id;W().t=Math.floor(W().t/HD)*HD+HD+23;openPlace(n.id);return n.id;})()");
     ok(run("placeActs(nodeById(G.run.at)).some(a=>a.a==='amhoi')"), 'canh ba ở thành: có U Minh Ám Hội');
     ok(run("Object.keys(VAI_NP).filter(ma=>VAI_NP[ma].tu>=1).every(ma=>vaiTui(ma).length>0&&vaiTui(ma).length<=12&&W().vai[ma].cua>0)"), 'NPC giữ vai là tu sĩ có túi đồ (≤12 món) và của cải');
     ok(run("Object.keys(VAI_NP).filter(ma=>VAI_NP[ma].tu<1).every(ma=>!vaiTui(ma).length)"), 'người phàm giữ vai không bị nhét đồ tu sĩ');
@@ -3330,7 +3330,7 @@ const TESTS = {
     ok(N.noChu === 0 && N.tuChu, 'mọi thành trấn đều có chủ');
     ok(N.hqAll === 10 && N.hq === 10, 'mười Hoàng quốc, mỗi nước nắm thành trấn phàm (' + N.hq + ')');
     ok(N.lk === 'FA01', 'Lương Kinh thuộc Lương triều');
-    ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh');return placeActs(n).some(a=>a.a==='shop')&&TYPE_NAME.tuthanh&&NODE_IC.bicanh;})()"), 'thành tu sĩ có chợ đồ tu sĩ');
+    ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.type==='tuthanh'||n.goc==='tuthanh'));return placeActs(n).some(a=>a.a==='shop')&&TYPE_NAME.tuthanh&&NODE_IC.bicanh;})()"), 'thành tu sĩ có chợ đồ tu sĩ');
     ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='thanh');openPlace(n.id);const a=placeActs(n).map(x=>x.a);return !a.includes('shop')&&a.includes('taphoa');})()"), 'thành phàm: tạp hóa, không có phường thị tu sĩ');
     ok(run("(()=>{const r=G.run;for(const t of ['bicanh','dongthien','como','yeusao','ditich']){const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type===t);r.at=n.id;openPlace(n.id);if(!placeActs(n).some(a=>a.a==='explore'))return false;}return true;})()"), 'nơi hoang dã mới có hành động khám phá');
     ok(run("W().regions.flatMap(R=>R.nodes).filter(n=>n.type==='bicanh'||n.type==='dongthien').every(n=>n.danger===3)"), 'bí cảnh, động thiên nguy hiểm nhất');

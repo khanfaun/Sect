@@ -51,7 +51,7 @@ function snapWorld(w){if(!w||!w.regions)return;const g=geoFor(w);const used=new 
       used.add(c);if(!n.nw)ring(c);n.hex=c;const p=hexCenter(c);n.x=Math.round(p[0]*10)/10;n.y=Math.round(p[1]*10)/10;if(n.rx!=null){const pr=hexCenter(hexAt(n.rx,n.ry));n.rx=pr[0];n.ry=pr[1];}}
     for(const e of R0.edges){const a=nodeById2(w,e.a),b=nodeById2(w,e.b);if(a&&b)e.len=Math.round(Math.hypot(a.x-b.x,a.y-b.y));}}
   w.mo=1;}
-function nodeById2(w,id){const R0=w.regions[idReg(id)];return R0&&R0.nodes[idIdx(id)];}
+function nodeById2(w,id){const R0=w.regions[idReg(id)];if(!R0)return undefined;const n=R0.nodes[idIdx(id)];return n&&n.id===id?n:R0.nodes.find(x=>x.id===id);}
 {const _gw2=genWorld;genWorld=function(seed){const w=_gw2(seed);snapWorld(w);return w;};}
 {const _nm2=newMeta;newMeta=function(){const m=_nm2();snapWorld(m.world);return m;};}
 // đường đi qua các ô: biển đi được nhưng rất tốn (thuê thuyền), núi và sông hồ chậm hơn đồng bằng

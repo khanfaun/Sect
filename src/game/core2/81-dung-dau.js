@@ -36,7 +36,7 @@ function ddDo(id){const r=G.run,sc=r&&r.scene;if(!sc||sc.type!=='place')return f
 VENUE_N.dungdau=contentText('dd.n');VENUE_IN.dungdau=[contentText('dd.in1'),contentText('dd.in2')];
 {const _vo=venueOpts;venueOpts=function(n,v){if(v==='dungdau')return ddOpts(n);return _vo.apply(this,arguments);};}
 {const _vd=venueDo;venueDo=function(v,id){if(v==='dungdau')return ddDo(id);return _vd.apply(this,arguments);};}
-{const _pa=placeActs;placeActs=function(n){const L=_pa.apply(this,arguments);if(G.run&&ddKhoa(n)&&!L.some(a=>a.a==='dungdau'))L.push({a:'dungdau',i:'👑',l:contentText('dd.n'),h:0,tip:contentText('dd.tip',[ddDanh(ddKhoa(n)),ddTen(ddKhoa(n))]),dis:false,x:''});return L;};}
+{const _pa=placeActs;placeActs=function(n){const L=_pa.apply(this,arguments);const k_=G.run?ddKhoa(n):null;if(k_&&!L.some(a=>a.a==='dungdau'))L.push({a:'dungdau',i:'👑',l:contentText('dd.n'),h:0,tip:contentText('dd.tip',[ddDanh(k_),ddTen(k_)]),dis:false,x:''});return L;};}
 // faNow: người đứng đầu là ngươi (trong kiếp này)
 {const _fn=faNow;faNow=function(id){const o=_fn.apply(this,arguments);const r=G.run;const f=W()&&W().fa&&W().fa[id];if(o&&f&&f.chuTa&&r&&f.chuTa.kiep===(r.kiep||0))o.chu=r.ten;return o;};}
 // sang kiếp: thế lực chọn người mới; tông môn giao cho môn hạ

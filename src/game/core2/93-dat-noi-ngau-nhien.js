@@ -29,7 +29,7 @@ const dnLaNuoc=(g,c)=>!terWalk(g.ter[c])||g.ter[c]===4||(typeof O_NUOC!=='undefi
 function datNoi(w){const g=geoFor(w);
   return seeded('datnoi'+w.seed,()=>{
     const moi=!w.roi&&!w.giuSo;
-    if(moi)for(const R0 of w.regions)for(const n of R0.nodes){if(n.type==='tuthanh')n.type='thanh';else if(n.type==='tutran'){n.type='tran';n.tuSi=1;}else if(n.type==='tran'&&R()<DN_TUSI)n.tuSi=1;}
+    if(moi)for(const R0 of w.regions)for(const n of R0.nodes){if(n.type==='tuthanh'){n.type='thanh';n.goc='tuthanh';}else if(n.type==='tutran'){n.type='tran';n.tuSi=1;n.goc='tutran';}else if(n.type==='tran'&&R()<DN_TUSI)n.tuSi=1;}
     const all=[];for(const R0 of w.regions)for(const n of R0.nodes)all.push(n);
     const da=[],blk=new Uint8Array(HN);const nuocK=c=>dnLaNuoc(g,c);
     const theo={};for(let c=0;c<HN;c++){const k=g.reg[c];if(k<0)continue;let ch=CHO_DAT[c]||'0';if(nuocK(c))ch='n';else if(ch==='0')continue;
