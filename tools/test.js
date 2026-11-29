@@ -78,6 +78,48 @@ const TESTS = {
     run("die('tho')");ok(!run("W().fa.FA01.chuTa"), 'qua đời: thế lực không còn ghi ngươi đứng đầu');
   },
   // Việc 8: hai dòng công pháp nay có luật — Thi tu đào mộ, Huyễn thuật cắt dấu kẻ đuổi
+  tong_mon_ct() {
+    // tông môn (core2/95): chức vị, bổng lộc, nhiệm vụ tông, tàng kinh, tụ bảo, liệu thương, diễn võ, linh điền, linh thú, ma đạo
+    fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=2;G.run.st=0;G.run.pills=[];G.run.relics=[]");
+    const T=run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tong'&&W().sects.find(s=>s.n===(n.owner||n.name)&&s.al!=='ma'));const r=G.run;r.at=n.id;r.flags.tongmon=1;r.sectName=n.owner||n.name;openPlace(n.id);return n.id;})()");
+    ok(run("tmCongTrinh(curNode()).length")>=12&&!run("tmCongTrinh(curNode()).some(c=>c.ma)"), 'đệ tử tông chính đạo thấy đủ công trình, không có Huyết Trì');
+    run("G.run.flags.tongmon=0");ok(run("tmCongTrinh(curNode()).map(c=>c.k).join()")==='sonmon,nghisu,truyen', 'khách chỉ thấy Sơn Môn, Nghị Sự Điện, Truyền Tống Trận');run("G.run.flags.tongmon=1");
+    const inf=JSON.parse(run("JSON.stringify(tmInfo(curNode()))"));ok(!!inf.tc&&inf.mq.length>0, 'Nghị Sự Điện: có tôn chỉ, môn quy (' + inf.tc + ')');
+    ok(!run("tmThangChuc()")&&/cống hiến/.test(run("tmThangWhy()")), 'chưa đủ cống hiến: chưa thăng chức');
+    run("chAdd(chKey(),400)");ok(run("tmThangChuc()")&&run("tmS().cv")===1, 'đủ 300 cống hiến + Trúc Cơ: lên Nội môn');
+    run("tmS().bongM=ncMonth()-3");const b=run("tmBongCo()");ok(b>0&&run("tmLinhBong()")&&run("G.run.st")===b&&run("tmBongCo()")===0, 'lĩnh bổng ba tháng (' + b + ' linh thạch), lĩnh xong về 0');
+    const nv=JSON.parse(run("JSON.stringify(tmNvList().map(o=>o.kd))"));ok(nv.includes('tuan'), 'Nhiệm Vụ Đường có việc tuần tra (' + nv.join(',') + ')');
+    const c0=run("chGet(chKey())");run("tmNvNhan(tmNvList().find(o=>o.kd==='tuan').id)");ok(run("chGet(chKey())")>c0, 'tuần tra xong: được cống hiến');
+    const q=run("(()=>{const o=tmNvList().find(o=>o.kd==='diet'||o.kd==='den');if(!o)return 'none';tmNvNhan(o.id);const q=G.run.quests.find(x=>x.id===o.id);if(!q)return 'noq';const c=chGet(chKey());questGive(q);return chGet(chKey())-c;})()");
+    ok(q==='none'||q>0, 'nhiệm vụ đi xa: thành việc trên sổ, xong được cống hiến (' + q + ')');
+    run("chAdd(chKey(),5000)");const tk=run("(()=>{const o=tmTkList().find(o=>o.tang===0);const n0=G.run.relics.length;return tmTkDoi(o.id)&&G.run.relics.length===n0+1&&G.run.relics[n0].k==='book';})()");ok(tk, 'Tàng Kinh Các: đổi sách tầng một bằng cống hiến');
+    ok(/cần chức/.test(run("tmTkWhy(tmTkList().find(o=>o.tang===4))")), 'tầng cao cần chức vị cao');
+    ok(run("(()=>{const o=tmTbList().find(o=>o.k==='pill');return tmTbDoi(o.id)&&G.run.pills.length===1;})()"), 'Tụ Bảo Lâu: đổi đan bằng cống hiến');
+    run("G.run.inj={lv:2};G.run.hp=1");ok(run("tmChua()")&&!run("G.run.inj")&&run("G.run.hp")===run("S().maxHp"), 'Liệu Thương Viện: chữa lành thương thế');
+    ok(run("tmLuanBan()")&&!run("tmLuanBan()"), 'Diễn Võ Trường: luận bàn mỗi tháng một lần');
+    ok(run("tmThuHoach()")&&!!run("tmLdWhy()"), 'Linh Điền: thu hoạch mỗi tháng một lần');
+    const e0=run("(G.run.eggs||[]).length");ok(run("tmDoiTrung()")&&run("G.run.eggs.length")===e0+1, 'Linh Thú Phong: đổi trứng linh thú');
+    ok(run("tmNho('dan')")&&run("G.run.pills.length")===2, 'Đan Phòng: nhờ đan sư luyện được một viên');
+    // ma đạo
+    run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tong'&&W().sects.find(s=>s.n===(n.owner||n.name)&&s.al==='ma'));if(!n)return;const r=G.run;r.at=n.id;r.sectName=n.owner||n.name;r.tmon=null;openPlace(n.id);chAdd(chKey(),500);})()");
+    if (run("tmMa(tmSect())")) { ok(run("tmCongTrinh(curNode()).some(c=>c.k==='huyettri')")&&!run("tmCongTrinh(curNode()).some(c=>c.k==='linhdien')"), 'tông ma đạo có Huyết Trì, Luyện Hồn Điện, không có Linh Điền');
+      const tv=run("G.run.tv");ok(run("tmHuyetTri()")&&run("G.run.tv")>tv, 'Huyết Trì: tăng tu vi'); }
+  },
+  truyen_tong() {
+    // truyền tống trận (core2/94): có ở thành / tông môn / thế lực, không có ở trấn; xa tốn hơn; nhanh hơn đi bộ; trừ linh thạch, tới nơi
+    fresh("G._ngNoEv=1;G.run.pham=0;G.run.realm=1;G.run.st=100000");
+    const A="W().regions.flatMap(R=>R.nodes)";
+    const th=run(`${A}.find(n=>n.type==='thanh'&&n.state!=='ruin').id`),tr=run(`${A}.find(n=>n.type==='tran').id`);
+    ok(run(`placeActs(nodeById(${th})).some(a=>a.a==='truyen')`)&&!run(`placeActs(nodeById(${tr})).some(a=>a.a==='truyen')`), 'thành có truyền tống trận, trấn không có');
+    run(`${A}.forEach(n=>{if(ttCo(n))n.fog=Math.max(n.fog,1);})`);
+    const L=JSON.parse(run(`JSON.stringify(ttDs().filter(n=>n.id!==${th}).map(n=>[n.id,Math.hypot(n.x-nodeById(${th}).x,n.y-nodeById(${th}).y)]).sort((a,b)=>a[1]-b[1]))`));
+    const gan=L[0][0],xa=L[L.length-1][0];
+    ok(run(`ttPhi(nodeById(${th}),nodeById(${xa}))>ttPhi(nodeById(${th}),nodeById(${gan}))`), 'đi càng xa càng tốn linh thạch');
+    ok(run(`ttGio(nodeById(${th}),nodeById(${xa}))<travelHours(findPath(${th},${xa}))/5`), 'nhanh hơn tự đi nhiều');
+    const p=run(`ttPhi(nodeById(${th}),nodeById(${gan}))`);run(`G.run.at=${th};G.run.st=100000`);
+    ok(run(`ttDi(${gan},${th})`)&&run('G.run.at')===gan&&run('G.run.st')===100000-p, 'truyền tống: tới nơi, trừ đúng ' + p + ' linh thạch');
+    run(`G.run.st=0;G.run.scene=null`);ok(!run(`ttDi(${th},${gan})`)&&run('G.run.at')===gan, 'không đủ linh thạch: không đi');
+  },
   thi_huyen() {
     fresh("FEAT.truy=1;G.run.pham=0;G.run.realm=1;G.run.st=99999");
     const A="W().regions.flatMap(R=>R.nodes).filter(n=>n.state!=='ruin')";

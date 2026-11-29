@@ -6,6 +6,7 @@ import { Chips, Cost, Ib, Ic, tip } from '../chung';
 import { Card } from './Khung';
 import { NoiChonViec } from './NoiChonViec';
 import { anhCongTrinh } from '../giao-dien/cong-trinh';
+import { CanhNoi, laCanhNoi, chiaViec } from './CanhNoi';
 
 // Một nút việc làm ở địa điểm
 function NutViec({ a, n, num }) {
@@ -128,7 +129,7 @@ export function DiaDiem({ sc }) {
   }, [sc.id]);
   const specials = qs.length + big.length + ents.length + evs.length;
   return (
-    <section className="scard tall place pl-home" data-n={ctrinh.length}>
+    <section className={'scard tall place pl-home' + (laCanhNoi(n) ? ' cn-co' : '')} data-n={ctrinh.length}>
       <div className="pl-nen">{pimg ? <img src={pimg} alt="" /> : <Tranh seed={n.name} reg={r.region} type={n.type} cls="strip" />}</div>
       <header className="sc-h pl-top">
         <h2>{n.name}</h2>
@@ -140,9 +141,12 @@ export function DiaDiem({ sc }) {
         </div>
         {M && <div className="pl-kv"><div><small>Tọa trấn</small><span>{M.luc}</span></div><div><small>Quy mô</small><span>{M.quy}</span></div>{PS.SETTLE.includes(n.type) && <div><small>Danh tiếng nơi này</small><span>{PS.danhName(n)}</span></div>}</div>}
       </header>
-      <div className="pl-pho" ref={pho}>
+      {laCanhNoi(n) ? <div className="cn-khu">
+        <CanhNoi n={n} all={all} sc={sc} />
+        {(() => { const le = chiaViec(n, all)[1]; return le.length > 0 && <div className="cn-le">{le.map(([a, name]) => <CongTrinh key={a.a} a={a} n={n} nhom={name} on={sc.venue === a.a} />)}</div>; })()}
+      </div> : <div className="pl-pho" ref={pho}>
         {ctrinh.length ? <div className="pl-ct" data-chinh={ck}>{ctrinh}</div> : <p className="hint pl-trong">Nơi này không có công trình nào để vào.</p>}
-      </div>
+      </div>}
       <div className={'pl-pan' + (sc.venue ? ' vn' : '')}>
         {sc.venue && VENUE_N[sc.venue] && <NoiChonViec n={n} v={sc.venue} />}
         <LoiKe sc={sc} />

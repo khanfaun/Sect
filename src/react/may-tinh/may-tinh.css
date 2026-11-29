@@ -75,6 +75,8 @@
 :root[data-pc] #app .scard.pl-home{display:grid;grid-template-columns:1fr 420px;grid-template-rows:auto 1fr auto}
 :root[data-pc] #app .pl-home .pl-nen{grid-area:1/1/4/3}
 :root[data-pc] #app .pl-home .pl-top{grid-area:1/2/2/3;margin:12px 12px 0}
+:root[data-pc] #app .pl-home .cn-khu{grid-area:1/1/4/2;padding:10px 0 10px 10px}
+:root[data-pc] #app .pl-home.cn-co{background:#1f1a16}
 :root[data-pc] #app .pl-home .pl-pho{grid-area:1/1/4/2;padding:30px 40px 40px;display:flex;align-items:center}
 :root[data-pc] #app .pl-home .pl-ct{width:100%;grid-template-columns:repeat(5,1fr)!important;gap:18px 10px}
 :root[data-pc] #app .pl-home .ct-b,:root[data-pc] #app .pl-home .ct-b:nth-child(3n+2){transform:none}

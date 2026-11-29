@@ -198,6 +198,36 @@ const TESTS = {
     await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(500); await shot(p, 'roi-xa');
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
+  async canh_noi(p) {
+    // cảnh bên trong thành trấn / tông môn (canh/CanhNoi.jsx): nền + công trình trên bệ; hộp công trình tông môn; truyền tống trận
+    await p.setViewportSize({ width: 1440, height: 860 });
+    const th = await ev(p, () => { const n = W().regions.flatMap(R => R.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); G.run.at = n.id; G.run.st = 99999; for (const R0 of W().regions) for (const x of R0.nodes) x.fog = Math.max(x.fog, 1); openPlace(n.id); UI.panel = null; UI.modal = null; render(); return n.id; });
+    await p.waitForTimeout(400);
+    const c = await ev(p, () => ({ ct: document.querySelectorAll('.cn-canh .cn-ct').length, tt: !!document.querySelector('.cn-ct[data-arg="truyen"]') }));
+    ok(c.ct >= 4 && c.tt, 'thành: cảnh có công trình trên bệ (' + c.ct + '), có truyền tống trận');
+    await shot(p, 'canh-thanh');
+    await p.click('.cn-ct[data-arg="truyen"]'); await p.waitForTimeout(300);
+    const d = await ev(p, () => document.querySelectorAll('.tt-map .tt-d:not(.tt-me)').length); ok(d > 0, 'bấm truyền tống: bản đồ nhỏ có ' + d + ' nơi');
+    await p.click('.tt-map .tt-d:not(.tt-me)'); await p.waitForTimeout(200);
+    ok(await ev(p, () => /Truyền tống/.test(document.querySelector('.tt-go').textContent) && !!document.querySelector('.tt-go img')), 'chọn nơi đến: nút ghi linh thạch (có hình) và thời gian');
+    await shot(p, 'truyen-tong');
+    await ev(p, () => { UI.modal = null; const n = W().regions.flatMap(R => R.nodes).find(n => n.type === 'tong'); G.run.at = n.id; G.run.flags.tongmon = 1; G.run.sectName = n.owner || n.name; openPlace(n.id); render(); });
+    await p.waitForTimeout(400);
+    const t = await ev(p, () => ({ ct: document.querySelectorAll('.cn-canh .cn-ct.doc').length }));
+    ok(t.ct >= 12, 'tông môn: đủ công trình, tên viết dọc (' + t.ct + ')');
+    await shot(p, 'canh-tong');
+    await p.click('.cn-ct[data-arg="nghisu"]'); await p.waitForTimeout(300);
+    ok(await ev(p, () => !!document.querySelector('.mbox.ctt .ctt-info') && /Tôn chỉ/.test(document.querySelector('.mbox.ctt').textContent)), 'Nghị Sự Điện: hộp riêng có tôn chỉ, môn quy');
+    await shot(p, 'nghi-su');
+    await ev(p, () => { UI.modal = null; render(); }); await p.click('.cn-ct[data-arg="nhiemvu"]'); await p.waitForTimeout(300);
+    ok(await ev(p, () => document.querySelectorAll('.mbox.ctt .ctt-v').length >= 2), 'Nhiệm Vụ Đường: danh sách nhiệm vụ');
+    // điện thoại: cảnh giữ tỉ lệ, vuốt ngang được
+    await ev(p, () => { UI.modal = null; render(); }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600);
+    const m = await ev(p, () => { const w = document.querySelector('.cn-wrap'); return w ? [w.scrollWidth, w.clientWidth] : [0, 0]; });
+    ok(m[0] > m[1], 'điện thoại: cảnh rộng hơn màn, vuốt ngang được (' + m.join('/') + ')');
+    await shot(p, 'canh-dt');
+    ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
+  },
   async gia_3d(p) {
     // tilt-shift (ui/41): tự bật khi phóng to hết mức, thu nhỏ thì tắt; không còn thị sai giả 3D
     await p.setViewportSize({ width: 1440, height: 860 });

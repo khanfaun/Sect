@@ -15,7 +15,7 @@ const CT = {
   // Nghỉ chân
   nha: 'bd-dong-thien', tea: 'bd-linh-dien', inn: 'bd-tang-kinh', tuu: 'bd-dan-phong', tinh: 'bd-tu-linh', heal: 'bd-dan-phong',
   // Đi lại
-  tram: 'bd-vo-truong', goback: ['it-ban-do', 1],
+  tram: 'bd-vo-truong', truyen: 'bd-dong-thien', goback: ['it-ban-do', 1],
   // Tu luyện
   khaiphu: 'bd-dong-thien', thinhgiao: 'bd-truyen-cong', tumon: 'bd-chinh-dien', luyenvo: 'bd-vo-truong', loidai: 'bd-vo-truong',
   // Hoang dã
