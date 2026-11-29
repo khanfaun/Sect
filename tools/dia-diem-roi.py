@@ -10,14 +10,14 @@ import sys, os, json, importlib.util
 import numpy as np
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
-A = sys.argv[1:]; q = int(A[1]); OD = f'work/dia-diem-roi/q{q}/'; os.makedirs(OD, exist_ok=True)
+A = sys.argv[1:]; q = int(A[1]) if len(A) > 1 and A[1].isdigit() else 0; OD = f'work/dia-diem-roi/q{q}/'; os.makedirs(OD, exist_ok=True)
 sys.argv = ['x']
 def nap(t, p):
     s = importlib.util.spec_from_file_location(t, p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 qc = nap('qc', 'tools/quan-co.py'); hr = nap('hr', 'tools/hinh-roi.py')
 _d = f'work/quan-co/q{q}/dat.json'
 if not os.path.exists(_d): _d = f'src/assets-goc/dia-diem-roi/du-lieu/dat-q{q}.json'   # phiên mới: work/ trống
-D = json.load(open(_d, encoding='utf-8'))
+D = json.load(open(_d, encoding='utf-8')) if os.path.exists(_d) else []
 
 # bảng màu chính của bản đồ (k-means 10 màu trên Hidden-map - Backup) + 2 màu phụ hiếm
 BANG = ['#3d2c1d', '#56422c', '#6c5439', '#816747', '#977955', '#ad8c60', '#c09c6b', '#cda979', '#d7b587', '#e0c198']
@@ -80,7 +80,7 @@ if A[0] == 'tong2':   # vẽ thử 3 biến thể tông môn theo mô tả ảnh
         P = ("Image 1 is a blank flat green canvas. The other images are samples of an antique hand-painted Chinese fantasy world map (style references only). "
              "On the green canvas paint ONE single isolated asset for that map: " + mo + ". SIZE: the largest and most magnificent piece. "
              + CAM + ' ' + NET.replace('sample images 2 to 6', 'sample images') + ' ' + MAUSAC + " Centered, complete, nothing cut off, no ground plane around it, no scenery, no text, no frame" + THEM + '.')
-        w = m.wf('nen-xanh.png', P, 501 + i, f'tong2-{i}', img2=os.path.basename(mau[0]), res=1024)
+        w = m.wf('nen-xanh.png', P, 501 + i, f'tong2-{i}', img2=os.path.basename(mau[0]), res=int(os.environ.get('RES', 512)))
         for j, f in enumerate(mau[1:]):
             k = str(40 + j); w[k] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {j + 3}'}}
             w['8']['inputs'][f'images.image_{j + 3}'] = [k, 0]
@@ -98,7 +98,7 @@ elif A[0] == 've':
         P = ("Image 1 is a blank flat green canvas. Images 2 to 6 are samples cut from an antique hand-painted Chinese fantasy world map (style references only). "
              "On the green canvas paint ONE single isolated asset for that map: " + mo + ". " + qc.quy(x['t'])[0].replace('of its cell', 'of the picture') + ". "
              + CAM + ' ' + NET + ' ' + MAUSAC + " Centered, complete, nothing cut off, no ground plane, no scenery around it, no text, no frame" + THEM + '.')
-        w = m.wf('nen-xanh.png', P, 41 + x['id'] + int(os.environ.get('SEED', 0)), f"ddr-q{q}-{x['id']}", img2=os.path.basename(MAU[0]), res=1024)
+        w = m.wf('nen-xanh.png', P, 41 + x['id'] + int(os.environ.get('SEED', 0)), f"ddr-q{q}-{x['id']}", img2=os.path.basename(MAU[0]), res=int(os.environ.get('RES', 512)))
         for i, f in enumerate(MAU[1:]):                     # thêm ảnh mẫu 3..6 vào bộ mã hoá
             k = str(40 + i); w[k] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {i + 3}'}}
             w['8']['inputs'][f'images.image_{i + 3}'] = [k, 0]
@@ -106,6 +106,93 @@ elif A[0] == 've':
         hinh = hr.cat_sat(hr.tach_xanh(Image.open(xr)))        # tách nền trước, khử xanh sau
         nan_mau(hinh).save(ra); print(x['id'], x['t'], 'xong', flush=True)
     print('HET', flush=True)
+elif A[0] in ('het', 'ghephet'):
+    # CẢ BẢN ĐỒ theo bố trí mới (bo-tri-plan.json, 320 nơi). Tông môn xoay vòng 4 kiểu (TONG + TONG2) và thêm nét riêng
+    # để không tông môn nào giống hệt nhau (người dùng 2026-11-29). Ra work/dia-diem-roi/het/<id>.png
+    #   python tools/dia-diem-roi.py het       (vẽ, bỏ qua hình đã có; VE_LAI=1 vẽ lại)
+    #   python tools/dia-diem-roi.py ghephet   -> work/dia-diem-roi/het/ghep-mo.jpg (cả bản đồ, 1.0 điểm ảnh/đơn vị)
+    pf = 'work/bo-tri/plan.json'
+    if not os.path.exists(pf): pf = 'src/assets-goc/dia-diem-roi/du-lieu/bo-tri-plan.json'
+    N = [x for x in json.load(open(pf, encoding='utf-8'))['noi'] if x['t'] not in ('song', 'bien')]
+    OD = 'work/dia-diem-roi/het/'; os.makedirs(OD, exist_ok=True)
+    W = {'tong': 210, 'thanh': 99, 'tuthanh': 99, 'tutran': 75, 'ma': 75}
+    # tông môn theo phái (tham khảo tiên hiệp): mỗi tông một phái + một trong 4 dáng núi -> không cái nào giống hệt
+    RIENG = ['an orthodox righteous sect: dignified grand halls with dark bronze roofs, a great bell tower and a huge stone plaza for disciples',
+             'a demonic sect: dark jagged cliffs, spiky black-tiled halls, blood-red lanterns and banners, skull-carved gateway, sinister twisted spires',
+             'an alchemy sect: many pill-furnace towers and huge bronze cauldrons sending thin smoke, herb terraces cut into the slopes, a medicine-pill pagoda',
+             'a formation-array sect: giant engraved array circles on the terraces, rings of rune-carved stone pillars, a glowing array diagram on the summit plaza',
+             'a weapon-forging sect: great forge halls with tall chimneys and furnace glow, giant anvils, huge swords and spears stuck upright in the rock',
+             'a soul-refining ghost sect: gloomy halls among dead trees, hanging soul banners and paper lanterns, wisps of ghost fire, a dark soul pagoda',
+             'a poison sect: halls on stilts over murky pools, poison-vine covered pavilions, serpent and scorpion statues, cauldrons of bubbling venom',
+             'a sword sect: a sword-shaped stone spire beside the main hall, sword forests of planted blades, halls on razor-sharp cliffs',
+             'a Buddhist temple sect: golden-roofed monasteries, stupas and a giant seated Buddha carved into the cliff, prayer-flag lines',
+             'a beast-taming sect: cliff caves and pens for spirit beasts, giant beast skulls at the gate, crane and tiger statues',
+             'a talisman sect: halls hung with long paper talisman strips, a tall scripture tower, ink-stone terraces',
+             'a puppet sect: mechanical towers with gears, rows of wooden giant puppets standing guard along the stairway']
+    tongs = [x for x in N if x['t'] == 'tong']
+    BIEN = {  # nét riêng từng nơi để cùng loại không giống hệt
+      'thanh': ['square plan with a moat and drawbridge', 'built along a river bank with a stone bridge', 'a tall drum tower at the centre', 'double walls and a grand palace on a terrace', 'a large city on a hill with stepped streets'],
+      'tuthanh': ['with a floating pagoda above the gate', 'with a tall spirit-beacon tower', 'with a teleport array plaza', 'with many auction houses and banner poles'],
+      'tran': ['by a little stream with a wooden bridge', 'with a temple and an old banyan', 'with a watermill', 'surrounded by small rice fields', 'with an inn and a lantern pole', 'with a well and a drying yard'],
+      'tutran': ['with a tea house and a pill shop', 'with a small pagoda', 'with a teleport stele', 'with a beast stable'],
+      'cho': ['with a big central pavilion', 'along a covered street'],
+      'dong': ['with a waterfall beside the mouth', 'with a stone door half open', 'with stalactites at the mouth'],
+      'como': ['with a stone spirit-road of statues', 'with a sunken pyramid of stone', 'with a broken tomb gate'],
+      'linhdia': ['with a spirit tree', 'with floating spirit stones', 'with crystal rocks'],
+      'bicanh': ['a cracked space rift with floating rocks', 'a tall stone gate with chains', 'a pit with a spiral stairway'],
+      'phe': ['with a collapsed watchtower', 'with a burned temple'],
+      'khoang': ['with a pulley tower', 'with a quarry pit'],
+      'ditich': ['with a half-buried giant statue', 'with a broken altar', 'with a ruined pagoda'],
+      'yeusao': ['inside a hollow giant tree', 'in a rock crevice with webs'],
+      'duoc': ['with a small pharmacy hut', 'with a spirit herb pond'],
+      'ancu': ['by a small pond', 'on a rock ledge with a tea table'],
+      'nui': ['with a pagoda on top', 'with twin peaks', 'with a cliff waterfall'],
+      'rung': ['with an old giant tree', 'bamboo grove'],
+      'hoang': ['with a lone dead tree', 'with bleached bones'],
+    }
+    if A[0] == 'het':
+        m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py')
+        LON = ('tong', 'thanh', 'tuthanh', 'ma')   # tông môn / thế lực / thành: 1024, còn lại 512 (người dùng 2026-11-29)
+        for r_ in (512, 1024): Image.new('RGB', (r_, r_), (0, 255, 0)).save(f'work/dia-diem-roi/nen-xanh-{r_}.png'); lo.up(f'work/dia-diem-roi/nen-xanh-{r_}.png')
+        ref = []
+        for i in (1, 2):
+            for ext in ('png', 'webp', 'jpg'):
+                f = f'src/assets-goc/dia-diem-roi/mau/tong-ref-{i}.{ext}'
+                if os.path.exists(f): g = f'work/dia-diem-roi/tong-ref-{i}.png'; Image.open(f).convert('RGB').save(g); ref.append(g); break
+        for f in MAU + ref: lo.up(f)
+        CHI = [x for x in N if not A[1:] or str(x['id']) in A[1:]]
+        for x in sorted(CHI, key=lambda d: d['t'] != 'tong'):
+            ra = OD + f"{x['id']}.png"
+            if os.path.exists(ra) and not os.environ.get('VE_LAI'): continue
+            mau = MAU
+            if x['t'] == 'tong':
+                k = tongs.index(x); v = k % 4; mo = (TONG if v == 0 else TONG2[v - 1]) + ', ' + RIENG[k % len(RIENG)]
+                if v > 0 and ref: mau = ref + MAU[:3]
+                cg = 'SIZE: the most magnificent piece. FRAMING: about 70% of the canvas width, fully inside the canvas with a clear green margin on every side; nothing touches the edges, nothing cut off'
+            else:
+                ds = [y for y in N if y['t'] == x['t']]; k = ds.index(x); bt = BIEN.get(x['t'], [])
+                mo = qc.MO.get(x['t'], qc.MO['phe']) + ((', ' + bt[k % len(bt)]) if bt else ''); cg = qc.quy(x['t'])[0].split(' — ')[-1].split(',')[0] if ' — ' in qc.quy(x['t'])[0] else ''; cg = ('DETAIL: ' + cg + '. ' if cg else '') + 'FRAMING: the asset is drawn large, about 70% of the canvas width, fully inside the canvas with a clear green margin on every side (top, bottom, left, right); nothing touches or crosses the edges, nothing cut off; highly detailed'
+            P = ("Image 1 is a blank flat green canvas. The other images are samples cut from an antique hand-painted Chinese fantasy world map (style references only). "
+                 "On the green canvas paint ONE single isolated asset for that map: " + mo + ". " + cg + ". "
+                 + CAM + ' ' + NET.replace('sample images 2 to 6', 'sample images') + ' ' + MAUSAC + " Centered, complete, nothing cut off, no ground plane, no scenery around it, no text, no frame" + THEM + '.')
+            rs = 1024 if x['t'] in LON else 512
+            w = m.wf(f'nen-xanh-{rs}.png', P, 41 + x['id'] + int(os.environ.get('SEED', 0)), f"ddr-het-{x['id']}", img2=os.path.basename(mau[0]), res=rs)
+            for i, f in enumerate(mau[1:]):
+                kk = str(40 + i); w[kk] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {i + 3}'}}
+                w['8']['inputs'][f'images.image_{i + 3}'] = [kk, 0]
+            xr = OD + f"{x['id']}-xanh.png"; lo.chay(w, xr)
+            nan_mau(hr.tach_xanh(Image.open(xr))).save(ra); print(x['id'], x['t'], 'xong', flush=True)
+        print('HET', flush=True)
+    else:
+        S = 1.0
+        G = Image.open('src/assets-goc/ban-do/Hidden-map - Backup.webp').convert('RGB')
+        nen = G.resize((int(3556 * S), int(2000 * S)), Image.LANCZOS).convert('RGBA')
+        for x in sorted(N, key=lambda d: d['y']):
+            p = OD + f"{x['id']}.png"
+            if not os.path.exists(p): continue
+            h = hr.cat_sat(Image.open(p)); w = int(W.get(x['t'], 58) * S * (1.35 if x['t'] == 'tong' else 1.0)); h = h.resize((w, max(1, int(w * h.height / h.width))), Image.LANCZOS)
+            l = Image.new('RGBA', nen.size, (0, 0, 0, 0)); l.paste(h, (int(x['x'] * S - w / 2), int(x['y'] * S - h.height))); nen = Image.alpha_composite(nen, l)
+        nen.convert('RGB').save(OD + 'ghep-mo.jpg', quality=88); print('ghép xong', flush=True)
 elif A[0] == 'ghep':
     S = 2.5; x0, y0, x1, y1 = qc.khung(q)
     for ban, f in (('mo', 'Hidden-map - Backup.webp'),):   # chỉ ghép lên bản đồ ĐÃ MỞ (người dùng 2026-11-29)

@@ -50,7 +50,10 @@ function avLetter(name){const w=String(name||'?').trim().split(/\s+/);return (w[
 function mapNode(n){const k=idReg(n.id);return mapXY(k,n.x,n.y);}
 const Map2=(()=>{
   // lưới ô và các đường ranh: dựng một lần thành nét vẽ sẵn, mỗi khung chỉ tô lại
-  let HX=null,hov=null,pcam=null,pse=null;
+  let HX=null,hov=null,hovN=null,pcam=null,pse=null,selCu=null;const SPRN=new Set();
+  // hình rời trùm điểm (wx, wy): nơi có chân thấp nhất (đứng trước) thắng
+  function noiTai(wx,wy){const w=W();if(!w||!w.roi||typeof noiKhung!=='function')return null;let best=null,by=-1e9;const HT=CFG.hideT||{};
+    for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT[n.type])continue;const b=noiKhung(n);if(wx>=b[0]&&wx<=b[2]&&wy>=b[1]&&wy<=b[3]&&b[3]>by){by=b[3];best=n;}}return best;}
   function hexPaths(){const g=geo();if(HX&&HX.seed===g.seed)return HX;
     const grid=new Path2D(),macro=new Path2D(),dist=new Path2D(),coast=new Path2D(),dp={},rp=[0,1,2,3,4].map(()=>new Path2D());
     for(let i=0;i<HN;i++){const v=hexVerts(i),a=g.reg[i],c=i%HCOLS,r=(i-c)/HCOLS;
@@ -63,7 +66,7 @@ const Map2=(()=>{
         if(a!==b)T=a>=0&&b>=0?macro:coast;else if(a>=0&&g.dist[i]!==g.dist[j])T=dist;
         if(T){T.moveTo(v[p][0],v[p][1]);T.lineTo(v[q][0],v[q][1]);}}}
     return HX={seed:g.seed,grid,macro,dist,coast,dp,rp};}
-  function aimAt(sx,sy,first){const c=cellAt(sx,sy);let n=hexNode(c);if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit(sx,sy);mapHold(n,c,worldAt(sx,sy),first);dirty=true;}
+  function aimAt(sx,sy,first){const c=cellAt(sx,sy);let n=hexNode(c);if(!n){const q=worldAt(sx,sy);n=noiTai(q[0],q[1]);}if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit(sx,sy);mapHold(n,c,worldAt(sx,sy),first);dirty=true;}
   function cellAt(sx,sy){return hexAt((sx-W0/2)/cam.z+cam.x,(sy-VCY)/cam.z+cam.y);}
   function hexPoly(i){const v=hexVerts(i);ctx.beginPath();ctx.moveTo(v[0][0],v[0][1]);for(let k=1;k<6;k++)ctx.lineTo(v[k][0],v[k][1]);ctx.closePath();}
   const MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -312,7 +315,7 @@ const Map2=(()=>{
     if(!bgHit){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.dark?C.bg2:mixHex(C.paper,C.bg2,0.55);ctx.fillRect(0,0,W0,H0);
     // nền: ảnh "chưa tới" phủ cả bản đồ; chỗ đã đi qua hoặc đang thấy hiện ảnh chi tiết, viền chuyển tiếp là giấy loang mực
     // bản đồ đã khám phá = MỘT ảnh lớn duy nhất (nền + mọi nơi đã vẽ, tools/ban-do-lon.py), thay cho ô ảnh ghép (lệch ranh, rơi ô, nền đen, giật khi đổi mức)
-    {const hid=mapImg('hid'),tr=mapImg('tr'),bk=bkNho(mapImg('lon')||mapImg('bk'),z*dpr);const X=SX(0),Y=SY(0),Wd=WORLD_W*z,Hd=WORLD_H*z;
+    {const hid=mapImg('hid'),tr=mapImg('tr'),bk=bkNho((w.roi?mapImg('bk'):mapImg('lon'))||mapImg('bk'),z*dpr);const X=SX(0),Y=SY(0),Wd=WORLD_W*z,Hd=WORLD_H*z;
       if(!CFG.terrain){if(bk)ctx.drawImage(bk,X,Y,Wd,Hd);}
       else if(bk&&visFull()){ctx.drawImage(bk,X,Y,Wd,Hd);} // đã mở hết bản đồ: không cần ảnh chưa tới / mặt nạ mực (4 lớp phủ toàn màn mỗi khung -> giật)
       else{if(hid)ctx.drawImage(hid,X,Y,Wd,Hd);
@@ -348,7 +351,7 @@ const Map2=(()=>{
           const tgN=tgN0&&(tgN0.fog>=2||tgN0.memory)&&!tgN0.wp?tgN0:null;
           if(tgN)L.push([tgN,1,1]);if(sn0&&sn0!==tgN&&(sn0.fog>=2||sn0.memory))L.push([sn0,1]);if(hn&&hn!==sn0&&hn!==tgN)L.push([hn,0.65]);
           const DC0=[C.jade,C.gold,C.seal,C.vio];
-          for(const [n,a,red] of L){const cs=placeCells(n),set=new Set(cs);const cp=new Path2D(),op=new Path2D();
+          for(const [n,a,red] of L){if(w.roi)continue;const cs=placeCells(n),set=new Set(cs);const cp=new Path2D(),op=new Path2D();
             for(const c of cs){const v=hexVerts(c);cp.moveTo(v[0][0],v[0][1]);for(let q=1;q<6;q++)cp.lineTo(v[q][0],v[q][1]);cp.closePath();const [cx,cy]=hexCenter(c);
               for(let q=0;q<6;q++){const A=v[q],B=v[(q+1)%6];if(!set.has(hexAt(A[0]+B[0]-cx,A[1]+B[1]-cy))){op.moveTo(A[0],A[1]);op.lineTo(B[0],B[1]);}}}
             const sure=n.fog>=2||n.memory;const col=sure?DC0[dangerTag(n)]:C[NODE_CAT[n.type]||'ink'];
@@ -406,6 +409,19 @@ const Map2=(()=>{
      const da=Math.min(clamp((zf-0.12)/0.08,0,1),clamp((0.5-zf)/0.08,0,1));if(da>0){ctx.font=`italic 600 ${Math.round(clamp(z*46,13,19))}px ${SERIF}`;for(const [d,a] of Object.entries(gc.cent.ds)){const nm=gc.dnames[d];if(!nm)continue;const x=SX(a[0]/a[2]),y=SY(a[1]/a[2]);if(x<-80||y<-30||x>W0+80||y>H0+30)continue;{const tw=ctx.measureText(nm).width,fh=Math.round(clamp(z*46,13,19)),pw2=7,ph=3;ctx.fillStyle=hexA(C.paper,0.42*da);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-tw/2-pw2,y-fh*0.5-ph-1,tw+pw2*2,fh+ph*2+2,5);else ctx.rect(x-tw/2-pw2,y-fh*0.5-ph-1,tw+pw2*2,fh+ph*2+2);ctx.fill();}ctx.fillStyle=hexA(C.dark?'#e8d5ae':'#3b2414',da);ctx.fillText(nm,x,y);}}}
     if(false&&CFG.ring){ctx.beginPath();ctx.arc(SX(pos[0]),SY(pos[1]),senseR()*z,0,6.3);ctx.strokeStyle=hexA(C.acc,0.28);ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([]);}
     pm('ten');
+    // hình rời địa điểm (core2/93): sắp theo chân hình, nơi rê chuột / đang chọn phóng nhẹ rồi về cỡ cũ, sáng lên và có viền vàng mảnh
+    SPRN.clear();
+    if(w.roi&&typeof noiAnhKhoa==='function'){const t2=performance.now(),HT2=CFG.hideT||{},SP=[];
+      if(UI.sel!==selCu){selCu=UI.sel;if(UI.sel!=null)UI.ddPulse={id:UI.sel,t:t2};}
+      for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT2[n.type])continue;const b=noiKhung(n);if(SX(b[2])<-80||SX(b[0])>W0+80||SY(b[3])<-20||SY(b[1])>H0+200)continue;
+        const k=noiAnhKhoa(n),im=k&&mapIc(k);if(!im)continue;SP.push([b[3],n,im,b]);}
+      SP.sort((a,b)=>a[0]-b[0]);
+      for(const [fy,n,im,b] of SP){const on=n.id===UI.sel||n.id===hovN;let sc=on?1.04:1;const P=UI.ddPulse;
+        if(P&&P.id===n.id){const p=(t2-P.t)/380;if(p<1){sc=1+0.1*Math.sin(Math.PI*p)+(on?0.04*p:0);dirty=true;}}
+        const ww=(b[2]-b[0])*z*sc,hh=ww*im.naturalHeight/im.naturalWidth,cx=SX((b[0]+b[2])/2),by=SY(b[3])+(sc-1)*hh*0.15;
+        ctx.save();if(on)ctx.filter=lv>0?'brightness(1.12) drop-shadow(0 0 1.2px #fff1c8) drop-shadow(0 0 3px rgba(240,184,28,.9))':'brightness(1.12)';
+        ctx.drawImage(im,cx-ww/2,by-hh,ww,hh);ctx.restore();SPRN.add(n.id);}
+      UI._mapRoiN=SPRN.size;}
     // điểm
     const s0=Math.max(10,HEXW*z*0.97);const small=z<0.5;const notes=w.notes||{};
     const HT=CFG.hideT||{},HE=CFG.hideE||{},DC=[C.jade,C.gold,C.seal,C.vio];const QN=new Map((r.quests||[]).filter(q=>q.state==='open').map(q=>{const f=nodeById(q.from);return [q.node,[f&&f.type==='tong'?'tong':'treo',q.kind==='diet'?'yeu':'thu']];}));const tt0=performance.now()/1000; // nơi cần tới của nhiệm vụ -> lá cờ (treo thưởng: đỏ; tông môn giao: xanh ngọc)
@@ -417,7 +433,7 @@ const Map2=(()=>{
       const sure=n.fog>=2||n.memory;const old=n.fog>=2&&n.seenT>=0&&w.t-n.seenT>HY;NPOS[n.id]=[x,y+s0/2+(under?5:3)+(CFG.font==='m'?14:17)+(old&&!under?14:0),y-sN*0.95];const ruin=(n.vstate||'ok')==='ruin'&&n.fog>=2;const sel=UI.sel===n.id;
       const col=C[NODE_CAT[n.type]||'ink'];let dau=null;
       // nơi đã vẽ thẳng vào ô ảnh bản đồ (O_ANH.ve, tools/quan-ve.py): không chồng ảnh rời / huy hiệu, chỉ vòng chọn + tên
-      if(sure&&!ruin&&oVe(n)){const ft=mapFoot(n);x=SX(ft.x);y=SY(ft.y);UI._mapVeN=(UI._mapVeN||0)+1;const rr=dauNoi(n,x,y,DC[dangerTag(n)],sel);dau=[x,y,rr];y+=rr*2-s0/2+2;}
+      if(sure&&!ruin&&(oVe(n)||SPRN.has(n.id))){const ft=mapFoot(n);x=SX(ft.x);y=SY(ft.y);UI._mapVeN=(UI._mapVeN||0)+1;const rr=dauNoi(n,x,y,DC[dangerTag(n)],sel);dau=[x,y,rr];y+=rr*2-s0/2+2;}
       else{const ik=sure?mapKey(n,ruin):null,im=ik&&mapIc(ik);
         if(im){const ft=mapFoot(n),a0=hexCenter(n.hex),sz=sN/0.97*im.naturalWidth/64,fy=SY(a0[1])+sz/2,dg=dangerTag(n);x=SX(a0[0]); // tâm ảnh = tâm ô gốc (tools/dd2-comfy.py)
           ctx.save();if(old)ctx.globalAlpha=0.72;
@@ -505,9 +521,9 @@ const Map2=(()=>{
       if(drag){const dx=(e.offsetX/uz)-drag.x,dy=(e.offsetY/uz)-drag.y;if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){drag.moved=true;clearTimeout(drag.t);}if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;cam.follow=false;clampCam();dirty=true;}}});
     const up=e=>{const d=drag;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(d)clearTimeout(d.t);if(d&&d.aim){if(typeof mapAimEnd==='function')mapAimEnd(e.type==='pointerup');}else if(e.type==='pointerup'&&d&&!d.moved&&ptr.size===0){const c=cellAt((e.offsetX/uz),(e.offsetY/uz));let n=hexNode(c);if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit((e.offsetX/uz),(e.offsetY/uz));mapTap(n,c,worldAt((e.offsetX/uz),(e.offsetY/uz)),zfNow());}if(ptr.size===0)drag=null;};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const c=cellAt((e.offsetX/uz),(e.offsetY/uz));if(c!==hov){hov=c;dirty=true;}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY);});
-    cv.addEventListener('pointerleave',()=>{if(hov!=null){hov=null;dirty=true;}hideTip();});
+    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const c=cellAt((e.offsetX/uz),(e.offsetY/uz));{const q=worldAt(e.offsetX/uz,e.offsetY/uz),hn=noiTai(q[0],q[1]),hi=hn?hn.id:null;if(hi!==hovN){hovN=hi;dirty=true;}}if(c!==hov){hov=c;dirty=true;}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY);});
+    cv.addEventListener('pointerleave',()=>{hovN=null;if(hov!=null){hov=null;dirty=true;}hideTip();});
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,(e.offsetX/uz),(e.offsetY/uz));},{passive:false});
   }
-  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;}};
+  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get vcy(){return VCY;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;}};
 })();

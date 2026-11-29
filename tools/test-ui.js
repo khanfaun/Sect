@@ -181,16 +181,33 @@ const TESTS = {
     ok(true, 'đo xong');
   },
   async o_anh_ban_do(p) {
-    const bc = await ev(p, () => { const g = geo(); let h = 0; for (let i = 0; i < HN; i++) h = (h * 31 + g.dist[i] + 7) | 0; return { cd: W().ddCoDinh, h, ve: W().regions.flatMap(R => R.nodes).filter(n => O_ANH.ve.includes(n.id)).map(n => n.type + placeCells(n).length + '@' + n.hex).join(',') }; });
-    ok(bc.cd === 20261125 && bc.ve.split(',').every(x => BO_CUC_Q5.split(',').includes(x)), 'thế giới trong trình duyệt dùng đúng bố cục cố định đã vẽ (' + bc.ve.slice(0, 40) + '…)');
-    ok(bc.h === QUAN_HASH, 'ranh quận trong trình duyệt khớp bản luật (' + bc.h + ')');
-    // bản đồ là MỘT ảnh lớn (tools/ban-do-lon.py), không còn ô ảnh ghép
+    // bản đồ hình rời (core2/93, 2026-11-29): một ảnh bản đồ đã mở gốc + mỗi địa điểm là một hình rời, vị trí ngẫu nhiên theo thế giới
+    const bc = await ev(p, () => { const w = W(), g = geo(), L = w.regions.flatMap(R => R.nodes), Q = {};
+      for (const n of L) { const d = g.dist[n.hex], q = Q[d] || (Q[d] = { th: 0, tr: 0 }); if (n.type === 'thanh') q.th++; if (n.type === 'tran') q.tr++; }
+      const v = Object.values(Q); return { roi: w.roi, giu: !!w.giuSo, n: L.length, tu: L.filter(n => n.type === 'tuthanh' || n.type === 'tutran').length, thMax: Math.max(...v.map(x => x.th)), trMin: Math.min(...v.map(x => x.tr)), thieu: NK.count('dn.thieu') }; });
+    ok(bc.roi === 1 && bc.tu === 0, 'thế giới hình rời, đã gộp thành / trấn tu sĩ (' + bc.n + ' nơi, giữ số cũ: ' + bc.giu + ', thiếu chỗ ' + bc.thieu + ')');
+    ok(bc.thMax <= 2 && bc.trMin >= 1, 'mỗi quận tối đa 2 thành, có trấn (thành tối đa ' + bc.thMax + ', trấn ít nhất ' + bc.trMin + ')');
     await p.setViewportSize({ width: 1440, height: 860 });
-    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.invalidate(); });
-    let w = 0; for (let i = 0; i < 40 && !w; i++) { await p.waitForTimeout(250); w = await ev(p, () => Map2.anhLon); }
-    ok(w >= 4096, 'đã nạp ảnh bản đồ lớn (' + w + ' điểm ảnh ngang)');
-    await shot(p, 'o-anh-gan'); await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(400); await shot(p, 'o-anh-xa');
-    await ev(p, () => { Map2.zoom(1.6); Map2.focus(520, 1450); Map2.invalidate(); }); await p.waitForTimeout(400); await shot(p, 'o-anh-tay-nam'); // góc tây nam (ảnh người dùng 2026-11-29: tên có mà không thấy tranh)
+    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.center(); Map2.invalidate(); });
+    let n = 0; for (let i = 0; i < 40 && !n; i++) { await p.waitForTimeout(250); n = await ev(p, () => UI._mapRoiN || 0); }
+    ok(n > 0, 'vẽ hình rời địa điểm lên bản đồ (' + n + ' hình trong khung nhìn)');
+    // rê chuột vào hình: hình sáng lên (hovN), không tô ô lưới
+    const hv = await ev(p, () => { const r = G.run, nd = nodeById(r.at); const b = noiKhung(nd); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; });
+    const sc = await ev(p, q => { const z = Map2.cam.z, cv = document.getElementById('mapcv').getBoundingClientRect(); return [cv.left + cv.width / 2 + (q[0] - Map2.cam.x) * z, cv.top + cv.height / 2 + (q[1] - Map2.cam.y) * z]; }, hv);
+    await p.mouse.move(sc[0], sc[1]); await p.waitForTimeout(300); await shot(p, 'roi-hover');
+    await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(500); await shot(p, 'roi-xa');
+    ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
+  },
+  async gia_3d(p) {
+    // thử hiệu ứng giả 3D (ui/41): lớp WebGL chép bản đồ, dời theo ảnh độ sâu; tilt-shift khi chọn nơi
+    await p.setViewportSize({ width: 1440, height: 860 });
+    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.center(); Map2.invalidate(); ACT.devP3d(); ACT.devTilt(); UI.sel = G.run.at; render(); });
+    await p.mouse.move(200, 200); await p.waitForTimeout(800); await p.mouse.move(1300, 700); await p.waitForTimeout(1200);
+    const st = await ev(p, () => ({ n: P3D_ST.n, loi: P3D_ST.loi, cv: !!document.getElementById('p3dcv') }));
+    ok(st.cv && st.n > 5 && !st.loi, 'lớp giả 3D chạy (' + st.n + ' khung' + (st.loi ? ', lỗi ' + st.loi : '') + ')');
+    await shot(p, 'gia-3d');
+    await ev(p, () => { ACT.devP3d(); ACT.devTilt(); }); await p.waitForTimeout(600);
+    ok(await ev(p, () => !document.getElementById('p3dcv') && document.getElementById('mapcv').style.opacity === ''), 'tắt thì bỏ lớp, bản đồ hiện lại');
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
   async o_ban_do_anh(p) {

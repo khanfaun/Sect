@@ -121,6 +121,7 @@
  "core2/03c-o-phang.js",
  "core2/03d-o-anh.js",
  "core2/03e-bo-cuc-co-dinh.js",
+ "core2/03f-cho-dat.js",
  "content/items/pham.js",
  "content/items/pham-m.js",
  "content/items/slots.js",
@@ -365,6 +366,7 @@
  "core2/87-bo-ao-choang.js",
  "core2/88-sua-ten-lap.js",
  "core2/91-dia-diem-co-dinh.js",
+ "core2/93-dat-noi-ngau-nhien.js",
  "core2/92-diem-su-kien.js",
  "ui/01-base.js",
  "ui/02-assets.js",
@@ -406,6 +408,7 @@
  "ui/38-loi-ke-dia-diem.js",
  "ui/39-hieu-suat.js",
  "ui/40-dau-noi.js",
+ "ui/41-hieu-ung-3d.js",
  "core2/89-viec-goi-su-kien.js",
  "core2/90-tru-nhan.js",
  "nap:devBotNap"

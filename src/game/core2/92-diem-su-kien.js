@@ -18,7 +18,8 @@ function evpTick0(){const r=G.run;if(!r||typeof VIS==='undefined'||!VIS)return;c
   const g=geo(),h0=nodeHex(nodeById(r.at)),[x0,y0]=hexCenter(h0),occ=new Set();
   // không đặt lên địa điểm: cả cụm ô, vùng tranh đã vẽ (rộng hơn cụm ô) và một vòng quanh cụm ô — người dùng 2026-11-29
   for(const R0 of w.regions)for(const n of R0.nodes){const P=placeCells(n),V=(typeof O_ANH!=='undefined'&&O_ANH.ve&&O_ANH.ve.includes(n.id)&&typeof vungVe==='function')?vungVe(n.veHex!=null?n.veHex:nodeHex(n),veR(n),n.type,0):[];
-    for(const c of V)occ.add(c);for(const c of P){occ.add(c);for(const b of hexNb(c))occ.add(b);}}
+    for(const c of V)occ.add(c);for(const c of P){occ.add(c);for(const b of hexNb(c))occ.add(b);}
+    if(w.roi&&typeof noiChe==='function')for(const c of noiChe(n))occ.add(c);} // hình rời (core2/93): ô dưới hình không đặt sự kiện, kề bên thì được
   const C=[];for(let c=0;c<HN;c++){if(!VIS[c]||occ.has(c)||L.some(p=>p.c===c)||g.reg[c]<0||!terWalk(g.ter[c])||g.ter[c]===4)continue;const [x,y]=hexCenter(c),d=Math.hypot(x-x0,y-y0)/HEXW;if(d<2||d>EVP_R)continue;if(xa&&Math.hypot(x-xa[0],y-xa[1])/HEXW<EVP_XA)continue;C.push(c);}
   while(L.length<EVP_MAX&&C.length){const i=Math.floor(R()*C.length),c=C.splice(i,1)[0];const id=pickEvent(WP_TY[g.ter[c]],'road');if(!id||!EVMAP[id])continue;
     L.push({c,id,k:evpNhom(id),t:w.t+EVP_HAN*HD});r.evpLastM=m;r.evpLastC=c;for(const b of hexNb(c)){const j=C.indexOf(b);if(j>=0)C.splice(j,1);}dbg('evp.moi',{c,id});}}
