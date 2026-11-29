@@ -49,6 +49,15 @@ TONG2 = ["a grand immortal sect: one large steep mountain whose whole upper half
          "two small floating islands with pavilions drifting beside the peaks with waterfalls falling from them, bands of line-art scroll clouds between the peaks"]
 THEM = ". Every gap inside and around the subject shows the same flat green background; there is NO white paper and NO white area anywhere"
 
+def hong(im):
+    """Hình rời hỏng: viền ngoài còn đặc (không tách được nền) hoặc phủ gần kín khung."""
+    a = np.asarray(im.convert('RGBA'))[..., 3] > 24; h, w = a.shape; b = max(2, w // 64)
+    vien = np.concatenate([a[:b].ravel(), a[-b:].ravel(), a[:, :b].ravel(), a[:, -b:].ravel()]).mean()
+    ys, xs = np.nonzero(a)
+    if not len(xs): return True
+    o = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]   # trong khung bao: hình rời thật có góc trong suốt; cảnh vẽ kín thì đặc gần hết
+    return vien > 0.25 or a.mean() > 0.8 or o.mean() > 0.9
+
 def nan_mau(im):
     """Nắn màu sau khi tách: điểm ngả xanh lá -> nâu rêu; không sáng hơn màu giấy sáng nhất của bảng."""
     a = np.asarray(im, np.float32).copy(); r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -180,8 +189,13 @@ elif A[0] in ('het', 'ghephet'):
             for i, f in enumerate(mau[1:]):
                 kk = str(40 + i); w[kk] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {i + 3}'}}
                 w['8']['inputs'][f'images.image_{i + 3}'] = [kk, 0]
-            xr = OD + f"{x['id']}-xanh.png"; lo.chay(w, xr)
-            nan_mau(hr.tach_xanh(Image.open(xr))).save(ra); print(x['id'], x['t'], 'xong', flush=True)
+            xr = OD + f"{x['id']}-xanh.png"
+            for thu in range(3):   # hình không tách được nền (Qwen vẽ kín cả cảnh, viền đặc) -> vẽ lại hạt khác
+                if thu: w['10']['inputs']['noise_seed'] += 1000
+                lo.chay(w, xr); h = nan_mau(hr.tach_xanh(Image.open(xr)))
+                if not hong(h): break
+                print(x['id'], 'hỏng nền, vẽ lại', flush=True)
+            h.save(ra); print(x['id'], x['t'], 'xong', flush=True)
         print('HET', flush=True)
     else:
         S = 1.0

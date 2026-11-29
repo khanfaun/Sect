@@ -199,15 +199,15 @@ const TESTS = {
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
   async gia_3d(p) {
-    // thử hiệu ứng giả 3D (ui/41): lớp WebGL chép bản đồ, dời theo ảnh độ sâu; tilt-shift khi chọn nơi
+    // tilt-shift (ui/41): tự bật khi phóng to hết mức, thu nhỏ thì tắt; không còn thị sai giả 3D
     await p.setViewportSize({ width: 1440, height: 860 });
-    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.center(); Map2.invalidate(); ACT.devP3d(); ACT.devTilt(); UI.sel = G.run.at; render(); });
-    await p.mouse.move(200, 200); await p.waitForTimeout(800); await p.mouse.move(1300, 700); await p.waitForTimeout(1200);
+    await ev(p, () => { devMoMap(); G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.zoom(50); Map2.center(); Map2.invalidate(); });
+    await p.waitForTimeout(1500);
     const st = await ev(p, () => ({ n: P3D_ST.n, loi: P3D_ST.loi, cv: !!document.getElementById('p3dcv') }));
-    ok(st.cv && st.n > 5 && !st.loi, 'lớp giả 3D chạy (' + st.n + ' khung' + (st.loi ? ', lỗi ' + st.loi : '') + ')');
-    await shot(p, 'gia-3d');
-    await ev(p, () => { ACT.devP3d(); ACT.devTilt(); }); await p.waitForTimeout(600);
-    ok(await ev(p, () => !document.getElementById('p3dcv') && document.getElementById('mapcv').style.opacity === ''), 'tắt thì bỏ lớp, bản đồ hiện lại');
+    ok(st.cv && st.n > 5 && !st.loi, 'phóng to hết mức: có tilt-shift (' + st.n + ' khung' + (st.loi ? ', lỗi ' + st.loi : '') + ')');
+    await shot(p, 'tilt');
+    await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(3000);
+    ok(await ev(p, () => !document.getElementById('p3dcv') && document.getElementById('mapcv').style.opacity === ''), 'thu nhỏ: bỏ lớp tilt-shift, bản đồ hiện lại');
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
   async o_ban_do_anh(p) {

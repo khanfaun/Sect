@@ -416,8 +416,8 @@ const Map2=(()=>{
       for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT2[n.type])continue;const b=noiKhung(n);if(SX(b[2])<-80||SX(b[0])>W0+80||SY(b[3])<-20||SY(b[1])>H0+200)continue;
         const k=noiAnhKhoa(n),im=k&&mapIc(k);if(!im)continue;SP.push([b[3],n,im,b]);}
       SP.sort((a,b)=>a[0]-b[0]);
-      for(const [fy,n,im,b] of SP){const on=n.id===UI.sel||n.id===hovN;let sc=on?1.04:1;const P=UI.ddPulse;
-        if(P&&P.id===n.id){const p=(t2-P.t)/380;if(p<1){sc=1+0.1*Math.sin(Math.PI*p)+(on?0.04*p:0);dirty=true;}}
+      for(const [fy,n,im,b] of SP){const on=n.id===UI.sel;let sc=1;const P=UI.ddPulse;
+        if(P&&P.id===n.id){const p=(t2-P.t)/380;if(p<1){sc=1+0.1*Math.sin(Math.PI*p);dirty=true;}}
         const ww=(b[2]-b[0])*z*sc,hh=ww*im.naturalHeight/im.naturalWidth,cx=SX((b[0]+b[2])/2),by=SY(b[3])+(sc-1)*hh*0.15;
         ctx.save();if(on)ctx.filter=lv>0?'brightness(1.12) drop-shadow(0 0 1.2px #fff1c8) drop-shadow(0 0 3px rgba(240,184,28,.9))':'brightness(1.12)';
         ctx.drawImage(im,cx-ww/2,by-hh,ww,hh);ctx.restore();SPRN.add(n.id);}
@@ -521,7 +521,7 @@ const Map2=(()=>{
       if(drag){const dx=(e.offsetX/uz)-drag.x,dy=(e.offsetY/uz)-drag.y;if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){drag.moved=true;clearTimeout(drag.t);}if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;cam.follow=false;clampCam();dirty=true;}}});
     const up=e=>{const d=drag;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(d)clearTimeout(d.t);if(d&&d.aim){if(typeof mapAimEnd==='function')mapAimEnd(e.type==='pointerup');}else if(e.type==='pointerup'&&d&&!d.moved&&ptr.size===0){const c=cellAt((e.offsetX/uz),(e.offsetY/uz));let n=hexNode(c);if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit((e.offsetX/uz),(e.offsetY/uz));mapTap(n,c,worldAt((e.offsetX/uz),(e.offsetY/uz)),zfNow());}if(ptr.size===0)drag=null;};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const c=cellAt((e.offsetX/uz),(e.offsetY/uz));{const q=worldAt(e.offsetX/uz,e.offsetY/uz),hn=noiTai(q[0],q[1]),hi=hn?hn.id:null;if(hi!==hovN){hovN=hi;dirty=true;}}if(c!==hov){hov=c;dirty=true;}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY);});
+    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const c=cellAt((e.offsetX/uz),(e.offsetY/uz));if(c!==hov){hov=c;dirty=true;}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY);});
     cv.addEventListener('pointerleave',()=>{hovN=null;if(hov!=null){hov=null;dirty=true;}hideTip();});
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,(e.offsetX/uz),(e.offsetY/uz));},{passive:false});
   }

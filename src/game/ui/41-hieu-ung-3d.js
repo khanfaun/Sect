@@ -3,7 +3,8 @@
 //  - Thị sai (P3D): dời từng điểm ảnh theo ảnh độ sâu (map-sau.webp, trắng = gần) và vị trí chuột -> núi gần nhích nhiều hơn đất xa.
 //  - Tilt-shift (TILT): khi chọn một địa điểm, phần trên / dưới màn hình mờ dần như máy ảnh nghiêng, chỗ chọn rõ nét.
 // Bật tắt: Dev test > Bản đồ, lưu localStorage 'ps-p3d' / 'ps-tilt'. Đo / kiểm: P3D_ST (số khung đã vẽ, lỗi).
-let P3D_ON=false,TILT_ON=false;try{P3D_ON=localStorage.getItem('ps-p3d')==='1';TILT_ON=localStorage.getItem('ps-tilt')==='1';}catch(e){}
+// 2026-11-29: bỏ thị sai giả 3D; tilt-shift luôn bật khi phóng to hết mức (tâm nét ở giữa màn hình)
+const P3D_ON=false,TILT_ON=true;
 const P3D_ST={n:0,loi:null};
 const P3D=(()=>{let gl=null,cv=null,pr=null,tMap=null,tSau=null,sauOk=false,raf=0,mx=0,my=0,tx=0,ty=0,tilt=0;
   const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*0.5+0.5,0.5-p.y*0.5);gl_Position=vec4(p,0.,1.);}';
@@ -23,13 +24,13 @@ const P3D=(()=>{let gl=null,cv=null,pr=null,tMap=null,tSau=null,sauOk=false,raf=
       tMap=tex();tSau=tex();const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tSau);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,im);sauOk=true;};im.src=(ASSET.map||{})['map-sau']||'';
       window.addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-0.5)*2;my=(e.clientY/innerHeight-0.5)*2;});return true;}catch(e){P3D_ST.loi=String(e.message||e);gl=null;return false;}}
   const U=k=>gl.getUniformLocation(pr,k);
-  function step(){raf=0;const map=document.getElementById('mapcv');const want=(P3D_ON||TILT_ON)&&map&&map.isConnected&&G.run&&!(G.run.scene&&G.run.scene.type==='combat');
+  function step(){raf=0;const map=document.getElementById('mapcv');const sat=Map2.cam.z>=(Map2.zmax||3)*0.97;const want=(sat||tilt>0.02)&&map&&map.isConnected&&G.run&&!(G.run.scene&&G.run.scene.type==='combat');
     if(!want){if(cv&&cv.parentElement)cv.remove();if(map)map.style.opacity='';return;}
     if(!init()){if(map)map.style.opacity='';return;}
     if(cv.parentElement!==map.parentElement)map.parentElement.insertBefore(cv,map.nextSibling);
     const W_=map.width,H_=map.height;if(cv.width!==W_||cv.height!==H_){cv.width=W_;cv.height=H_;}
     cv.style.left=map.offsetLeft+'px';cv.style.top=map.offsetTop+'px';cv.style.width=map.offsetWidth+'px';cv.style.height=map.offsetHeight+'px';
-    tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;const sel=UI.sel!=null?nodeById(UI.sel):null;tilt+=((TILT_ON&&sel?1:0)-tilt)*0.1;
+    tx+=(mx-tx)*0.08;ty+=(my-ty)*0.08;tilt+=((sat?1:0)-tilt)*(sat?0.12:0.3);const sel=null;
     const dz=map.offsetWidth/Math.max(1,map.width/(Map2.dpr||1)),rw=map.width/(Map2.dpr||1),rh=map.height/(Map2.dpr||1);
     let fy=rh/2;if(sel){fy=(Map2.vcy||rh/2)+(sel.y-Map2.cam.y)*Map2.cam.z;}
     gl.viewport(0,0,W_,H_);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tMap);
@@ -40,6 +41,4 @@ const P3D=(()=>{let gl=null,cv=null,pr=null,tMap=null,tSau=null,sauOk=false,raf=
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);map.style.opacity='0';P3D_ST.n++;void dz;
     raf=requestAnimationFrame(step);}
   return {go(){if(!raf)raf=requestAnimationFrame(step);}};})();
-setInterval(()=>{if(P3D_ON||TILT_ON)P3D.go();},500);
-ACT.devP3d=()=>{P3D_ON=!P3D_ON;try{localStorage.setItem('ps-p3d',P3D_ON?'1':'0');}catch(e){}dbg('dev.p3d',{on:P3D_ON});P3D.go();note(P3D_ON?'Đã bật thị sai giả 3D (rê chuột để thấy núi nhích).':'Đã tắt thị sai giả 3D.');render();};
-ACT.devTilt=()=>{TILT_ON=!TILT_ON;try{localStorage.setItem('ps-tilt',TILT_ON?'1':'0');}catch(e){}dbg('dev.tilt',{on:TILT_ON});P3D.go();note(TILT_ON?'Đã bật tilt-shift khi chọn địa điểm.':'Đã tắt tilt-shift.');render();};
+setInterval(()=>{if(G.run&&Map2.cam.z>=(Map2.zmax||3)*0.97)P3D.go();},300);
