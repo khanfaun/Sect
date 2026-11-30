@@ -78,11 +78,14 @@ def thien(d, x, day, s=40, col=(170, 120, 62)):   # người ngồi thiền
 def ngua(d, x, day, s=1.0, col=NAU):
     d.ellipse((x - 60 * s, day - 110 * s, x + 50 * s, day - 60 * s), fill=col); d.polygon([(x + 25 * s, day - 100 * s), (x + 55 * s, day - 165 * s), (x + 95 * s, day - 140 * s), (x + 60 * s, day - 120 * s), (x + 50 * s, day - 75 * s)], fill=col)
     for dx in (-48, -30, 22, 38): d.rectangle((x + (dx - 5) * s, day - 75 * s, x + (dx + 5) * s, day), fill=col)
-def kiem_dung(d, cx, mui, dai, w, xuong=True, col=(150, 134, 108)):   # kiếm lớn đứng; mui = y mũi kiếm
-    h = -1 if xuong else 1; y = lambda t: mui + h * t * dai
-    d.polygon([(cx, y(0)), (cx - w / 2, y(.1)), (cx - w / 2, y(.74)), (cx + w / 2, y(.74)), (cx + w / 2, y(.1))], fill=col)
-    d.line([(cx, y(.04)), (cx, y(.72))], fill=NAU, width=4); a, b = sorted((y(.74), y(.79))); d.rounded_rectangle((cx - w * 1.4, a, cx + w * 1.4, b), 8, fill=DONG)
-    a, b = sorted((y(.79), y(.95))); d.rectangle((cx - w * .2, a, cx + w * .2, b), fill=GO); d.ellipse((cx - w * .32, y(.97) - w * .32, cx + w * .32, y(.97) + w * .32), fill=DONG)
+def kiem_dung(d, cx, mui, dai, w, xuong=True, col=(186, 150, 92)):   # kiếm Trung Hoa (jian) đứng; mui = y mũi kiếm; chắn tay ngắn, KHÔNG làm chữ thập dài (ra kiếm châu Âu)
+    h = -1 if xuong else 1; y = lambda t: mui + h * t * dai; w2 = w * .8
+    d.polygon([(cx, y(0)), (cx - w2 / 2, y(.07)), (cx - w2 / 2, y(.78)), (cx + w2 / 2, y(.78)), (cx + w2 / 2, y(.07))], fill=col)
+    d.line([(cx, y(.03)), (cx, y(.77))], fill=NAU, width=4)
+    d.polygon([(cx - w * .85, y(.755)), (cx - w * .6, y(.80)), (cx + w * .6, y(.80)), (cx + w * .85, y(.755)), (cx + w * .3, y(.775)), (cx - w * .3, y(.775))], fill=DONG)
+    a, b = sorted((y(.80), y(.94))); d.rectangle((cx - w * .2, a, cx + w * .2, b), fill=GO)
+    a, b = sorted((y(.94), y(.975))); d.rounded_rectangle((cx - w * .34, a, cx + w * .34, b), 4, fill=DONG)
+    d.line([(cx + w * .3, y(.957)), (cx + w * .75, y(.93)), (cx + w * .75, y(.90))], fill=DO, width=4); d.polygon([(cx + w * .75, y(.90)), (cx + w * .55, y(.82)), (cx + w * .95, y(.82))], fill=DO)
 def da(d, pts, col=NUI): d.polygon(pts, fill=col)
 def so_lau(d, cx, cy, r):   # sọ thú có sừng
     d.polygon([(cx - r * .6, cy - r * .3), (cx - r * 1.9, cy - r * 1.2), (cx - r * 1.2, cy + r * .1)], fill=DA); d.polygon([(cx + r * .6, cy - r * .3), (cx + r * 1.9, cy - r * 1.2), (cx + r * 1.2, cy + r * .1)], fill=DA)
@@ -113,10 +116,10 @@ def ve(k):
         for x in (c - 370, c + 370): d.line([(x, DAT), (x, DAT - 260)], fill=GO, width=10); long_den(d, x, DAT - 280)
         d.rectangle((c - 350, DAT - 40, c - 330, DAT), fill=GO); d.rectangle((c + 330, DAT - 40, c + 350, DAT), fill=GO)
     # ---------------- tu sĩ: phi vật lý ----------------
-    elif k == 'shop':   # lầu chợ cổng tròn; HỒ LÔ báu khổng lồ lơ lửng ngay trên nóc, đế mây đặc; bốn hộp báu hai bên
-        y = nha(d, c, DAT, 440, 180, 2, 4, False); d.ellipse((c - 75, DAT - 150, c + 75, DAT), fill=GO)
-        for i in range(6): phu(d, c - 195 + i * 78, DAT - 176, 62)
-        gy = y - 170; may_dac(d, c, gy + 125, 300); d.ellipse((c - 84, gy - 30, c + 84, gy + 120), fill=VANG); d.ellipse((c - 54, gy - 120, c + 54, gy - 10), fill=VANG); d.rectangle((c - 14, gy - 152, c + 14, gy - 112), fill=GO); d.rectangle((c - 50, gy - 32, c + 50, gy - 12), fill=DO)
+    elif k == 'shop':   # lầu chợ thấp, rộng, cổng tròn; HỒ LÔ báu khổng lồ lơ lửng ngay trên nóc, đế mây đặc; bốn hộp báu hai bên
+        y = nha(d, c, DAT, 560, 180, 1, 4, False); d.ellipse((c - 75, DAT - 150, c + 75, DAT), fill=GO)
+        for i in range(6): phu(d, c - 245 + i * 98, DAT - 176, 62)
+        gy = y - 150; may_dac(d, c, gy + 125, 300); d.ellipse((c - 84, gy - 30, c + 84, gy + 120), fill=VANG); d.ellipse((c - 54, gy - 120, c + 54, gy - 10), fill=VANG); d.rectangle((c - 14, gy - 152, c + 14, gy - 112), fill=GO); d.rectangle((c - 50, gy - 32, c + 50, gy - 12), fill=DO)
         for x, yy in ((-250, 20), (-190, -90), (190, -90), (250, 20)): d.rectangle((c + x - 36, gy + yy - 26, c + x + 36, gy + yy + 26), fill=GO, outline=VANG, width=7)
     elif k == 'doilt':   # tháp đá tròn hai tầng; linh thạch khổng lồ màu hổ phách (khối đặc, nhiều mặt) lơ lửng trên nóc, vòng đồng đặc quanh nó
         y = nha(d, c, DAT, 420, 170, 1, 4); y = nha(d, c, y + 30, 300, 120, 1, 3, False)
@@ -174,7 +177,7 @@ def ve(k):
         for cx, w in ((c - 240, 380), (c + 260, 340)):
             for i in range(6):
                 x0, x1 = cx - w / 2 + i * w / 6, cx - w / 2 + (i + 1) * w / 6; d.polygon([(cx, DAT - 420), (x0, DAT - 190), (x1, DAT - 190)], fill=DO if i % 2 else KEM)
-            d.rectangle((cx - w * .45, DAT - 190, cx + w * .45, DAT), fill=(190, 150, 100)); d.polygon([(cx - 60, DAT), (cx + 60, DAT), (cx, DAT - 185)], fill=NAU); co(d, cx, DAT - 415, 110, VANG, 60)
+            d.rectangle((cx - w * .45, DAT - 190, cx + w * .45, DAT), fill=(190, 150, 100)); d.polygon([(cx - 60, DAT), (cx + 60, DAT), (cx, DAT - 185)], fill=NAU); d.rectangle((cx - 4, DAT - 530, cx + 4, DAT - 415), fill=GO); d.polygon([(cx + 4, DAT - 528), (cx + 84, DAT - 498), (cx + 4, DAT - 468)], fill=VANG)
         d.rectangle((c - 90, DAT - 110, c + 130, DAT - 70), fill=GO)
         for i in range(3): d.rectangle((c - 80 + i * 68, DAT - 180, c - 20 + i * 68, DAT - 110), fill=[GO, VANG, (150, 100, 60)][i], outline=DEN, width=3)
         for i in range(2): d.rounded_rectangle((c - 50 + i * 70, DAT - 225, c + 14 + i * 70, DAT - 182), 20, fill=[DO, VANG][i])
@@ -192,7 +195,7 @@ def ve(k):
         for i, w in enumerate((210, 150, 90)): d.rectangle((c - w, DAT - 590 - i * 42, c + w, DAT - 545 - i * 42), fill=MAI)
         d.rectangle((c - 120, DAT - 250, c + 120, DAT - 130), fill=NAU)
         for i in range(7): d.rectangle((c - 108 + i * 34, DAT - 250, c - 98 + i * 34, DAT - 130), fill=VANG)
-        d.rectangle((c - 140, DAT - 130, c + 140, DAT - 110), fill=GO); d.ellipse((c - 90, DAT - 500, c + 90, DAT - 320), fill=DO, outline=VANG, width=12)
+        d.rectangle((c - 140, DAT - 130, c + 140, DAT - 110), fill=GO); d.polygon([(c, DAT - 520), (c + 110, DAT - 410), (c, DAT - 300), (c - 110, DAT - 410)], fill=DEN, outline=VANG, width=12); d.rectangle((c - 26, DAT - 436, c + 26, DAT - 384), fill=VANG)
         d.rectangle((c + 210, DAT - 480, c + 280, DAT - 150), fill=GO, outline=VANG, width=8); d.line([(c + 180, DAT - 490), (c + 300, DAT - 490)], fill=NAU, width=12)
         d.rectangle((c - 330, DAT - 70, c - 210, DAT), fill=GO); d.ellipse((c - 310, DAT - 150, c - 250, DAT - 68), fill=DONG); kiem_dung(d, c - 228, DAT - 70, 170, 14)
     elif k == 'vay':   # tiền trang: khối đá vuông thấp như két, cửa sắt đinh tán, ĐỒNG TIỀN lỗ vuông khổng lồ trên cửa, hai rương
@@ -210,14 +213,14 @@ def ve(k):
             d.ellipse((x - 70, DAT - 240, x + 70, DAT - 100), fill=DO, outline=VANG, width=12); d.ellipse((x - 44, DAT - 214, x + 44, DAT - 126), fill=KEM)
         for x in (c - 225, c + 225): d.rectangle((x - 30, DAT - 45, x + 30, DAT), fill=DA2); d.ellipse((x - 28, DAT - 125, x + 28, DAT - 40), fill=DA); d.ellipse((x - 26, DAT - 155, x + 26, DAT - 103), fill=DA)
     # ---------------- tu sĩ (thêm): phi vật lý ----------------
-    elif k == 'ghost':   # quỷ thị: hai cây khô uốn vào nhau thành cổng vòm ôm vầng trăng đỏ, đèn lồng treo; ba THUYỀN quán đen bay lơ lửng qua cổng
+    elif k == 'ghost':   # quỷ thị: hai cây khô uốn thành cổng vòm, trăng KHUYẾT vàng treo giữa vòm, đèn lồng; ba THUYỀN quán lớn bay lơ lửng trong cổng (trong cổng chỉ có thuyền)
+        d.ellipse((c - 80, 270, c + 80, 430), fill=VANG); d.ellipse((c - 40, 250, c + 110, 400), fill=G)
         for k_ in (-1, 1):
-            d.polygon([(c + k_ * 400, DAT), (c + k_ * 290, DAT), (c + k_ * 330, 560), (c + k_ * 250, 330), (c + k_ * 20, 170), (c + k_ * 60, 130), (c + k_ * 300, 260), (c + k_ * 410, 540)], fill=NAU)
-            for x1, y1, x2, y2 in ((380, 480, 470, 380), (330, 300, 420, 180), (180, 190, 220, 80)): d.line([(c + k_ * x1, y1), (c + k_ * x2, y2)], fill=NAU, width=20)
-            for x, y in ((245, 370), (150, 270), (440, 420)): d.line([(c + k_ * x, y - 40), (c + k_ * x, y)], fill=DEN, width=4); d.ellipse((c + k_ * x - 24, y, c + k_ * x + 24, y + 62), fill=VANG)
-        d.ellipse((c - 85, 250, c + 85, 420), fill=DO)
-        for x, y, sc in ((c - 130, 620, 1), (c + 130, 520, .9), (c, 830, 1.15)):
-            d.polygon([(x - 130 * sc, y - 30 * sc), (x + 130 * sc, y - 30 * sc), (x + 80 * sc, y + 30 * sc), (x - 80 * sc, y + 30 * sc)], fill=DEN); d.rectangle((x - 60 * sc, y - 90 * sc, x + 60 * sc, y - 30 * sc), fill=(110, 78, 52)); mai(d, x, y - 135 * sc, 140 * sc, 50 * sc, (78, 48, 60))
+            d.polygon([(c + k_ * 430, DAT), (c + k_ * 320, DAT), (c + k_ * 350, 560), (c + k_ * 270, 330), (c - k_ * 14, 170), (c - k_ * 14, 110), (c + k_ * 310, 250), (c + k_ * 420, 520)], fill=NAU)
+            for P in (((400, 500), (405, 440), (495, 340)), ((330, 320), (290, 260), (430, 130)), ((170, 200), (130, 170), (200, 60)), ((60, 150), (20, 135), (50, 50))): d.polygon([(c + k_ * x, y) for x, y in P], fill=NAU)
+            for x, y0, y in ((225, 290, 350), (120, 225, 270)): d.line([(c + k_ * x, y0), (c + k_ * x, y)], fill=DEN, width=5); d.ellipse((c + k_ * x - 24, y, c + k_ * x + 24, y + 62), fill=VANG)
+        for x, y, sc in ((c - 135, 590, 1.1), (c + 150, 690, 1.1), (c - 60, 850, 1.45)):
+            d.polygon([(x - 130 * sc, y - 40 * sc), (x + 130 * sc, y - 40 * sc), (x + 85 * sc, y + 22 * sc), (x - 85 * sc, y + 22 * sc)], fill=(74, 54, 46)); d.rectangle((x - 70 * sc, y - 90 * sc, x + 70 * sc, y - 36 * sc), fill=(170, 124, 80)); mai(d, x, y - 138 * sc, 160 * sc, 54 * sc, (92, 56, 66)); long_den(d, x - 92 * sc, y - 60 * sc)
     elif k == 'amhoi':   # ám hội: MẶT NẠ ĐÁ khổng lồ, miệng mặt nạ là cửa; trán mặt nạ nứt rời thành mảng lơ lửng, buộc xích; hai tượng vệ
         da(d, [(c - 340, DAT), (c + 340, DAT), (c + 320, 470), (c + 260, 400), (c - 260, 400), (c - 320, 470)], (92, 72, 60))
         da(d, [(c - 290, 350), (c + 290, 350), (c + 240, 190), (c, 110), (c - 240, 190)], (92, 72, 60)); d.polygon([(c - 60, 330), (c + 60, 330), (c, 170)], fill=VANG)
@@ -228,14 +231,16 @@ def ve(k):
         d.polygon([(c, 520), (c - 45, 640), (c + 45, 640)], fill=(120, 92, 72)); d.rounded_rectangle((c - 190, 680, c + 190, DAT + 30), 60, fill=DEN); d.rectangle((c - 200, DAT, c + 200, DAT + 40), fill=G)
         for i in range(4): x = c - 140 + i * 94; d.polygon([(x - 24, 682), (x + 24, 682), (x, 735)], fill=KEM)
         d.rectangle((c - 80, 760, c + 80, DAT), fill=DO); d.line([(c, 760), (c, DAT)], fill=VANG, width=6)
-    elif k == 'loidai':   # lôi đài trên ĐẢO ĐÁ BAY dẹt: sàn đấu rộng, bốn cột xích, hai thanh kiếm khổng lồ bắt chéo phía sau, chiêng đồng giữa
-        for g, x in ((-58, c - 250), (-122, c + 250)):
-            a = math.radians(g); L = 560; dx, dy = math.cos(a), math.sin(a); px, py = -dy * 26, dx * 26; y = 640
-            d.polygon([(x + px, y + py), (x + dx * L * .9 + px, y + dy * L * .9 + py), (x + dx * L, y + dy * L), (x + dx * L * .9 - px, y + dy * L * .9 - py), (x - px, y - py)], fill=(160, 140, 108))
-        dao(d, c, 690, 820, 250); d.rectangle((c - 400, 610, c + 400, 690), fill=(196, 160, 112)); d.rectangle((c - 420, 600, c + 420, 628), fill=NAU); d.rectangle((c - 60, 628, c + 60, 690), fill=DO)
-        for x in (-390, -210, 210, 390): d.rectangle((c + x - 16, 400, c + x + 16, 602), fill=GO); d.ellipse((c + x - 24, 366, c + x + 24, 414), fill=DONG)
-        for x0, x1 in ((-390, -210), (210, 390)): xich(d, (c + x0, 460), (c + x1, 460)); xich(d, (c + x0, 530), (c + x1, 530))
-        d.rectangle((c - 110, 400, c - 96, 602), fill=DO); d.rectangle((c + 96, 400, c + 110, 602), fill=DO); d.rectangle((c - 120, 392, c + 120, 410), fill=DO); d.ellipse((c - 78, 418, c + 78, 574), fill=VANG, outline=NAU, width=8)
+    elif k == 'loidai':   # lôi đài: sàn đấu vuông cao đặt trên đất, bậc thang giữa, bốn cột xích, chiêng giữa; HAI THANH KIẾM khổng lồ (thấy rõ chuôi) bắt chéo lơ lửng phía trên
+        for goc, x in ((32, c + 80), (-32, c - 80)):
+            lop = Image.new('RGBA', (S, S), (0, 0, 0, 0)); kiem_dung(ImageDraw.Draw(lop), S // 2, 820, 660, 60); lop = lop.rotate(-goc, center=(S // 2, 470)); im.paste(lop, (int(x - c), -120), lop)
+        d.polygon([(c - 430, DAT), (c + 430, DAT), (c + 400, DAT - 130), (c - 400, DAT - 130)], fill=(196, 160, 112)); d.rectangle((c - 430, DAT - 160, c + 430, DAT - 126), fill=NAU)
+        for i in range(5): d.rectangle((c - 90 + i * 4, DAT - 26 * (i + 1), c + 90 - i * 4, DAT - 26 * i - 4), fill=DO)
+        y = DAT - 160
+        for x in (-400, -220, 220, 400): d.rectangle((c + x - 16, y - 190, c + x + 16, y), fill=GO); d.ellipse((c + x - 24, y - 226, c + x + 24, y - 178), fill=DONG)
+        for x0, x1 in ((-400, -220), (220, 400)): xich(d, (c + x0, y - 140), (c + x1, y - 140)); xich(d, (c + x0, y - 70), (c + x1, y - 70))
+        for x in (-110, 96): d.rectangle((c + x, y - 200, c + x + 14, y), fill=DO)
+        d.rectangle((c - 125, y - 212, c + 125, y - 194), fill=DO); d.ellipse((c - 74, y - 178, c + 74, y - 30), fill=VANG, outline=NAU, width=8)
     elif k == 'thuongcac':   # treo thưởng các: tháp thanh bốn tầng treo thẻ; hai CUỘN TRANH khổng lồ mở dọc lơ lửng hai bên vẽ đầu yêu thú
         thap(d, c, DAT, 270, 4)
         for r, (y, n, w) in enumerate(((DAT - 100, 4, 220), (DAT - 265, 4, 190), (DAT - 415, 3, 140))):
@@ -249,7 +254,7 @@ def ve(k):
     # ---------------- tông môn (thêm): phi vật lý ----------------
     elif k == 'sonmon':   # sơn môn: hai THANH KIẾM khổng lồ cắm xuống làm trụ; mái cổng và biển lơ lửng giữa hai chuôi; bậc thềm đá rời bay lên qua cổng
         for k_ in (-1, 1): kiem_dung(d, c + k_ * 300, DAT, 800, 90); da(d, [(c + k_ * 300 - 110, DAT), (c + k_ * 300 - 70, DAT - 90), (c + k_ * 300 + 60, DAT - 110), (c + k_ * 300 + 110, DAT)])
-        mai(d, c, 130, 420, 110); mai(d, c, 215, 340, 80); d.rectangle((c - 150, 295, c + 150, 385), fill=DEN, outline=VANG, width=12)
+        mai(d, c, 130, 340, 110); mai(d, c, 215, 290, 80); d.rectangle((c - 130, 295, c + 130, 385), fill=DEN, outline=VANG, width=12)
         for i in range(7): w = 340 - i * 34; y = DAT - i * 66; d.polygon([(c - w / 2, y - 26), (c + w / 2, y - 26), (c + w / 2 - 16, y), (c - w / 2 + 16, y)], fill=(204, 170, 122), outline=NAU)
         may_dac(d, c - 330, 560, 190); may_dac(d, c + 330, 610, 190)
     elif k == 'nhiemvu':   # nhiệm vụ đường: điện rộng, mặt trước là bảng thẻ treo; CHUÔNG ĐỒNG khổng lồ lơ lửng trên nóc, quạt lệnh bài bay quanh
@@ -309,7 +314,12 @@ def ve(k):
             for i in range(n):
                 xx = x - w / 2 + (i + .5) * w / n
                 if y == 330 and i < 3: continue
-                d.line([(xx, y - 14), (xx, y - 66)], fill=(110, 92, 50), width=8); d.polygon([(xx - 24, y - 24), (xx, y - 44), (xx + 24, y - 24), (xx, y - 12)], fill=(136, 112, 62)); d.ellipse((xx - 18, y - 90, xx + 18, y - 54), fill=[DO, VANG, (214, 140, 84)][i % 3])
+                m = [DO, VANG, (214, 140, 84)][i % 3]
+                for dx in (-30, -15, 15, 30): d.polygon([(xx - 5, y - 14), (xx + 5, y - 14), (xx + dx, y - 58)], fill=(124, 100, 56))
+                if i % 3 == 1: d.rectangle((xx - 6, y - 70, xx + 6, y - 14), fill=(170, 120, 76)); d.pieslice((xx - 34, y - 104, xx + 34, y - 44), 180, 360, fill=(176, 84, 48)); d.arc((xx - 24, y - 92, xx + 24, y - 50), 190, 350, fill=VANG, width=5)
+                else:
+                    d.rectangle((xx - 4, y - 76, xx + 4, y - 14), fill=(124, 100, 56))
+                    for g_ in (200, 235, 270, 305, 340): t_ = math.radians(g_); d.polygon([(xx, y - 68), (xx + math.cos(t_ - .3) * 24, y - 72 + math.sin(t_ - .3) * 24), (xx + math.cos(t_) * 40, y - 72 + math.sin(t_) * 40), (xx + math.cos(t_ + .3) * 24, y - 72 + math.sin(t_ + .3) * 24)], fill=m)
         x = c - 300; d.rectangle((x - 60, 230, x + 60, 314), fill=TUONG); d.rectangle((x - 20, 256, x + 20, 314), fill=GO); d.polygon([(x - 100, 235), (x + 100, 235), (x + 24, 140), (x - 24, 140)], fill=(190, 148, 84))
         d.polygon([(c - 46, 336), (c - 14, 336), (c + 40, 505), (c + 6, 505)], fill=NUOC); d.polygon([(c + 10, 530), (c + 46, 530), (c + 70, 715), (c + 30, 715)], fill=NUOC)
     elif k == 'linhthu':   # linh thú phong: mỏm đá có ba cửa hang tròn; trên đỉnh một TRỨNG LINH THÚ khổng lồ có vân lơ lửng trên ổ cành; hạc đậu, kỳ lân con ngó ra, lồng và máng

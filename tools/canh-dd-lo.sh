@@ -1,8 +1,16 @@
-cd /c/Users/My-PC/Downloads/demo/Sect; export PYTHONIOENCODING=utf-8
+# Vẽ hàng loạt công trình: bash tools/canh-dd-lo.sh <bộ…>   (tc dh nt tl bn chinh ma). Hình đã có trong work/canh-dd thì bỏ qua.
+# Trước mỗi hình xem nhiệt độ card: từ 80°C thì DỪNG hẳn (ghi "DUNG-NONG"). Tạo tệp work/canh-dd/DUNG để dừng sau hình đang vẽ.
+cd "$(dirname "$0")/.." || exit 1; export PYTHONIOENCODING=utf-8
 TRAN="inn tea tuu board taphoa laibuon tram camdo vay shop doilt ghost amhoi loidai thuongcac quanphu truyen"
-TONG="sonmon nghisu nhiemvu tangkinh tubao danphong luyenkhi lieuthuong tinhthat dienvo linhdien linhthu truyen"
-for b in tc dh nt tl bn; do python tools/canh-dd.py ct $b $TRAN; done
-python tools/canh-dd.py ct chinh $TONG; python tools/canh-dd.py ct ma $TONG huyettri luyenhon
-for b in chinh ma; do [ -f work/canh-dd/nen-$b-tong.done ] || { RES=1280 SO_MAU=2 python tools/canh-dd.py nen $b tong && touch work/canh-dd/nen-$b-tong.done; }; done
-python tools/canh-dd.py xuat
-echo HET
+TONG="sonmon nghisu nhiemvu tangkinh tubao danphong luyenkhi lieuthuong tinhthat dienvo truyen"
+for b in "$@"; do
+  case $b in chinh) K="$TONG linhdien linhthu";; ma) K="$TONG huyettri luyenhon";; *) K="$TRAN";; esac
+  for k in $K; do
+    [ -f work/canh-dd/DUNG ] && { echo "DUNG-YEU-CAU"; exit 8; }
+    [ -f work/canh-dd/ct-$b-$k.png ] && continue
+    t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader | head -1); [ "$t" -ge 80 ] && { echo "DUNG-NONG $t"; exit 9; }
+    python -W ignore tools/canh-dd.py ct $b $k || { echo "DUNG-LOI $b $k"; exit 1; }
+  done
+  echo "XONG-BO $b"
+done
+echo "XONG-HET"

@@ -216,11 +216,32 @@ const TESTS = {
     const t = await ev(p, () => ({ ct: document.querySelectorAll('.cn-canh .cn-ct.doc').length }));
     ok(t.ct >= 12, 'tông môn: đủ công trình, tên viết dọc (' + t.ct + ')');
     await shot(p, 'canh-tong');
+    ok(await ev(p, () => { const L = [...document.querySelector('.cn-ct[data-arg="sonmon"] .cn-ten').children].map(e => [e.textContent, e.getBoundingClientRect()]); return L.map(x => x[0]).join('') === 'SƠNMÔN' && L.every((x, i) => !i || (x[1].top >= L[i - 1][1].bottom - 1 && Math.abs(x[1].left + x[1].width / 2 - L[0][1].left - L[0][1].width / 2) < 1)) && getComputedStyle(document.querySelector('.cn-ct.doc .cn-ten')).writingMode === 'horizontal-tb'; }), 'tên dọc: từng chữ cái đứng thẳng, xếp một cột');
+    ok(await ev(p, () => [...document.querySelectorAll('.cn-ct:not(:hover) img')].every(i => getComputedStyle(i).filter === 'none')), 'công trình không có bóng');
+    const lan = () => ev(p, () => { const r = document.querySelector('.cn-canh').getBoundingClientRect(); return { cao: Math.round(r.height), ti: r.width / r.height, n: document.querySelectorAll('.cn-ct img').length, hong: [...document.querySelectorAll('.cn-ct')].filter(b => { const i = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('.cn-ten').getBoundingClientRect(); return i.top < r.top + r.height * .15 - 1 || i.height < 8 || t.top < r.top || t.bottom > r.bottom; }).map(b => b.dataset.arg) }; });
+    let lc = await lan(); ok(lc.n >= 12 && !lc.hong.length && Math.abs(lc.ti - 16 / 9) < .03, 'máy tính: công trình không lấn dải NPC (' + lc.hong + '), cảnh 16:9');
+    await p.setViewportSize({ width: 400, height: 860 }); await p.waitForTimeout(500);
+    lc = await lan(); ok(lc.cao > 200 && lc.n >= 12 && !lc.hong.length && Math.abs(lc.ti - 16 / 9) < .03, 'điện thoại: cảnh 16:9 cao ' + lc.cao + ', không lấn dải NPC (' + lc.hong + ')');
+    ok(await ev(p, () => { const k = document.querySelector('.cn-le'), l = document.querySelector('.pl-pan'); return !k || !l || k.getBoundingClientRect().bottom <= l.getBoundingClientRect().top + 1; }), 'điện thoại: nút việc lẻ không đè lời kể');
+    ok(await ev(p, () => { const b = document.querySelector('.pl-home .sc-f'), h = document.querySelector('.pl-home').getBoundingClientRect(), r = b && b.getBoundingClientRect(); return r && r.height > 20 && r.bottom <= h.bottom + 1; }), 'điện thoại: thấy đủ hàng nút Thăm dò / Rời đi');
+    await shot(p, 'canh-tong-dt'); await p.setViewportSize({ width: 1440, height: 860 }); await p.waitForTimeout(500);
     await p.click('.cn-ct[data-arg="nghisu"]'); await p.waitForTimeout(300);
     ok(await ev(p, () => !!document.querySelector('.mbox.ctt .ctt-info') && /Tôn chỉ/.test(document.querySelector('.mbox.ctt').textContent)), 'Nghị Sự Điện: hộp riêng có tôn chỉ, môn quy');
     await shot(p, 'nghi-su');
     await ev(p, () => { UI.modal = null; render(); }); await p.click('.cn-ct[data-arg="nhiemvu"]'); await p.waitForTimeout(300);
     ok(await ev(p, () => document.querySelectorAll('.mbox.ctt .ctt-v').length >= 2), 'Nhiệm Vụ Đường: danh sách nhiệm vụ');
+    // mỗi đại khu vực một bộ (nền + công trình), trấn và tông ma đạo
+    for (const [k, loai, bo] of [[0, 'thanh', 'tc'], [1, 'thanh', 'dh'], [2, 'thanh', 'nt'], [3, 'thanh', 'tl'], [4, 'thanh', 'bn'], [4, 'tran', 'bn'], [-1, 'tong', 'ma']]) {
+      const g = await ev(p, ([k, loai, bo]) => { UI.modal = null; const n = W().regions.flatMap(R => R.nodes).find(n => n.state !== 'ruin' && (k < 0 ? n.type === 'tong' && tmMa(tmSect(n)) : n.type === loai && idReg(n.id) === k)); if (!n) return null;
+        G.run.region = idReg(n.id); G.run.at = n.id; if (loai === 'tong') { G.run.flags.tongmon = 1; G.run.sectName = n.owner || n.name; } openPlace(n.id); render(); return true; }, [k, loai, bo]);
+      await p.waitForTimeout(350);
+      const kq = g && await ev(p, () => ({ cl: document.querySelector('.cn-canh').className, nen: document.querySelector('.cn-canh').style.backgroundImage.slice(-90), anh: [...document.querySelectorAll('.cn-ct img')].map(i => i.src.slice(-90)) }));
+      const that = f => fs.readFileSync(path.join(__dirname, '..', 'src/assets/ui', f)).toString('base64').slice(-60);
+      const co = kq && fs.readdirSync(path.join(__dirname, '..', 'src/assets/ui')).filter(f => f.startsWith('cn-' + bo + '-')).map(that);
+      const dung = kq ? kq.anh.filter(a => co.some(c => a.includes(c))).length : 0;
+      ok(kq && kq.cl.includes('cn-' + bo) && kq.nen.includes(that('cn-nen-' + bo + '-' + loai + '.webp')) && dung >= 4, loai + ' bộ ' + bo + ': đúng nền, ' + dung + '/' + (kq ? kq.anh.length : 0) + ' công trình đúng bộ');
+      await shot(p, 'canh-' + bo + '-' + loai);
+    }
     // điện thoại: cảnh giữ tỉ lệ, vuốt ngang được
     await ev(p, () => { UI.modal = null; render(); }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600);
     const m = await ev(p, () => { const w = document.querySelector('.cn-wrap'); return w ? [w.scrollWidth, w.clientWidth] : [0, 0]; });
@@ -320,18 +341,20 @@ const TESTS = {
       await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300);
       const vao = () => ev(p, () => { const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'tong' && n.state !== 'ruin'); G.run.at = n.id; G.run.region = n.r; arrive(n.id); UI.panel = null; UI.modal = null; UI.evMin = false; G.run.scene = null; openPlace(n.id); render(); });
       await ev(p, () => { delete (G.run.contentLast || {}).cong_son_mon; }); await vao(); await p.waitForTimeout(400);
-      await p.locator('[data-act="pact"][data-arg="congmon"]').first().click(); await p.waitForTimeout(300);
+      // việc Cổng sơn môn nay nằm trong hộp của công trình Sơn Môn
+      const moSM = async () => { await p.locator('.cn-ct[data-arg="sonmon"]').click(); await p.waitForTimeout(300); };
+      await moSM(); await p.locator('#modal [data-arg="congmon"]').first().click(); await p.waitForTimeout(300);
       const m = await ev(p, () => UI.modal && UI.modal.k);
       await p.locator('#modal [data-act="pactGo"]').first().click(); await p.waitForTimeout(500);
       const st = await ev(p, () => ({ sc: G.run.scene && G.run.scene.type, id: G.run.scene && G.run.scene.id, hop: (() => { const e = document.querySelector('.pl-evm'); if (!e) return 0; const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 100; })() }));
       ok(m === 'pconf' && st.sc === 'event' && st.hop, w + 'px: bấm Cổng sơn môn → Đồng ý thấy hộp sự kiện ' + JSON.stringify(st));
       await shot(p, 'bam-congmon-' + w);
       // lần hai trong 30 ngày: nút khoá, ghi rõ còn chờ bao lâu (trước đây bấm vẫn được mà không thấy gì)
-      await vao(); await p.waitForTimeout(300);
-      const k = await ev(p, () => { const b = document.querySelector('[data-act="pact"][data-arg="congmon"]'); return b && { dis: b.disabled, t: b.innerText }; });
+      await vao(); await p.waitForTimeout(300); await moSM();
+      const k = await ev(p, () => { const b = document.querySelector('#modal [data-arg="congmon"]'); return b && { dis: b.disabled, t: b.innerText }; });
       ok(k && k.dis && /chờ/.test(k.t), w + 'px: lần hai trong lúc chờ: nút khoá, có chữ chờ ' + JSON.stringify(k));
-      await ev(p, () => { W().t += 721; G.run.scene = null; openPlace(G.run.at); render(); }); await p.waitForTimeout(300);
-      ok(await ev(p, () => { const b = document.querySelector('[data-act="pact"][data-arg="congmon"]'); return b && !b.disabled; }), w + 'px: hết 30 ngày thì mở lại');
+      await ev(p, () => { W().t += 721; G.run.scene = null; UI.modal = null; openPlace(G.run.at); render(); }); await p.waitForTimeout(300); await moSM();
+      ok(await ev(p, () => { const b = document.querySelector('#modal [data-arg="congmon"]'); return b && !b.disabled; }), w + 'px: hết 30 ngày thì mở lại');
       await ev(p, () => { G.run.scene = null; UI.modal = null; render(); });
     }
   },
@@ -545,10 +568,10 @@ const TESTS = {
     ok(await ev(p, () => document.querySelector('.dev-nv .doll3').dataset.chau === 'gold'), 'đổi hạt châu sang kim hoả');
     // địa điểm: chuyển cảnh, công trình bấm được, bấm trà lâu hiện lựa chọn trà lâu
     await ev(p, () => { UI.modal = null; const r = G.run; r.st = 1e4; const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); r.at = n.id; r.region = n.r; arrive(n.id); openPlace(n.id); W().t += ((9 - tHour(W().t) + 24) % 24); render(); }); await p.waitForTimeout(300);
-    ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .ct-b img[src^="data:image"]').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
-    ok(await ev(p, () => document.querySelectorAll('.pl-home .ct-b.chinh').length === 1 && getComputedStyle(document.querySelector('.pl-home .ct-b.chinh')).gridColumnStart === '2' && [...document.querySelectorAll('.pl-home .ct-b.nho .ct-i')].every(e => getComputedStyle(e).boxShadow === 'none')), 'có đúng một công trình chủ chốt nằm cột giữa; vật nhỏ không còn vòng tròn');
-    await p.locator('.pl-home .ct-b[data-arg="tea"]').click(); await p.waitForTimeout(200);
-    ok(await ev(p, () => G.run.scene.venue === 'tea' && !!document.querySelector('.pl-pan .venue .vn-o') && !!document.querySelector('.ct-b.on[data-arg="tea"]')), 'bấm công trình Trà lâu: hiện lựa chọn của trà lâu');
+    ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .cn-ct img[src^="data:image"]').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
+    ok(await ev(p, () => document.querySelectorAll('.cn-ct').length > 0 && [...document.querySelectorAll('.cn-ct')].some(b => parseFloat(b.style.left) === 50 && parseFloat(b.style.width) === 20 && b.dataset.arg === 'shop') && [...document.querySelectorAll('.pl-home .ct-b.nho .ct-i')].every(e => getComputedStyle(e).boxShadow === 'none')), 'công trình chủ chốt (phường thị) đứng ở bệ lớn giữa cảnh; vật nhỏ không còn vòng tròn');
+    await p.locator('.pl-home .cn-ct[data-arg="tea"]').click(); await p.waitForTimeout(200);
+    ok(await ev(p, () => G.run.scene.venue === 'tea' && !!document.querySelector('.pl-pan .venue .vn-o') && !!document.querySelector('.cn-ct.on[data-arg="tea"]')), 'bấm công trình Trà lâu: hiện lựa chọn của trà lâu');
     await shot(p, 'dia-diem');
     // đợt sửa 2: thanh đầu, thông báo ở trên, thẻ Trang bị, túi đồ, căn cơ, lá bài
     await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); }); await p.waitForTimeout(150);
@@ -914,7 +937,7 @@ const TESTS = {
   },
   // Đ5.1: nút luyện võ trong nhóm Tu luyện; phàm nhân thấy "Nội lực"; bảng nhân vật có dòng Võ học
   async vodao(p) {
-    await ev(p, () => {const n=W().regions.flatMap(R=>R.nodes).find(n=>n.type==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;G.run.pham=1;voOf(G.run).bac=1;UI.panel=null;UI.modal=null;openPlace(n.id);render();});
+    await ev(p, () => {const n=W().regions.flatMap(R=>R.nodes).find(n=>(n.goc||n.type)==='tuthanh'&&n.state!=='ruin');G.run.at=n.id;G.run.pham=1;voOf(G.run).bac=1;UI.panel=null;UI.modal=null;openPlace(n.id);render();});
     await p.waitForTimeout(200);
     ok(await ev(p, () => !!document.querySelector('[data-act="pact"][data-arg="luyenvo"]') && !!document.querySelector('[data-act="pact"][data-arg="loidai"]')), 'thẻ thành tu sĩ có nút Luyện võ, Đấu lôi đài');
     await ev(p, () => {ACT.pact('luyenvo');render();});await p.waitForTimeout(100);

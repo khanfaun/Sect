@@ -1,6 +1,6 @@
 # Cảnh bên trong địa điểm + tông môn + truyền tống trận (bàn giao 2026-11-30)
 
-Đọc hết trước khi làm tiếp. Phần MÃ đã xong và đã lên main; phần ẢNH đang làm dở (hướng vẽ công trình tạm duyệt, chưa vẽ hàng loạt). Những chỗ còn thiếu hoặc chưa chắc: mục 4.
+Đọc hết trước khi làm tiếp. Phần MÃ đã xong và đã lên main; phần ẢNH đã vẽ xong và vào game (mục 2), việc tiếp theo ở mục 3. Những chỗ còn thiếu hoặc chưa chắc: mục 4.
 
 ## 0. Yêu cầu gốc của người dùng (2026-11-30, chép nguyên văn) và trạng thái
 
@@ -32,10 +32,10 @@ Người dùng nói thêm sau đó:
 
 | Ý | Trạng thái |
 |---|---|
-| Cảnh có nền, công trình đặt hợp lý trên nền (không lơ lửng ở thành trấn) | Xong mã (`CanhNoi.jsx`). Ảnh: 10 nền thành trấn đã vẽ, **người dùng chưa xem đủ 10**; công trình chưa vẽ hàng loạt. |
+| Cảnh có nền, công trình đặt hợp lý trên nền (không lơ lửng ở thành trấn) | Xong mã (`CanhNoi.jsx`). Ảnh: đã vẽ đủ, đã vào game. |
 | Bấm công trình → giao diện riêng như ảnh 5, 6 | **Tông môn: xong** (`CongTrinhTong.jsx`: mái nhà có biển tên, việc bên trái, người tiếp chuyện bên phải). **Thành trấn: CHƯA.** Bấm vẫn mở danh sách việc ở bảng dưới như cũ; cần làm hộp riêng tương tự. |
-| Tông môn, thế lực giống ảnh 2, 4, 7 | Tông môn: xong mã. **Thế lực (`ma`): chưa có cảnh mới**, mới có truyền tống trận. Nền tông môn kiểu đảo lơ lửng: đã vẽ thử, chờ duyệt. |
-| Ma đạo âm u như ảnh 7, 9 | Có bộ `ma` (nền tối, `MAUSAC_MA`, sương tím, đỏ máu). Nền `ma tong` kiểu đảo lơ lửng: đã vẽ thử, chờ duyệt. |
+| Tông môn, thế lực giống ảnh 2, 4, 7 | Tông môn: xong mã. **Thế lực (`ma`): chưa có cảnh mới**, mới có truyền tống trận. Nền đảo lơ lửng và công trình: đã vào game. |
+| Ma đạo âm u như ảnh 7, 9 | Có bộ `ma` (nền tối, `MAUSAC_MA`, sương tím, đỏ máu). Nền đảo lơ lửng và công trình: đã vào game. |
 | Chừa khoảng trống phía trên cho danh sách NPC | Xong: dải `.cn-npc` (15% trên cùng) để trống, nền vẽ trời trống ở đó. **Danh sách NPC chưa làm.** |
 | Điện thoại màn dọc | Đã chốt: giữ cảnh ngang 16:9 cao bằng nửa trên màn, vuốt ngang để xem, vừa vào thì cuộn tới giữa; nửa dưới là bảng lời kể. Không vẽ nền dọc riêng. |
 | Dùng lại bộ công trình; 5 khu vực có 5 bộ khác nhau | Xong mã: bộ theo khu vực của nơi (`BO_KV` = tc, dh, nt, tl, bn); mọi thành trấn cùng khu dùng chung bộ; tông môn có bộ `chinh` / `ma`. Kiểu nhà từng bộ nằm ở `NHA` trong canh-dd.py. |
@@ -53,7 +53,7 @@ Người dùng nói thêm sau đó:
 - Dải trên cùng `.cn-npc` để trống, chờ làm danh sách NPC có mặt.
 - Tên công trình trong tông môn viết dọc.
 - Điện thoại: cảnh giữ tỉ lệ 16:9 theo chiều cao, vuốt ngang để xem.
-- Ảnh lấy ở `src/assets/ui/cn-nen-<bộ>-<bố cục>.webp` và `cn-<bộ>-<khoá>.webp`. Chưa có ảnh thì dùng ảnh cũ thay tạm (hiện vẫn đang như vậy).
+- Ảnh lấy ở `src/assets/ui/cn-nen-<bộ>-<bố cục>.webp` và `cn-<bộ>-<khoá>.webp`.
 
 **Truyền tống trận:**
 - Có ở thành, tông môn, thế lực (`ma`); trấn không có.
@@ -76,7 +76,28 @@ Người dùng nói thêm sau đó:
 - Luật: `truyen_tong`, `tong_mon_ct`.
 - Giao diện: `canh_noi`.
 
-## 2. Đang làm dở: ảnh cảnh và công trình
+## 2. Ảnh cảnh và công trình (ĐÃ VẼ XONG, đã vào game 2026-11-30)
+
+- **111 công trình:** 5 bộ thành trấn × 17 (`tc dh nt tl bn`), `chinh` 13, `ma` 13. **12 nền:** 10 nền thành trấn, 2 nền tông môn đảo bay. Đã soát từng hình trên bảng ô 520, hình hỏng đã vẽ lại. Người dùng chưa xem đủ cả 123 ảnh.
+- Ảnh trong game: `src/assets/ui/cn-*.webp` (6,3 MB). Bản lớn: `src/assets-goc/canh-dd/goc/*.webp` (chất lượng 92); bản phác: `phac/*.webp`. Thư mục `thu/` chỉ là các bản thử cũ.
+- **Vẽ lại một hình:**
+  1. Đưa ảnh từ `goc/` về `work/canh-dd/` dạng png (mở bằng Pillow rồi lưu lại) nếu máy chưa có.
+  2. `VE_LAI=1 SEED=<số> python tools/canh-dd.py ct <bộ> <khoá>`.
+  3. Xem lại bằng `python tools/canh-dd-soat.py <bộ> [khoá…]`.
+  4. `python tools/canh-dd.py xuat`, rồi build và chạy `canh_noi`. `xuat` xuất mọi ảnh có trong `work/canh-dd`.
+- **Vẽ cả bộ:** `bash tools/canh-dd-lo.sh <bộ…>`. Hình đã có thì bỏ qua; card từ 80°C thì dừng trước hình kế; tạo tệp `work/canh-dd/DUNG` để dừng. Vẫn cần canh nhiệt độ liên tục bằng lệnh riêng (lần này nóng nhất 77°C, gần 1 phút một hình).
+- **Lời tả:** `CT`; bộ `ma` đổi sang chất liệu tối qua `MA_DOI` / `ta()`; thứ không phải nhà nằm trong `KHONG_NHA`, sắc thái vùng ở `VUNG`.
+- **Bẫy đã gặp:**
+  - Câu lệnh chung nhắc "chains" thì Qwen thêm xích khắp nơi. Vùng nhắc cờ phướn thì ra cờ rách, có khi ra hình giống thánh giá.
+  - Kiếm vẽ chắn tay dài ra kiếm châu Âu: dùng `kiem_dung` (kiếm Trung Hoa).
+  - Hình tròn đỏ trên nền kem giống quốc kỳ Nhật: không dùng.
+  - Ghi rõ "chữ bút lông, không ảnh chụp, không chữ Latin" cho bảng treo thưởng.
+- **Giao diện (`CanhNoi.jsx`):**
+  - Chiều cao công trình bị chặn (`cao`, đơn vị `cqh`) để không lấn dải NPC (15% trên cùng).
+  - Công trình phía trước vẽ sau. Chỉ việc có ảnh riêng (`CT_ANH`) mới đứng trên cảnh, việc khác nằm ở hàng `.cn-le`.
+  - Nơi đang đóng cửa thì tối đi, không trong suốt. Tên dọc ở tông môn đặt sát mép trái, không chiếm chỗ.
+- Bài `canh_noi` kiểm: cảnh 16:9 và dải NPC (máy tính, điện thoại), nút Thăm dò / Rời đi, đúng bộ ảnh ở 5 vùng, trấn Bắc Nhạc và tông ma đạo.
+- Nền `ma` nửa trên còn sáng, có mây và thác nhạt. Đã hỏi, người dùng chưa yêu cầu đổi.
 
 **Yêu cầu của người dùng (bắt buộc giữ):**
 - Tông vàng be làm chủ đạo, đúng bảng màu bản đồ. Không trắng, không xám trắng.
@@ -88,35 +109,6 @@ Người dùng nói thêm sau đó:
 - Công trình của phàm nhân thì bình thường.
 - Nền tông môn: KHÔNG đặt trên nền gạch đất. Công trình đứng trên đỉnh đảo đá lơ lửng hoặc ngọn núi cột cao, có biển mây và mây nét cuộn, nhiều đỉnh núi xa.
 
-**Cách làm đã duyệt:**
-1. **Bản phác:** `python tools/phac-ct.py [khoá…]` ra `work/canh-dd/phac/<khoá>.png` và bảng xem `soat.jpg`.
-   - Đây là hình khối tôi tự dựng bằng mã, trên nền xanh.
-   - Bản phác lưu ở `src/assets-goc/canh-dd/phac/*.webp`; `canh-dd.py ct` tự lấy ở đó nếu `work/` chưa có.
-   - Đã có phác cho: inn, tea, tuu, board, shop, doilt, truyen, nghisu, tangkinh, danphong, luyenhon.
-   - Từ bản thử 4: đã phác đủ 31 công trình (mục 3b).
-2. **Vẽ lại từ phác:** `python tools/canh-dd.py ct <bộ> <khoá…>`.
-   - Có phác thì dùng phác làm ảnh 1, lời tả giữ nguyên bố cục.
-   - Lời tả từng công trình nằm ở `CT`; câu chung nằm ở `NET_CT`, `HUYEN` (chỉ cho các khoá trong `TU`), `MAU_CT`.
-   - Sau khi vẽ: `tach_xanh` → `nan_mau` → `be_hoa` (nắn trắng, xám về vàng be).
-   - **Lời tả trong `CT` phải khớp bản phác.** Lời tả trái với phác thì Qwen theo lời tả; ví dụ cũ: ghi "thềm ngọc trắng" thì đảo bay bị mất.
-3. **Nền:** `python tools/canh-dd.py nen <bộ> <tran|thanh|tong>`, vẽ theo phác `phac()` cùng 3 mẫu cắt từ bản đồ (`mau/canh-mau-*.png`).
-   - Nền tông môn có phác riêng (đảo lơ lửng, biển mây), **chưa vẽ thử**.
-   - Lưu ý: ComfyUI từng sập (Fatal Python error: Aborted, ở attn) khi vẽ nền `chinh tong` ở khổ 1536. Hãy thử `RES=1280 SO_MAU=2`.
-4. **Xuất vào game:** `python tools/canh-dd.py xuat` ra `src/assets/ui/cn-*.webp`; sau đó `npm run build`, chạy `canh_noi`, rồi đẩy lên main.
-5. **Vẽ hàng loạt:** `work/canh-dd/lo2.sh` (vẽ công trình trước, 2 nền tông môn sau cùng, cuối cùng xuất).
-
-**Kết quả đã có** (lưu ở `src/assets-goc/canh-dd/`; `work/` không lưu git):
-- `thu/nen-{tc,dh,nt,tl,bn}-{tran,thanh}.webp`: 10 nền thành, trấn của 5 khu vực.
-  - Người dùng mới xem một ảnh ghép thử của `tc-thanh` rồi bảo "Vẽ 5 bộ đi", **chưa duyệt cả 10**.
-  - Vẽ trước yêu cầu "vàng be, tránh trắng": trời của các nền thành hơi xám nhạt, rõ nhất là `bn-thanh`. Cho người dùng xem lại.
-  - Muốn xuất thì mở bằng Pillow rồi lưu thành `work/canh-dd/nen-<bộ>-<bố cục>.png` (đừng chỉ đổi đuôi), sau đó chạy `xuat`.
-- `thu/nen-chinh-tong.webp`, `thu/nen-ma-tong.webp`: bản đảo lơ lửng mới (bản thử 4, chờ duyệt).
-- `thu/ct-*.webp` và `soat-ct-ban3.webp`: bản thử 3, người dùng tạm duyệt ("sẽ chỉnh sửa sau").
-  - Còn sót: khói lò đan và khối linh thạch hơi trắng, vòng cờ hồn của Luyện Hồn Điện còn thưa, thác chưa chảy ngược.
-- `phac/*.webp`: các bản phác đã có.
-- Trên máy người dùng còn các tệp `src/assets/ui/cn-*.webp` chưa đưa lên git: 11 nền (gồm `chinh-tong` bệ đá cũ) và 3 công trình bản thử cũ (inn, tea, truyen).
-  - **Build trên máy này sẽ nhúng cả chúng vào game.** Hãy cất đi trước khi build, hoặc xuất bản mới đè lên.
-
 **Máy vẽ:**
 - ComfyUI Desktop chạy ở cổng 8000.
 - `tools/quan-ve-lo.py` cứ 3 lần vẽ thì dọn bộ nhớ một lần (người dùng yêu cầu). Bộ đếm lưu ở `work/.dem-ve`.
@@ -125,30 +117,12 @@ Người dùng nói thêm sau đó:
 
 ## 3. Việc tiếp theo
 
-1. Cho người dùng xem bản thử 4 và sửa theo ý kiến (mục 3b).
-2. Xử lý dải NPC, vẽ lại `nghisu` và `shop`.
-3. Vẽ hàng loạt 5 bộ thành trấn và 2 bộ tông môn, soát từng hình (vẽ lại hình lệch), rồi `xuat`, build, chạy kiểm tra và đẩy lên main.
-4. Sau đó: danh sách NPC có mặt ở dải trên cùng cảnh, và giao diện riêng cho từng công trình thành trấn (khung nhà, người đứng quầy), giống hộp công trình tông môn.
+1. Sửa hình nào người dùng chê khi chơi thử.
+2. Giao diện riêng cho từng công trình thành trấn (như ảnh mẫu 5, 6), giống hộp công trình tông môn.
+3. Cảnh mới cho nơi thế lực (`ma`); hai đặc tính `tt`, `tt0` (mục 4).
+4. Danh sách NPC có mặt ở dải trên cùng (người dùng nói làm sau).
 
-## 3b. Bản thử 4 (2026-11-30 tối), CHỜ người dùng xem rồi mới vẽ hàng loạt
-
-Mục này thay các ghi chú cũ hơn ở trên nếu trái nhau.
-
-- **Phác:** đủ 31/31 công trình (`phac/*.webp`), lời tả `CT` đã khớp phác. Phác nền tông môn mới: `phac_tong` trong `canh-dd.py`.
-- **Đã vẽ thử:** 2 nền tông môn đảo bay (`thu/nen-chinh-tong.webp`, `nen-ma-tong.webp`, đã thay bản bệ đá cũ) và 6 công trình: `tc-truyen`, `tc-taphoa`, `chinh-danphong`, `chinh-tangkinh`, `chinh-lieuthuong`, `ma-luyenhon`.
-  - Ảnh ghép lên nền theo vị trí, bề ngang trong game: `thu/ghep-ban4.webp` (nghisu, shop, inn trong ảnh là bản thử 3 cũ). `liệu thương`, `tạp hoá` vẽ trước lần sửa lời tả cuối.
-- **ComfyUI:** hai nền vẽ xong với `RES=1280 SO_MAU=2`, không sập, card nóng nhất đo được 75°C (lô đầu). Đầu vào webp chạy được.
-- **Bài học:**
-  - Phần huyền ảo phải là khối đặc có viền. Nét mảnh hoặc trong suốt bị loang xanh khi tách nền.
-  - `tach_nen` mặc định xoá mảnh nhỏ hơn 0,2% ảnh (mất viên đan). Công trình dùng `giu_nho=0.0002`. Tách lại mà không vẽ lại: `python tools/canh-dd.py tach [bộ-khoá…]`.
-  - Thứ không phải nhà nằm trong `KHONG_NHA`: không ghép câu kiểu nhà `NHA`, nếu không Qwen tự thêm toà nhà hoặc đổi chất liệu.
-  - Không vẽ chấm tròn đỏ trên nền kem (giống quốc kỳ Nhật).
-  - `xuat` tự nắn trời, mây xám của nền về vàng be (`be_hoa`, trừ bộ `ma`). Ảnh nền gốc giữ nguyên.
-- **Còn phải xử lý trước khi vẽ hàng loạt:**
-  - Dải NPC (15% trên cùng): công trình ở chỗ số 0 cao quá sẽ lấn vào. `nghisu` đã phác lại thấp, rộng, không có đảo lớn (**chưa vẽ**). `shop` ở chỗ số 0 của thành vẫn cao: cần hạ phác hoặc giới hạn chiều cao trong `CanhNoi.jsx`.
-  - `loidai` vẫn có đảo đá riêng, đặt lên bệ đất ở thành có thể trông chồng.
-  - Nền `ma` nửa trên còn sáng, có cụm mây và thác trắng. Hỏi người dùng có cần tối hơn không.
-- **Chạy hàng loạt:** `tools/canh-dd-lo.sh` bỏ qua hình đã có trong `work/` (kể cả bản thử cũ). Hình cũ cần vẽ lại thì đặt `VE_LAI=1`. Phải canh nhiệt độ, tới 80°C thì dừng và báo người dùng.
+**Bài học khi vẽ:** phần huyền ảo phải là khối đặc có viền. Tách nền công trình dùng `giu_nho=0.0002` để giữ mảnh nhỏ; tách lại mà không vẽ lại bằng `python tools/canh-dd.py tach`. `xuat` tự nắn trời, mây xám của nền về vàng be, trừ bộ `ma`. Nền tông môn vẽ bằng `RES=1280 SO_MAU=2`.
 
 ## 4. Chỗ còn thiếu hoặc chưa chắc (ghi lại 2026-11-30)
 

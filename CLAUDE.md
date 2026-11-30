@@ -2,7 +2,7 @@
 
 Người dùng không phải lập trình viên: trả lời ngắn, ít thuật ngữ; chỉ đọc đúng tệp cần thiết (dùng grep, không quét cả dự án).
 
-**Đang làm dở (2026-11-30): ảnh cảnh bên trong địa điểm + công trình (vẽ từ phác). Đọc `docs/thiet-ke/canh-dia-diem.md` trước khi làm tiếp (yêu cầu màu/nét, cách phác, việc tiếp theo). Hình rời bản đồ đã xong (docs/thiet-ke/quy-trinh-asset-dia-diem.md).**
+**Cảnh bên trong địa điểm (2026-11-30): ảnh đã vẽ xong và vào game (111 công trình, 12 nền, `cn-*.webp`). Muốn vẽ lại hình hoặc làm tiếp (giao diện từng công trình thành trấn, cảnh thế lực, danh sách NPC) thì đọc `docs/thiet-ke/canh-dia-diem.md` trước. Hình rời bản đồ: docs/thiet-ke/quy-trinh-asset-dia-diem.md.**
 
 **Mọi ảnh đưa vào dự án phải là `.webp`** (người dùng yêu cầu 2026-11-30). Ảnh trong game nén cho nhẹ; ảnh đầu vào của công cụ vẽ lưu webp không mất nét. Đổi ảnh lỡ lưu png/jpg trong git: `python tools/anh-webp.py doi`.
 
