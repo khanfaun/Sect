@@ -1,6 +1,6 @@
 # Cảnh bên trong địa điểm + tông môn + truyền tống trận (bàn giao 2026-11-30)
 
-Đọc hết trước khi làm tiếp. Phần MÃ đã xong và đã lên main; phần ẢNH đã vẽ xong và vào game (mục 2), việc tiếp theo ở mục 3. Những chỗ còn thiếu hoặc chưa chắc: mục 4.
+Hiện trạng chung của cả dự án: `docs/BAN-GIAO.md`. Đọc hết tệp này trước khi làm tiếp phần cảnh. Phần MÃ đã xong và đã lên main; phần ẢNH đã vẽ xong và vào game (mục 2), việc tiếp theo ở mục 3. Những chỗ còn thiếu hoặc chưa chắc: mục 4.
 
 ## 0. Yêu cầu gốc của người dùng (2026-11-30, chép nguyên văn) và trạng thái
 
@@ -39,7 +39,7 @@ Người dùng nói thêm sau đó:
 | Chừa khoảng trống phía trên cho danh sách NPC | Xong: dải `.cn-npc` (15% trên cùng) để trống, nền vẽ trời trống ở đó. **Danh sách NPC chưa làm.** |
 | Điện thoại màn dọc | Đã chốt: giữ cảnh ngang 16:9 cao bằng nửa trên màn, vuốt ngang để xem, vừa vào thì cuộn tới giữa; nửa dưới là bảng lời kể. Không vẽ nền dọc riêng. |
 | Dùng lại bộ công trình; 5 khu vực có 5 bộ khác nhau | Xong mã: bộ theo khu vực của nơi (`BO_KV` = tc, dh, nt, tl, bn); mọi thành trấn cùng khu dùng chung bộ; tông môn có bộ `chinh` / `ma`. Kiểu nhà từng bộ nằm ở `NHA` trong canh-dd.py. |
-| Tên công trình dọc trong tông môn | Xong (`.cn-ct.doc`). |
+| Tên công trình dọc trong tông môn | Xong (`.cn-ct.doc`). Từng chữ cái đứng thẳng, xếp một cột (S Ơ N M Ô N), theo yêu cầu thêm của người dùng. |
 | Truyền tống trận (thành, tông môn, thế lực; minimap; nút ghi linh thạch có biểu tượng và thời gian; nhanh hơn đi bộ) | Xong, có bài kiểm tra. |
 | Tông môn đủ chức năng, tham khảo tiên hiệp | Xong 15 công trình (mục 1). Có thể bổ sung sau: đại hội tông môn, đệ tử, sư phụ, tông chiến. |
 
@@ -51,7 +51,7 @@ Người dùng nói thêm sau đó:
   - Tông môn đặt theo bảng `TONG_CHO`.
   - Thành trấn: truyền tống trận được ưu tiên có chỗ; việc không có công trình riêng hiện thành hàng nút nhỏ `.cn-le`.
 - Dải trên cùng `.cn-npc` để trống, chờ làm danh sách NPC có mặt.
-- Tên công trình trong tông môn viết dọc.
+- Tên công trình trong tông môn xếp dọc, từng chữ cái đứng thẳng (`chuCai`). Công trình không có bóng (người dùng yêu cầu).
 - Điện thoại: cảnh giữ tỉ lệ 16:9 theo chiều cao, vuốt ngang để xem.
 - Ảnh lấy ở `src/assets/ui/cn-nen-<bộ>-<bố cục>.webp` và `cn-<bộ>-<khoá>.webp`.
 
@@ -96,7 +96,7 @@ Người dùng nói thêm sau đó:
   - Chiều cao công trình bị chặn (`cao`, đơn vị `cqh`) để không lấn dải NPC (15% trên cùng).
   - Công trình phía trước vẽ sau. Chỉ việc có ảnh riêng (`CT_ANH`) mới đứng trên cảnh, việc khác nằm ở hàng `.cn-le`.
   - Nơi đang đóng cửa thì tối đi, không trong suốt. Tên dọc ở tông môn đặt sát mép trái, không chiếm chỗ.
-- Bài `canh_noi` kiểm: cảnh 16:9 và dải NPC (máy tính, điện thoại), nút Thăm dò / Rời đi, đúng bộ ảnh ở 5 vùng, trấn Bắc Nhạc và tông ma đạo.
+- Bài `canh_noi` kiểm: chữ dọc đứng thẳng, công trình không có bóng, cảnh 16:9 và dải NPC (máy tính, điện thoại), nút Thăm dò / Rời đi, đúng bộ ảnh ở 5 vùng, trấn Bắc Nhạc và tông ma đạo.
 - Nền `ma` nửa trên còn sáng, có mây và thác nhạt. Đã hỏi, người dùng chưa yêu cầu đổi.
 
 **Yêu cầu của người dùng (bắt buộc giữ):**
