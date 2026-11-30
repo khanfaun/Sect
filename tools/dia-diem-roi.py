@@ -23,8 +23,8 @@ D = json.load(open(_d, encoding='utf-8')) if os.path.exists(_d) else []
 BANG = ['#3d2c1d', '#56422c', '#6c5439', '#816747', '#977955', '#ad8c60', '#c09c6b', '#cda979', '#d7b587', '#e0c198']
 PHU = ['#8e9a9b', '#7d7550']
 SANG_MAX = (0xe0, 0xc1, 0x98)
-MAU = ['src/assets-goc/dia-diem-roi/mau/may-nguoi-dung.png', 'src/assets-goc/dia-diem-roi/mau/tong-0.png', 'src/assets-goc/dia-diem-roi/mau/tong-2.png',
-       'src/assets-goc/dia-diem-roi/mau/thanh-0.png', 'src/assets-goc/dia-diem-roi/mau/tutran-3.png']
+MAU = ['src/assets-goc/dia-diem-roi/mau/may-nguoi-dung.webp', 'src/assets-goc/dia-diem-roi/mau/tong-0.webp', 'src/assets-goc/dia-diem-roi/mau/tong-2.webp',
+       'src/assets-goc/dia-diem-roi/mau/thanh-0.webp', 'src/assets-goc/dia-diem-roi/mau/tutran-3.webp']
 CAM = ("CAMERA (identical for every asset): seen from above at a fixed 45-degree oblique angle looking down — NOT a top-down view and NOT a flat front elevation; "
        "the main facade and the main gate face the viewer, toward the bottom of the image; the place is not rotated sideways and not seen from a corner.")
 MAUSAC = ("COLORS: use ONLY this palette taken from the map: " + ', '.join(BANG) + ", with only tiny accents of muted grey-blue " + PHU[0] + " and dull olive-brown " + PHU[1] + ". "

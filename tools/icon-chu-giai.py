@@ -27,7 +27,7 @@ IC = {
 P = lambda t: ("Image 1 is a sample of an antique hand-painted Chinese fantasy world map. Draw ONE small simple ICON in the same ink style: "
                "bold thick brown-black ink brush strokes, a little dark ink wash, very few details so it stays readable at a tiny size, strong clear silhouette. Subject: " + t +
                ". Centered, complete, nothing cut off, " + hr.XANH)
-REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png'); lo.up(REF); os.makedirs('work/icon', exist_ok=True)
+REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.webp'); lo.up(REF); os.makedirs('work/icon', exist_ok=True)
 for k in (A or [k for k in IC if k.startswith('e-')]):   # icon địa điểm đã chuyển sang SVG (ui/40-dau-noi.js)
     seed = int(os.environ.get('SEED', 53)) + len(k); ra = f'work/icon/{k}-xanh.png'
     lo.chay(m.wf(os.path.basename(REF), P(IC[k]), seed, 'ic-' + k, res=512), ra)

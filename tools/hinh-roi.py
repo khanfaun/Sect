@@ -71,7 +71,7 @@ if __name__ == '__main__':
     s = importlib.util.spec_from_file_location('lo', 'tools/quan-ve-lo.py'); lo = importlib.util.module_from_spec(s); s.loader.exec_module(lo)
     seed = int(os.environ.get('SEED', 41))
     if A[0] == 've':
-        ten, mt = A[1], A[2]; res = int(A[3]) if len(A) > 3 else 768; REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png'); lo.up(REF)
+        ten, mt = A[1], A[2]; res = int(A[3]) if len(A) > 3 else 768; REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.webp'); lo.up(REF)
         ra = f'work/hinh-roi/{ten}-xanh.png'; lo.chay(m.wf(os.path.basename(REF), P_VE(mt), seed + len(ten), 'hr-' + ten, res=res), ra)
         cat_sat(tach_xanh(Image.open(ra))).save(f'work/hinh-roi/{ten}.png'); print(ten, 'xong', flush=True)
     elif A[0] == 'lai':

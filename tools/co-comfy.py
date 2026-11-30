@@ -95,7 +95,7 @@ def gen(aos, seed=7):
         L.alpha_composite(Image.fromarray(a)); L.alpha_composite(Image.fromarray(h))
         L = L.convert('RGB').resize((N, N), Image.LANCZOS)
         M = Image.fromarray((m * 255).astype(np.uint8)).resize((N, N), Image.NEAREST)
-        L.save(R + ao + '-vao.png'); M.save(R + ao + '-mat.png')
+        L.save(R + ao + '-vao.webp', lossless=True); M.convert('RGB').save(R + ao + '-mat.webp', lossless=True)
         i = upload('co-' + ao + '.png', L); k = upload('co-' + ao + '-m.png', M)
         ids[ao] = post('/prompt', json.dumps({'prompt': wf(i, k, seed, 'co-' + ao, TRE if dau(ao) in ('r1', 't1') else '')}).encode(), 'application/json')['prompt_id']
         print('gui', ao, flush=True)
@@ -106,13 +106,13 @@ def gen(aos, seed=7):
             if hi and hi.get('status', {}).get('status_str') == 'error': raise SystemExit('loi ' + ao)
             time.sleep(2)
         f = hi['outputs']['14']['images'][0]
-        urllib.request.urlretrieve(f"{URL}/view?filename={f['filename']}&type=output", R + ao + '-ra.png')
+        with urllib.request.urlopen(f"{URL}/view?filename={f['filename']}&type=output") as tr: Image.open(tr).convert('RGB').save(R + ao + '-ra.webp', lossless=True)
         print('xong', ao, flush=True)
 
 def ghep(aos):
     for ao in aos:
         m, a, h = mat_na(ao)
-        g = np.array(Image.open(R + ao + '-ra.png').convert('RGB').resize((640, 640), Image.LANCZOS))
+        g = np.array(Image.open(R + ao + '-ra.webp').convert('RGB').resize((640, 640), Image.LANCZOS))
         nen = (np.abs(g.astype(int) - (128, 134, 134)).max(2) < 14)  # nền xám -> bỏ
         giu = m & ~nen
         al = ndi.gaussian_filter(ndi.binary_erosion(giu, iterations=2).astype(float), 1.5)

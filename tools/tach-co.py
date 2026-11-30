@@ -36,10 +36,10 @@ for f in sorted(glob.glob(G+'ch-of-*.webp')):
     Image.fromarray(a2).save(O+'ch-of-'+name+'.webp',quality=92,method=6)
     print('ao',name,'cổ từ y',top)
 # Cổ cho từng đầu: ảnh gen bằng ComfyUI (Qwen Image Edit 2511, đầu trên nền xám -> thêm cổ, vai trần),
-# lưu ở ch-goc/neck-gen-<đầu>.png (1024px). Lấy phần nằm trong hợp các lỗ cổ, vẽ dưới áo, đầu đè lên.
+# lưu ở ch-goc/neck-gen-<đầu>.webp (1024px). Lấy phần nằm trong hợp các lỗ cổ, vẽ dưới áo, đầu đè lên.
 al=ndi.gaussian_filter(U.astype(float),1.0)
-for f in sorted(glob.glob(G+'neck-gen-*.png')):
-    t=os.path.basename(f)[9:-4]
+for f in sorted(glob.glob(G+'neck-gen-*.webp')):
+    t=os.path.basename(f)[9:-5]
     g=np.array(Image.open(f).convert('RGB').resize((640,640),Image.LANCZOS))
     h=np.array(Image.open(G+'ch-head-'+t+'.webp').convert('RGBA'));ys=np.where(skin(h).any(1))[0]
     a2=al.copy();a2[:max(0,ys[-1]-45)]=0  # chỉ từ dưới cằm lên chút (đầu che), không lòi ra quanh tóc

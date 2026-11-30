@@ -13,7 +13,7 @@ Image.MAX_IMAGE_PIXELS = None
 WW, WH = 3556, 2000
 J = json.load(open('work/bo-tri/luoi.json' if os.path.exists('work/bo-tri/luoi.json') else 'src/assets-goc/dia-diem-roi/du-lieu/bo-tri-luoi.json'))
 C = J['C']
-tt = np.asarray(Image.open('src/assets-goc/dia-diem-roi/du-lieu/mask-tt.png').convert('L').resize((WW, WH), Image.BILINEAR)) > 127
+tt = np.asarray(Image.open('src/assets-goc/dia-diem-roi/du-lieu/mask-tt.webp').convert('L').resize((WW, WH), Image.BILINEAR)) > 127
 g = np.asarray(Image.open('src/assets-goc/ban-do/Hidden-map - Backup.webp').convert('RGB').resize((WW, WH), Image.LANCZOS), np.float32)
 nuoc = ndi.binary_opening((g[..., 2] - g[..., 0] > -12) & (g.mean(2) > 120) & ~tt, iterations=2)
 lab, nl = ndi.label(tt); sz = ndi.sum(tt, lab, range(1, nl + 1)); LON = 1 + np.where(sz > 9000)[0]

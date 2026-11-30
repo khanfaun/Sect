@@ -129,6 +129,10 @@ def wf(img, prompt, seed, pre, img2=None):
     if img2: w['16'] = T('LoadImage', {'image': img2}, 'Face reference')
     return w
 
+def mo(ten):   # ảnh mới vẽ là png; đầu vào lưu git là webp (không mất nét)
+    f = G + ten + '.png'
+    return Image.open(f if os.path.exists(f) else G + ten + '.webp')
+
 def nen_trang(im):
     im = im.convert('RGBA'); L = Image.new('RGBA', im.size, NEN + (255,)); L.alpha_composite(im); return L.convert('RGB')
 
@@ -184,7 +188,7 @@ if __name__ == '__main__':
     elif cmd == 'ao':
         v = []
         for t in rest or TUOI:
-            b = Image.open(G + 'than-' + t + '.png')
+            b = mo('than-' + t)
             for a in aos: v.append((t + '-' + a, b, GIU + AO[a] + ' ' + KHUNG, seed, None))
         chay(v)
     elif cmd == 'toc':
@@ -195,7 +199,7 @@ if __name__ == '__main__':
         chay(v)
     elif cmd == 'toc5':
         # 5 kiểu tóc thanh niên theo cảnh giới (mẫu: ô trên bảng toc-bac-9-7.png, 3x3) x 2 màu, trên ảnh khop/young-<áo>.png
-        bang = Image.open(G + 'toc-bac-9-7.png').convert('RGBA'); c = bang.size[0] // 3
+        bang = mo('toc-bac-9-7').convert('RGBA'); c = bang.size[0] // 3
         kieus = arg('--kieu') or list(O5); maus = arg('--mau') or list(MAU)
         if 'bac' in maus:   # bước 1: tóc bạc theo mẫu
             v = []
@@ -216,14 +220,14 @@ if __name__ == '__main__':
         # Áo theo cảnh giới: CG[id] = (bảng, hàng, cột). Mỗi bộ: thay áo trên thân không tay 4 tuổi -> khớp tay áo -> 10 kiểu tóc thanh niên -> tóc bạc trung niên.
         LAI = '--lai' in rest; rest = [x for x in rest if x != '--lai']
         ids = [i for i in (rest or list(AO) + list(CG)) if i in CG or i in AO]   # 7 áo phàm nhân + 31 áo cảnh giới
-        L = Image.open(G + 'lop-tay.png').convert('RGBA')
+        L = mo('lop-tay').convert('RGBA')
         PK = ("Fix ONLY the ends of the two sleeves so each sleeve opening wraps naturally around the wrist of the hand next to it, with the wrist going into the sleeve and no gap. "
               "Do NOT change the hands at all, and do not change anything else: face, hair, robe, pose, colors, size and position stay exactly the same. "
               "Fully transparent background, output a PNG image with transparency.")
         PK2 = ("Fix the ends of the two sleeves so each sleeve opening wraps naturally around the wrist of the hand next to it, with the wrist going into the sleeve and no gap; do NOT change the hands. ")
         for i in ids:
             if i in CG and i not in KHONG_REF:
-                bang, hg, cot = CG[i]; B = Image.open(G + bang + '.png').convert('RGBA'); c = B.size[0] // 3
+                bang, hg, cot = CG[i]; B = mo(bang).convert('RGBA'); c = B.size[0] // 3
                 mau = nen_trang(B.crop((cot * c, hg * c, cot * c + c, hg * c + c))); mo = CG_TXT[i]
             else: mau = None; mo = CG_TXT[i] if i in CG else AO[i]   # áo phàm nhân: chỉ tả bằng chữ
             v = []
@@ -233,10 +237,10 @@ if __name__ == '__main__':
                       "Keep his face, head, hairstyle, hair color, body pose, ink line art style, size and position EXACTLY the same, keep the sleeve openings at the knees where they are, NO hands. "
                       "Fully transparent background, output a PNG image with transparency.")
                 ta, sd = THEM_AO.get(i, ('', 23))
-                v.append((t + '-' + i, Image.open(G + 'than-' + t + '.png'), ta + pa, sd, mau))
+                v.append((t + '-' + i, mo('than-' + t), ta + pa, sd, mau))
             if not LAI: chay(v)
             # lượt 2 (gộp): ghép lớp tay + khớp ống tay, cùng lượt đổi tóc -> mỗi ảnh chỉ qua 2 lượt vẽ, đỡ sần
-            k = KIEU_CG.get(i[:2], 'duoi'); y, x = O5[k]; bt = Image.open(G + 'toc-bac-9-7.png').convert('RGBA'); cc = bt.size[0] // 3
+            k = KIEU_CG.get(i[:2], 'duoi'); y, x = O5[k]; bt = mo('toc-bac-9-7').convert('RGBA'); cc = bt.size[0] // 3
             mt = nen_trang(bt.crop((x * cc, y * cc, x * cc + cc, y * cc + cc)))
             tay = {}
             for t in TUOI:
@@ -253,7 +257,7 @@ if __name__ == '__main__':
         aos2 = rest or list(AO)
         chay([('khop/middle-' + a + '-bac', Image.open(G + 'khop/middle-' + a + '.png'), BAC_TN, 11, None) for a in aos2])
     elif cmd == 'khop':
-        L = Image.open(G + 'lop-tay.png').convert('RGBA'); la = np.array(L)[..., 3] > 200
+        L = mo('lop-tay').convert('RGBA'); la = np.array(L)[..., 3] > 200
         P = ("Fix ONLY the ends of the two sleeves so each sleeve opening wraps naturally around the wrist of the hand next to it, with the wrist going into the sleeve and no gap. "
              "Do NOT change the hands at all, and do not change anything else: face, hair, robe, pose, colors, size and position stay exactly the same. "
              "Fully transparent background, output a PNG image with transparency.")

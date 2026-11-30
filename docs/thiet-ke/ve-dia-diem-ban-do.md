@@ -2,9 +2,9 @@
 
 ## Kết quả người dùng duyệt (mốc để so)
 - Ảnh duyệt cuối (người dùng chọn "bản bên phải", seed 72):
-  - `src/assets-goc/ban-do/dd/thu-moi/DAT-tong-ban-do.png`: tông môn lớn đã vẽ bù vào bản đồ, cỡ thật, khung 1024 điểm ảnh bản đồ.
-  - `DAT-tong-ban-do-1536.png`: ảnh gốc ComfyUI trả về.
-  - `DAT-mau-tong.png`: ảnh mẫu tông môn đã dùng (ảnh 2).
+  - `src/assets-goc/ban-do/dd/thu-moi/DAT-tong-ban-do.webp`: tông môn lớn đã vẽ bù vào bản đồ, cỡ thật, khung 1024 điểm ảnh bản đồ.
+  - `DAT-tong-ban-do-1536.webp`: ảnh gốc ComfyUI trả về.
+  - `DAT-mau-tong.webp`: ảnh mẫu tông môn đã dùng (ảnh 2).
 - Ảnh phong cách người dùng thích:
   - `thu-moi/ref-1.webp`: núi phủ điện các, nhiều đảo bay có thác, biển mây.
   - `thu-moi/ref-2.webp`: tông môn trên núi, đảo bay nối xích, mây cuộn.

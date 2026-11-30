@@ -4,6 +4,8 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 
 **Đang làm dở (2026-11-30): ảnh cảnh bên trong địa điểm + công trình (vẽ từ phác). Đọc `docs/thiet-ke/canh-dia-diem.md` trước khi làm tiếp (yêu cầu màu/nét, cách phác, việc tiếp theo). Hình rời bản đồ đã xong (docs/thiet-ke/quy-trinh-asset-dia-diem.md).**
 
+**Mọi ảnh đưa vào dự án phải là `.webp`** (người dùng yêu cầu 2026-11-30). Ảnh trong game nén cho nhẹ; ảnh đầu vào của công cụ vẽ lưu webp không mất nét. Đổi ảnh lỡ lưu png/jpg trong git: `python tools/anh-webp.py doi`.
+
 ## Cách kiểm tra (ưu tiên chữ, rất ít khi chụp ảnh)
 1. **Luật chơi (không cần trình duyệt):** `node tools/test.js` (hoặc `node tools/test.js crush ngovan`, thêm `--log` để xem nhật ký). Thêm bài mới vào `TESTS` trong `tools/test.js`.
 2. **Giao diện (trình duyệt không màn hình):** `npm run build` rồi `node tools/test-ui.js` (thêm tên bài, `--log`). Kiểm bằng DOM và nhật ký. Chỉ khi thật cần nhìn bố cục mới dùng `--shot <thư mục>` (thư mục trong scratchpad), và xem ảnh thưa thôi.

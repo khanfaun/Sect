@@ -6,9 +6,9 @@ Tài liệu này ghi **cách đang làm** để phiên sau làm tiếp mà khôn
 
 - **Game (main) vẫn dùng bản đồ đã vẽ thẳng** (`ban-do-lon.webp`, mọi nơi vẽ vào ảnh). Hình rời mới **chưa đưa vào game**.
 - Hướng đang thử, người dùng đang duyệt: **mỗi địa điểm là một hình rời** (vẽ riêng trên nền xanh, tách nền), **dán lên bản đồ ĐÃ MỞ gốc** `src/assets-goc/ban-do/Hidden-map - Backup.webp` (bản chưa có công trình). **Không dùng bản đồ chưa mở** (`Hidden-map.webp`) để ghép nữa.
-- Đã làm thử **quận 5** (17 nơi), bản 2: `src/assets-goc/dia-diem-roi/ghep-q5-ban2.jpg`, bộ hình `bo-hinh-q5-ban2.jpg`.
+- Đã làm thử **quận 5** (17 nơi), bản 2: `src/assets-goc/dia-diem-roi/ghep-q5-ban2.webp`, bộ hình `bo-hinh-q5-ban2.webp`.
 - Tông môn: mọi bản đã vẽ lưu ở `src/assets-goc/dia-diem-roi/tong/` (mục 6). Người dùng **chưa chọn** biến thể tông môn.
-- Bố trí lại cả bản đồ (giảm thành trấn, 429 → 320 nơi) đã tính xong nhưng **chưa áp vào game**: `src/assets-goc/dia-diem-roi/bo-tri-xem.jpg`.
+- Bố trí lại cả bản đồ (giảm thành trấn, 429 → 320 nơi) đã tính xong nhưng **chưa áp vào game**: `src/assets-goc/dia-diem-roi/bo-tri-xem.webp`.
 - **Đã bỏ** (đều đã thử, người dùng không chọn; công cụ còn trong `tools/quan-co.py`, `tools/ban-do-mot-luot.py` để tham khảo):
   - ghép ô lưới thành lục giác lớn;
   - khối đất lục giác;
@@ -29,7 +29,7 @@ Tài liệu này ghi **cách đang làm** để phiên sau làm tiếp mà khôn
 6. **Tông môn hoành tráng:**
    - núi chính có điện các và bậc thang;
    - núi nhỏ hoặc lầu các lơ lửng;
-   - **mây vắt ngang vẽ bằng nét cuộn viền mực, lòng màu kem** (như `mau/may-nguoi-dung.png`), **không phải sương khói cọ mềm**.
+   - **mây vắt ngang vẽ bằng nét cuộn viền mực, lòng màu kem** (như `mau/may-nguoi-dung.webp`), **không phải sương khói cọ mềm**.
 7. **Không bóng đổ** sau hình khi ghép.
 8. **Hình sự kiện:** không còn đốm trắng, không thêm đồ vật lạ. Đừng liệt kê "giỏ, đòn gánh…" trong câu nền xanh, Qwen sẽ vẽ thêm vào mọi hình.
 9. **Đặt nơi hợp lý** (mục 5):
@@ -55,12 +55,12 @@ Tài liệu này ghi **cách đang làm** để phiên sau làm tiếp mà khôn
 **Dữ liệu đã lưu trong git.** Thư mục `work/` không lưu git; nếu `work/` trống, công cụ tự lấy từ đây:
 
 - `src/assets-goc/dia-diem-roi/mau/`: ảnh mẫu cho Qwen.
-  - `may-nguoi-dung.png`: mây nét, người dùng gửi.
-  - `tong-0.png`, `tong-2.png`, `thanh-0.png`, `tutran-3.png`, `tran-5.png`: cắt từ bản đồ đã vẽ.
-  - `ref-phong.png`: mẫu phong cách cho hình sự kiện.
+  - `may-nguoi-dung.webp`: mây nét, người dùng gửi.
+  - `tong-0.webp`, `tong-2.webp`, `thanh-0.webp`, `tutran-3.webp`, `tran-5.webp`: cắt từ bản đồ đã vẽ.
+  - `ref-phong.webp`: mẫu phong cách cho hình sự kiện.
 - `src/assets-goc/dia-diem-roi/du-lieu/`:
-  - `mask-tt.png`: mặt nạ trắng đen 4128×2304;
-  - `tt-qwen.png`: bản Qwen vẽ ra;
+  - `mask-tt.webp`: mặt nạ trắng đen 4128×2304;
+  - `tt-qwen.webp`: bản Qwen vẽ ra;
   - `dat-q5.json`: chỗ đặt quận 5;
   - `bo-tri-plan.json`: bố trí lại cả bản đồ;
   - `bo-tri-luoi.json`: ô lưới và nơi hiện tại, xuất từ game.
@@ -75,7 +75,7 @@ Tài liệu này ghi **cách đang làm** để phiên sau làm tiếp mà khôn
 
 ## 3. Quy trình một hình địa điểm (bản 2, đang dùng)
 
-1. **Ảnh vào:** ảnh 1 là nền xanh trơn 1024×1024. Ảnh 2–6 là `may-nguoi-dung.png`, `tong-0`, `tong-2`, `thanh-0`, `tutran-3`. Đặt `res=1024`.
+1. **Ảnh vào:** ảnh 1 là nền xanh trơn 1024×1024. Ảnh 2–6 là `may-nguoi-dung.webp`, `tong-0`, `tong-2`, `thanh-0`, `tutran-3`. Đặt `res=1024`.
 2. **Lời tả:** khung ở mục 4, gồm:
    - mô tả theo loại (`MO`; tông môn dùng `TONG`);
    - câu cỡ (`QUY`);
@@ -247,13 +247,13 @@ Các nhóm sự kiện (`NHOM` trong `tools/su-kien-xanh.py`): nguoi (ông lão)
 
 | Tệp | Là gì |
 |---|---|
-| `ban2-q5-17.png` (+ `-xanh`) | Bản 2 đang dùng: bảng màu bản đồ, đảo lơ lửng nối xích, mây nét cuộn |
-| `theo-mau-1.png` (+ `-xanh`) | Biến thể theo mô tả 2 ảnh mẫu người dùng (`TONG2`): một núi phủ kín điện các, 4 đảo có thác |
-| `theo-mau-2.png` (+ `-xanh`) | Biến thể `TONG2`: đảo lớn trên đỉnh nối xích, mây nét |
-| `theo-mau-3.png` (+ `-xanh`) | Biến thể `TONG2`: ba đỉnh nối cầu, có đảo |
-| `ban1-kieu-su-kien.png` | Bản 1 (làm như hình sự kiện, chưa ràng màu) |
-| `thu-nen-xanh.png` | Thử tách nền xanh, cách 1 |
-| `thu-ve-lai-mep.png` | Thử tách nền xanh, cách 2 (giữ hình, chỉ vẽ lại mép) |
+| `ban2-q5-17.webp` (+ `-xanh`) | Bản 2 đang dùng: bảng màu bản đồ, đảo lơ lửng nối xích, mây nét cuộn |
+| `theo-mau-1.webp` (+ `-xanh`) | Biến thể theo mô tả 2 ảnh mẫu người dùng (`TONG2`): một núi phủ kín điện các, 4 đảo có thác |
+| `theo-mau-2.webp` (+ `-xanh`) | Biến thể `TONG2`: đảo lớn trên đỉnh nối xích, mây nét |
+| `theo-mau-3.webp` (+ `-xanh`) | Biến thể `TONG2`: ba đỉnh nối cầu, có đảo |
+| `ban1-kieu-su-kien.webp` | Bản 1 (làm như hình sự kiện, chưa ràng màu) |
+| `thu-nen-xanh.webp` | Thử tách nền xanh, cách 1 |
+| `thu-ve-lai-mep.webp` | Thử tách nền xanh, cách 2 (giữ hình, chỉ vẽ lại mép) |
 | `quan-co-*.png`, `luc-giac-*.png` | Các hướng đã bỏ (quân cờ có bệ, khối lục giác) |
 
 Hai ảnh mẫu tông môn của người dùng: `mau/tong-ref-1.webp`, `mau/tong-ref-2.webp` (nhận cả .png/.jpg). Lệnh `tong2` tự đổi sang png và dùng làm ảnh mẫu đầu tiên.
@@ -261,7 +261,7 @@ Hai ảnh mẫu tông môn của người dùng: `mau/tong-ref-1.webp`, `mau/ton
 ## 7. Việc tiếp theo (chờ người dùng quyết)
 
 1. Chọn biến thể tông môn, hoặc vẽ lại theo đúng ảnh mẫu gốc.
-2. Duyệt bố trí lại (`bo-tri-xem.jpg`), rồi:
+2. Duyệt bố trí lại (`bo-tri-xem.webp`), rồi:
    - đưa bố trí mới vào game: `DD_BOCUC` / `core2/03e`, ô đất, tên, các bài kiểm tra `dat_thanh_tran` và `ten_noi_da_ve`;
    - vẽ hình rời cho khoảng 320 nơi. Mỗi hình mất khoảng 40–60 giây, tổng khoảng 4–5 giờ máy; chạy nền và theo dõi nhiệt GPU.
 3. Đưa hình rời vào game: vẽ hình lên canvas bản đồ thay cho phần tranh trong `ban-do-lon` (khi đó ảnh nền là `Hidden-map - Backup`), giữ dấu tròn và tên.

@@ -122,8 +122,8 @@ HUYEN = ('MAGIC (drawn as flat ink line-art, not glowing 3D light): its floating
 TU = {'shop', 'doilt', 'ghost', 'amhoi', 'loidai', 'thuongcac', 'truyen', 'sonmon', 'nghisu', 'nhiemvu', 'tangkinh', 'tubao', 'danphong', 'luyenkhi',
       'lieuthuong', 'tinhthat', 'dienvo', 'linhdien', 'linhthu', 'huyettri', 'luyenhon'}
 THEM = '. Every gap inside and around the building shows the same flat green background; NO scenery, NO ground, NO base, NO text.'
-MAU_NEN = ['src/assets-goc/dia-diem-roi/mau/canh-mau-0.png', 'src/assets-goc/dia-diem-roi/mau/canh-mau-1.png', 'src/assets-goc/dia-diem-roi/mau/canh-mau-2.png']
-MAU = ['src/assets-goc/dia-diem-roi/mau/thanh-0.png', 'src/assets-goc/dia-diem-roi/mau/tutran-3.png', 'src/assets-goc/dia-diem-roi/mau/tong-0.png']
+MAU_NEN = ['src/assets-goc/dia-diem-roi/mau/canh-mau-0.webp', 'src/assets-goc/dia-diem-roi/mau/canh-mau-1.webp', 'src/assets-goc/dia-diem-roi/mau/canh-mau-2.webp']
+MAU = ['src/assets-goc/dia-diem-roi/mau/thanh-0.webp', 'src/assets-goc/dia-diem-roi/mau/tutran-3.webp', 'src/assets-goc/dia-diem-roi/mau/tong-0.webp']
 
 def phac(bo, bc):
     """Bản phác: trời nhạt, núi xa, các bệ đất bằng sáng ở đúng SLOT (để Qwen vẽ lại giữ nguyên chỗ)."""
@@ -200,7 +200,9 @@ elif A[0] == 'ct':
     for k in ks:
         ra = OD + f'ct-{bo}-{k}.png'
         if os.path.exists(ra) and not os.environ.get('VE_LAI'): continue
-        ph = 'work/canh-dd/phac/' + k + '.png'; co_phac = os.path.exists(ph)
+        ph = 'work/canh-dd/phac/' + k + '.png'
+        if not os.path.exists(ph): ph = 'src/assets-goc/canh-dd/phac/' + k + '.webp'   # bản phác lưu trong git
+        co_phac = os.path.exists(ph)
         if co_phac: lo.up(ph)
         if co_phac:
             P = ('Image 1 is a rough flat-color layout SKETCH on a green background. Repaint the sketched object into ONE finished detailed building illustration '

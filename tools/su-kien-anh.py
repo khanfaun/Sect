@@ -21,7 +21,7 @@ NHOM.update({
   'dd-tong': "a grand immortal cultivation sect on a steep mountain: tiers of palace halls and pagodas up the peak, a long stone stairway from a memorial gateway at the foot, a waterfall, bands of white cloud, a small floating rock island with a pavilion",
   'dd-dong': "the dark mouth of a mountain cave among jagged rocks with twisted pines growing over it, a faint mist drifting out",
 })
-REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.png')
+REF = ('work/quan-5/ref-phong.png' if __import__('os').path.exists('work/quan-5/ref-phong.png') else 'src/assets-goc/dia-diem-roi/mau/ref-phong.webp')
 P = lambda t: ("Image 1 is a sample of an antique hand-painted Chinese fantasy world map. Paint ONE single small isolated illustration in exactly the same style: "
                "bold confident brown-black ink outlines, dark ink wash shading, warm sepia tones, like the figures on that map. Subject: " + t +
                ". Seen from the front and slightly above. Centered, complete, nothing cut off, on a plain clean pure white background with nothing else at all: no ground plane, no scenery, no frame, no text.")

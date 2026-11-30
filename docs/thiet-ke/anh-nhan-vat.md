@@ -55,18 +55,18 @@ Tài liệu cho phiên làm việc sau. Đọc hết trước khi sửa hay tạ
 
   Câu lệnh có ghi "transparent background, output a PNG" thì ra thẳng PNG trong suốt.
 - **Đầu vào** đã lưu trong git, ở `src/assets-goc/nv/`:
-  - Thân gốc: `than-teen.png`, `than-young.png`, `than-middle.png`, `than-elder.png`. Đã có lề, chưa có tay, mặt và tóc đã chốt.
-  - `lop-tay.png`: lớp hai bàn tay đặt lên gối, ngửa lòng, ngón cái chạm ngón giữa.
-  - `toc-bac-9-7.png`: bảng kiểu tóc. Ô dùng: `duoi` (0,2), `bui` (1,1), `xoa` (0,0), `mai` (1,0), `song` (2,0), ghi trong `O5`.
-  - Bảng áo 3×3: `ao-cg-<cảnh giới>.png`, `ao-cg2-hoathan.png`, `ao-cg2-dokiep.png`. Vị trí từng áo ghi trong `CG`, lời tả trong `CG_TXT`.
-  - `than-hoan-9-3.png`: 9 mẫu thần hoàn (vòng sau lưng) cho tính năng sau, chưa dùng.
+  - Thân gốc: `than-teen.webp`, `than-young.webp`, `than-middle.webp`, `than-elder.webp`. Đã có lề, chưa có tay, mặt và tóc đã chốt.
+  - `lop-tay.webp`: lớp hai bàn tay đặt lên gối, ngửa lòng, ngón cái chạm ngón giữa.
+  - `toc-bac-9-7.webp`: bảng kiểu tóc. Ô dùng: `duoi` (0,2), `bui` (1,1), `xoa` (0,0), `mai` (1,0), `song` (2,0), ghi trong `O5`.
+  - Bảng áo 3×3: `ao-cg-<cảnh giới>.webp`, `ao-cg2-hoathan.webp`, `ao-cg2-dokiep.webp`. Vị trí từng áo ghi trong `CG`, lời tả trong `CG_TXT`.
+  - `than-hoan-9-3.webp`: 9 mẫu thần hoàn (vòng sau lưng) cho tính năng sau, chưa dùng.
 - **Lệnh chính:**
   - `python tools/nv-comfy.py cg [id ...]` tạo trọn bộ cho từng áo. Không ghi id thì làm cả 35 bộ, mất khoảng 3 tiếng.
   - Thêm `--lai` để bỏ bước thay áo, dùng lại ảnh `<tuổi>-<áo>.png` đã có.
   - `python tools/nv-comfy.py cat` đổi mọi `khop/*.png` sang webp ở `src/assets/nv/`. Lệnh này chỉ ghi đè ảnh trùng tên, không xoá ảnh thừa.
 - **Các bước của `cg`**: mỗi ảnh chỉ qua **2 lượt vẽ**. Mỗi lượt Qwen vẽ lại cả bức, nên càng nhiều lượt hoa văn càng vụn và sần.
-  1. **Thay áo** trên `than-<tuổi>.png`, ra `<tuổi>-<áo>.png`. Ảnh 2 là ô áo cắt từ bảng; áo phàm nhân chỉ tả bằng chữ. Câu lệnh "Completely REPLACE the clothes…", bắt vạt áo nằm gọn trong khung, cấm vẽ tay.
-  2. **Gộp một lượt**: dán `lop-tay.png` lên ảnh bước 1, Qwen sửa miệng ống tay áo ôm cổ tay, ra `khop/…`.
+  1. **Thay áo** trên `than-<tuổi>.webp`, ra `<tuổi>-<áo>.png`. Ảnh 2 là ô áo cắt từ bảng; áo phàm nhân chỉ tả bằng chữ. Câu lệnh "Completely REPLACE the clothes…", bắt vạt áo nằm gọn trong khung, cấm vẽ tay.
+  2. **Gộp một lượt**: dán `lop-tay.webp` lên ảnh bước 1, Qwen sửa miệng ống tay áo ôm cổ tay, ra `khop/…`.
      - Thiếu niên, lão giả, trung niên tóc đen: chỉ khớp tay.
      - Thanh niên: khớp tay **và** đổi kiểu tóc theo cảnh giới. Ảnh 2 là ô tóc. Tóc đen và tóc bạc mỗi màu làm riêng từ cùng ảnh, **không nhuộm từ ảnh tóc bạc**.
      - Trung niên tóc bạc: khớp tay **và** đổi màu tóc (`BAC_TN`).
@@ -98,4 +98,4 @@ Tài liệu cho phiên làm việc sau. Đọc hết trước khi sửa hay tạ
 - PNG 1024px trung gian (`khop/`, `<tuổi>-<áo>.png`) **không lưu trong git**, chỉ để trên máy, và `.gitignore` đã chặn. Muốn sửa một bộ mà mất ảnh trung gian thì chạy lại `cg <id>` đầy đủ.
 - Đừng dùng ảnh mẫu là hình của game khác hay phim khác làm ảnh 2: Qwen chép theo hình dáng mẫu. Bảng áo đã được vẽ lại thành mẫu riêng.
 - Chỉ làm nhân vật nam. Nữ (`r.g==='nu'`) vẫn dùng ảnh `de-tu-1` tạm.
-- Thần hoàn (vòng sau lưng, Kết Đan trở lên, người chơi bật/tắt được) chưa làm. Mẫu ở `than-hoan-9-3.png`.
+- Thần hoàn (vòng sau lưng, Kết Đan trở lên, người chơi bật/tắt được) chưa làm. Mẫu ở `than-hoan-9-3.webp`.
