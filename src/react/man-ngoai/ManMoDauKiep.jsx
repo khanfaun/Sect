@@ -13,6 +13,7 @@ export function ManMoDauKiep() {
         <div className="lsx-t">{L.map((x, i) => <p key={i} style={d(i)}>{x}</p>)}</div>
         <div className="lsx-go" style={d(L.length + 0.2)}><button className="btn pri big" data-act="lifeGo">Lên đường</button></div>
       </div>
+      {!UI.lifeAll && <div className="lsx-hint tat-sau" style={{ animation: 'lsxHint 1s ease-out 1.2s both, lsxHintTat .6s ease-out ' + (L.length * LIFE_D + 0.9).toFixed(2) + 's forwards' }}>Chạm vào màn hình để đọc nhanh</div>}
     </div>
   );
 }

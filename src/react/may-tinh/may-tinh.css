@@ -418,3 +418,5 @@
 #app .pc-tien{display:grid;grid-template-columns:repeat(4,auto);column-gap:12px;row-gap:2px;align-items:center}
 #app .pc-tien .pc-th{display:contents}
 :root[data-pc] #app .pc-tien .pc-tc.z{display:inline-flex;opacity:.55}
+/* 2026-12 soát UX: chữ thanh dưới dễ đọc hơn (trước ~10px) */
+:root[data-pc] #app .pc-tc{font-size:.8em}

@@ -128,7 +128,7 @@ export function TongMon() {
   const R = PS.relations();
   return (
     <Win title="Tông môn" cls="tall">
-      <div className="soon tm-soon"><div className="tm-anh">{['bd-tang-kinh', 'bd-chinh-dien', 'bd-luyen-khi'].map(k => <img key={k} src={I(k)} alt="" />)}</div><b>Tông môn</b><p className="hint">Phần này đang được xây dựng: lập tông, chiêu đệ tử, xây điện các.</p></div>
+      <div className="soon tm-soon"><div className="tm-anh">{['bd-tang-kinh', 'bd-chinh-dien', 'bd-luyen-khi'].map(k => <img key={k} src={I(k)} alt="" />)}</div><b>Tông môn trong thiên hạ</b><p className="hint">Muốn bái nhập, hãy tới cổng sơn môn của tông đó trên bản đồ.</p></div>
       <p className="hint">{R.mine ? 'Ngươi là đệ tử tông môn.' : 'Ngươi là tán tu, chưa vào tông môn nào.'}</p>
       <div className="rows">
         {R.sects.map((s, i) => <div key={i} className="row"><span className="r-i sect-i"><img src={PS.sectPic(s.n, s.al)} alt="" /></span><span className="r-t"><b>{s.n}</b><small>{AL[s.al] || s.al || ''}</small></span></div>)}

@@ -725,3 +725,40 @@ body{font-family:var(--font);letter-spacing:0}
 #app .tien-cum.tc44.ten .tc .tc-n{grid-area:n;overflow:visible;text-overflow:clip;font-size:.82em}
 #app .tien-cum.tc44.ten .tc .ti{grid-area:i}
 #app .tien-cum.tc44.ten .tc .tc-v{grid-area:v;text-align:right}
+
+/* ===== 2026-12 soát UX điện thoại ===== */
+/* hàng thẻ trong bảng: vừa một hàng, không phải kéo ngang mới thấy thẻ cuối; cao đủ cho ngón tay */
+:root:not([data-pc]) #app .win .tabs:not(.bq-top .tabs),:root:not([data-pc]) #app .panel .tabs{overflow-x:visible}
+:root:not([data-pc]) #app .tabs:not(.bq-top .tabs){flex-wrap:wrap!important;row-gap:6px}
+:root:not([data-pc]) #app .tabs button{flex:1 1 auto!important;min-height:32px;padding:4px 8px!important;font-size:.8em!important;white-space:nowrap}
+/* thanh dưới: chữ to hơn (trước 8.7px) */
+#app .nv{font-size:.7em!important}
+/* hàng chỉ số trên cùng: nhãn to hơn (trước 7.6px), biểu tượng nhỏ lại để chữ không bị cắt */
+:root:not([data-pc]) #app .hud-stats .hs{font-size:.7em!important;padding:1px 5px 1px 1px}
+:root:not([data-pc]) #app .hud-stats .hs .hs-i{width:15px;height:15px}
+@media (max-width:420px){:root:not([data-pc]) #app .hud-stats .hs .hs-i{display:none}:root:not([data-pc]) #app .hud-stats .hs{padding:1px 5px}}
+:root:not([data-pc]) #app .hud-stats .hs .hs-n{font-size:.86em;opacity:.8}
+/* nút đóng to hơn */
+#app .xb{min-width:36px!important;min-height:36px!important}
+/* nút "Vào thôn trấn" trên bản đồ: đủ cao để bấm */
+#app .chot-vao,#app [data-act="enter"].btn{min-height:32px}
+/* thẻ hướng dẫn tân thủ (thu gọn hoặc mở) không đè lên cụm tiền 2 hàng */
+:root:not([data-pc]) #app .tut{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 76px)!important}
+:root:not([data-pc]) #app .tut .tut-rw small{color:var(--ink2);opacity:1}
+:root:not([data-pc]) #app [data-act="tutSkip"]{display:inline-block;padding:6px 8px;min-height:28px}
+/* túi đồ: tên các loại tiền rõ hơn */
+#app .tien-cum.tc44.ten .tc .tc-n{font-size:.92em;color:var(--ink2)}
+/* màn tiêu đề: phụ đề dễ đọc trên nền trời sáng */
+#app .title .t-sub{display:inline-block;padding:3px 12px;border-radius:12px;background:rgba(14,42,36,.42);text-shadow:0 1px 2px #0e2a24!important;font-weight:500}
+/* nút bên trái bản đồ đang khoá: vẫn bấm được để xem vì sao */
+#app .mbl .mb.khoa .mb-img{filter:grayscale(.8);opacity:.55}
+/* màn tiểu sử: gợi ý chạm để đọc nhanh, tự tắt khi đã hiện hết */
+.lsx-hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;font-size:.82em;color:var(--ink2);letter-spacing:.04em;pointer-events:none;animation:lsxHint 1s ease-out 1.2s both}
+.lsx.all .lsx-hint{display:none}
+@keyframes lsxHint{from{opacity:0}to{opacity:.85}}
+.lsx-hint.tat{animation:lsxHintTat .6s ease-out forwards}
+@keyframes lsxHintTat{to{opacity:0}}
+/* địa điểm: nhãn "Trước mắt" đủ to (trước 10px chữ hoa giãn) */
+#app .place .grp.now,#app .grp.now{font-size:12.5px!important;letter-spacing:.06em;font-weight:700}
+/* trận: lời dạy né đòn có nền riêng, không đè lên chữ nhật ký trận */
+#app .dodge-ov small{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:10px;background:rgba(14,42,36,.82);color:#f2f7ee;position:relative;z-index:2}

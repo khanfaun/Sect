@@ -6,7 +6,13 @@ import { TanThu } from '../chung/TanThu';
 import { I } from '../giao-dien/anh';
 import { CongCuBanDo, laPC } from '../may-tinh/MayTinh';
 
-function Nut({ act, arg, icon, img, t, on, dis, cls, l }) {
+function Nut({ act, arg, icon, img, t, on, dis, cls, l, khoa }) {
+  // khoa: nút đang không dùng được nhưng vẫn bấm được để báo lý do (người mới không phải đoán)
+  if (khoa) return (
+    <button className={'mb khoa' + (cls ? ' ' + cls : '')} data-act="mbKhoa" data-arg={t} {...tip(t)} aria-disabled="true">
+      {img ? <img className="mb-img" src={I(img)} alt="" /> : <Ic n={icon} />}{l && <span className="mb-l">{l}</span>}
+    </button>
+  );
   return (
     <button className={'mb' + (on ? ' on' : '') + (cls ? ' ' + cls : '')} data-act={act} data-arg={arg} disabled={!!dis} {...tip(t)}>
       {img ? <img className="mb-img" src={I(img)} alt="" /> : <Ic n={icon} />}{l && <span className="mb-l">{l}</span>}
@@ -109,8 +115,7 @@ export function NutBanDo() {
     </div>
     <div className="mbl">
       <Nut act="panel" arg="craft" img="it-lo-dan" l="Luyện chế" t="Luyện chế: luyện đan, luyện khí từ vật liệu" on={UI.panel === 'craft'} dis={r.moving} />
-      <Nut act="bagOpen" img="it-ruong" l="Túi đồ" t="Túi đồ" on={UI.panel === 'char' && UI.tab.char === 'bag'} />
-      <Nut act="hudBq" img="it-sen" l="Bế quan" cls={brk ? 'glow' : ''} dis={!!bqNo || PS.voKnown()} t={PS.voKnown() ? 'Vô linh căn: chưa thể bế quan tu luyện' : bqNo || (brk ? 'Bế quan · tu vi viên mãn: vào để đột phá' : 'Bế quan tu luyện ngay tại đây')} />
+      <Nut act="hudBq" img="it-sen" l="Bế quan" cls={brk ? 'glow' : ''} khoa={!!bqNo || PS.voKnown()} t={PS.voKnown() ? 'Vô linh căn: chưa thể bế quan tu luyện' : bqNo || (brk ? 'Bế quan · tu vi viên mãn: vào để đột phá' : 'Bế quan tu luyện ngay tại đây')} />
     </div>
   </>;
 }

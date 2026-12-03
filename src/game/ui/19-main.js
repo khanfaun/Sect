@@ -128,6 +128,7 @@ const ACT={
   hud:()=>{if(G.run&&G.run.scene)UI.hudScene=!UI.hudScene;else UI.hudOpen=!UI.hudOpen;},
   cbGo:()=>prepGo(),boHoi:a=>{cfgSet('hoiViec',false);dbg('ui.boHoi',{a});ACT.pactGo(a);},boCb:()=>{cfgSet('chuanBiTran',false);dbg('ui.boCb');prepGo();},ppKn:()=>{const sc=G.run&&G.run.scene;const cmp=sc&&sc.units&&sc.units.length>2;UI.ppKn=!(UI.ppKn!=null?UI.ppKn:!cmp);},cbQuick:()=>quickFight(),ccOpen:k=>{const o=UI.ccOpen=UI.ccOpen||{};o[k]=o[k]===false;},cbOpen:()=>{UI.cbOpen=UI.cbOpen===false;},prepKn:()=>{UI.panel='char';UI.tab.char='kn';},prepBag:()=>{UI.panel='char';UI.tab.char='bag';},
   hudBq:()=>{G.bqRoom=false;openBq();},
+  mbKhoa:t=>{note(t||'Chưa dùng được lúc này','dn');}, // nút khoá vẫn bấm được: báo vì sao
   evMin:()=>{UI.evMin=true;},
   evBack:()=>{UI.evMin=false;},
   destX:()=>{G.run.dest=null;},

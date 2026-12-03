@@ -577,7 +577,16 @@ const TESTS = {
     ok(await ev(p, () => !document.querySelector('#nav .nv.c.on') && getComputedStyle(document.querySelector('#nav .nv.c .nv-i')).boxShadow === 'none'), 'mở bảng khác: ô Bản đồ thôi sáng, không còn vòng nổi');
     await clk('#nav .nv-map'); await p.waitForTimeout(150);
     ok(await ev(p, () => UI.panel === null), 'ô Bản đồ đóng bảng');
-    ok(await ev(p, () => { const B = [...document.querySelectorAll('#mapui .mbl .mb')]; return B.length === 3 && B.every(b => b.querySelector('img.mb-img[src^="data:image"]') && !b.querySelector('svg')) && !document.querySelector('#mapui [data-act="cgOpen"]'); }), 'cụm nút góc trái dưới: 3 nút ảnh 2D, không còn nút Cảnh giới');
+    ok(await ev(p, () => { const B = [...document.querySelectorAll('#mapui .mbl .mb')]; return B.length === 2 && B.every(b => b.querySelector('img.mb-img[src^="data:image"]') && !b.querySelector('svg')) && !document.querySelector('#mapui [data-act="cgOpen"]') && !document.querySelector('#mapui .mbl [data-act="bagOpen"]'); }), 'cụm nút góc trái dưới: 2 nút ảnh 2D (Luyện chế, Bế quan), bỏ Túi đồ trùng thanh dưới, không còn nút Cảnh giới');
+    // 2026-12 soát UX điện thoại
+    { const ux = await ev(p, () => { const r = G.run, mv0 = r.moving; r.moving = { path: [r.at, r.at], seg: 0 }; G.toasts = []; render(); const b = document.querySelector('#mapui .mbl [data-act="mbKhoa"],#mapui .mbl [data-act="hudBq"]'); const khoa = b && b.dataset.act === 'mbKhoa'; const arg = b && b.dataset.arg; r.moving = mv0; render(); G.toasts = []; if (khoa) ACT.mbKhoa(arg); const n = (G.toasts || []).filter(t => t.t && t.t.length > 3).length; G.toasts = []; render();
+        UI.panel = 'journal'; render(); const T = [...document.querySelectorAll('.tabs button')].filter(e => e.offsetWidth); const cat = T.some(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth); UI.panel = null; render();
+        const tut = document.querySelector('#mapui .tut'), tien = document.querySelector('#mapui .tien-cum'); let de = false; if (tut && tien) { const a = tut.getBoundingClientRect(), c = tien.getBoundingClientRect(); de = a.bottom > c.top + 2 && a.right > c.left && a.left < c.right; }
+        return { khoa: !!khoa, n, cat, de, nav: parseFloat(getComputedStyle(document.querySelector('.nv span')).fontSize) }; });
+      ok(ux.khoa && ux.n > 0, 'nút Bế quan đang khoá (đang đi đường): bấm vẫn báo lý do ' + JSON.stringify(ux));
+      ok(!ux.cat, 'Sổ tay: thẻ không bị cắt / tràn khỏi màn');
+      ok(!ux.de, 'hướng dẫn tân thủ không đè lên cụm tiền');
+      ok(ux.nav >= 9.5, 'chữ thanh dưới đủ to: ' + ux.nav + 'px'); }
     ok(await ev(p, () => !document.querySelector('#hud .hrow .hn') && [...document.querySelectorAll('.hrow .hn')].every(e => getComputedStyle(e).borderTopStyle === 'none')), 'nhãn hàng tiến độ không bị kiểu khung thông báo nổi');
     ok(await ev(p, () => /^data:image\/webp/.test(ASSET.item.kiem) && /^data:image\/webp/.test(ASSET.item['pill:hoixuan']) && /^data:image\/webp/.test(ASSET.hero.me)), 'pháp bảo, đan dược, chân dung dùng ảnh mới');
     ok(await ev(p, () => getComputedStyle(document.querySelector('.btn') || document.body).borderImageSource.includes('data:image') || !document.querySelector('.btn')), 'nút dùng khung ảnh vàng');
