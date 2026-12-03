@@ -631,7 +631,7 @@ const TESTS = {
     await ev(p, () => { UI.tab.char = 'tb'; render(); }); await p.waitForTimeout(150);
     ok(await ev(p, () => document.querySelectorAll('#panel .tb-doll .tb-o .eqc').length === 8 && !!document.querySelector('#panel .tb-giua .doll3') && /Bộ trang bị/.test(document.querySelector('#panel').innerText) && /Chỉ số từ trang bị/.test(document.querySelector('#panel').innerText)), 'thẻ Trang bị: 8 ô hai bên (không còn áo choàng), nhân vật giữa, bộ trang bị, chỉ số bằng chữ');
     await ev(p, () => { UI.tab.char = 'bag'; render(); }); await p.waitForTimeout(150);
-    ok(await ev(p, () => !document.querySelector('#panel .eqwrap') && document.querySelectorAll('#panel .bst-tien .tc').length >= 7), 'Túi đồ: không còn ô trang bị, hiện đủ các loại tiền');
+    ok(await ev(p, () => !document.querySelector('#panel .eqwrap') && document.querySelectorAll('#panel .bst-tien .tc').length >= 1 && ![...document.querySelectorAll('#panel .bst-tien .tc')].some(e => !e.classList.contains('xu') && e.querySelector('.tc-v').textContent.trim() === '0')), 'Túi đồ: không còn ô trang bị, tiền bằng 0 thì ẩn (xu luôn hiện)');
     await ev(p, () => { const r = G.run; r.pham = 0; r.realm = 1; UI.tab.char = 'hoc'; render(); }); await p.waitForTimeout(150);
     ok(await ev(p, () => [...document.querySelectorAll('#panel .acell.lb:not(.emp):not(.lockc)')].every(c => !!c.querySelector('.lb-d') && !/\d/.test(c.querySelector('.lb-d').textContent))), 'Sở học: công pháp dạng lá bài, mô tả không có số');
     await ev(p, () => { UI.panel = null; render(); });

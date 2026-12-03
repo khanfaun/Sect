@@ -58,9 +58,9 @@ export function CumTien({ r, ten }) {
   const tp = ['Hạ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm'], tpd = ['Linh thạch thường, dùng hằng ngày.', 'Gấp 100 lần hạ phẩm.', 'Gấp 100 lần trung phẩm.', 'Quý nhất, gấp 100 lần thượng phẩm.'];
   return (
     <div className={'tien-cum' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '')}>
-      {C.map(([k, v, n, d]) => <span key={k} className={'tc' + (v ? '' : ' z') + (k === 'xu' ? ' xu' : '')} {...tip(n + ': ' + v + '\n' + d + (k === 'xu' ? noT : ''))}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{v}</b></span>)}
-      <u className="tc-sep" />
-      {tp.map((n, k) => { const v = PS.ltGet(k, r) || 0; return <span key={'l' + k} className={'tc lt lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + tpd[k])}><TienIco k={k} />{ten && <span className="tc-n">Linh thạch {n.toLowerCase()}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>; })}
+      {C.filter(([k, v]) => !ten || v || k === 'xu').map(([k, v, n, d]) => <span key={k} className={'tc' + (v ? '' : ' z') + (k === 'xu' ? ' xu' : '')} {...tip(n + ': ' + v + '\n' + d + (k === 'xu' ? noT : ''))}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{v}</b></span>)}
+      {(!ten || tp.some((n, k) => PS.ltGet(k, r))) && <u className="tc-sep" />}
+      {tp.map((n, k) => { const v = PS.ltGet(k, r) || 0; if (ten && !v) return null; return <span key={'l' + k} className={'tc lt lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + tpd[k])}><TienIco k={k} />{ten && <span className="tc-n">Linh thạch {n.toLowerCase()}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>; })}
     </div>
   );
 }
