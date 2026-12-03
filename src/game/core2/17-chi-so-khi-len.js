@@ -79,7 +79,12 @@ function isHumanFoe(u){return u&&u.side==='B'&&u.kind!=='kiep'&&u.k!=='tamma'&&(
 function knowUnit(u){if(!isHumanFoe(u))return true;const n=u.realName||u.name;return knownNames().has(n);}
 function addKnown(n){const r=G.run;if(!r||!n)return;r.known=r.known||[];if(!r.known.includes(n)){r.known.push(n);if(r.known.length>200)r.known.shift();}}
 // trận đánh: người lạ hiện là "???"; đánh xong thì biết mặt biết tên
-{const _scK=startCombat;startCombat=function(spec,after){const res=_scK(spec,after);const sc=G.run&&G.run.scene;if(sc&&sc.type==='combat')for(const u of sc.units)if(isHumanFoe(u)&&!knowUnit(u)){if(sc.en&&sc.en.n===u.name){sc.en.realN=sc.en.n;sc.en.n='???';}u.realName=u.name;u.realSub=u.sub;u.name='???';u.sub='???';}return res;};}
+const LA_TEN='Người lạ',LA_SUB='chưa rõ lai lịch'; // 2026-12: trước ghi "??? ???", người chơi thử thấy như lỗi
+{const _scK=startCombat;startCombat=function(spec,after){const res=_scK(spec,after);const sc=G.run&&G.run.scene;if(sc&&sc.type==='combat'){
+  const la=sc.units.filter(u=>isHumanFoe(u)&&!knowUnit(u));let k=0;
+  for(const u of la){const ten=la.length>1?LA_TEN+' '+(++k):LA_TEN;if(sc.en&&sc.en.n===u.name){sc.en.realN=sc.en.n;sc.en.n=LA_TEN;}u.realName=u.name;u.realSub=u.sub;
+    for(const l of sc.log||[])if(l&&typeof l.t==='string'&&u.realName)l.t=l.t.split(u.realName).join(ten); // dòng "… xuất hiện" ghi trước khi giấu tên
+    u.name=ten;u.sub=LA_SUB;}}return res;};}
 {const _fcK=finishCombat;finishCombat=function(sc){if(sc&&sc.en&&sc.en.realN){sc.en.n=sc.en.realN;delete sc.en.realN;}if(sc&&sc.units)for(const u of sc.units)if(u.realName){addKnown(u.realName);u.name=u.realName;u.sub=u.realSub;}return _fcK(sc);};}
 {const _me=meetEnt;meetEnt=function(e){if(e&&e.name)addKnown(e.name);return _me(e);};}
 

@@ -86,7 +86,7 @@ export function ChanTrang() {
       </div>
       <div className="pc-ben phai">
         <div className="pc-bars">
-          {!voK && PS.rootKnown() ? <Thanh n="Tu vi" v={PS.tvShow()} max={100} cls="tv" txt={PS.btReadyTv() ? 'viên mãn' : PS.tvShow() + '%'} t="Tu vi: đầy thì đủ sức đột phá" />
+          {!voK && (PS.rootKnown() || !PS.isPham()) ? <Thanh n="Tu vi" v={PS.tvShow()} max={100} cls="tv" txt={PS.btReadyTv() ? 'viên mãn' : PS.tvShow() + '%'} t="Tu vi: đầy thì đủ sức đột phá" />
             : <Thanh n="Tu vi" v={0} max={100} cls="tv" txt={voK ? 'vô linh căn' : 'chưa rõ tiên duyên'} t="Chưa tu luyện được" />}
           <Thanh n="Lịch luyện" v={voK ? 0 : PS.llShow()} max={100} cls="ll" txt={voK ? '—' : PS.llShow() + '%'} t="Lịch luyện: có được nhờ thực chiến, tới nơi mới, quen người mới, làm xong việc. Muốn đột phá cần đầy." />
         </div>

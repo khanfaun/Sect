@@ -20,7 +20,7 @@ const GAP_NG={quen:3,sau:['cung','le','tk'],fav:20,nam:3};
 function gapQuen(o){if(o.q)return true;if((o.c||1)>=GAP_NG.quen||GAP_NG.sau.includes(o.how)||Math.abs(favOf(o.ten)||0)>=GAP_NG.fav)o.q=1;return !!o.q;}
 function gapDon(){const r=G.run;const M=r&&r.gapNg;if(!M||!W())return;const t=W().t;
   for(const k in M){const o=M[k];if(o.t==null)o.t=t;if(gapQuen(o))continue;if(t-o.t>GAP_NG.nam*HY){delete M[k];dbg('vai.gapXoa',{ten:k});}}}
-function gapNguoi(ten,how){const r=G.run;if(!r||!ten||typeof ten!=='string'||ten==='???'||ten.charAt(0)==='@'||!W())return false;
+function gapNguoi(ten,how){const r=G.run;if(!r||!ten||typeof ten!=='string'||ten==='???'||/^Người lạ( \d+)?$/.test(ten)||ten.charAt(0)==='@'||!W())return false;
   for(const ma in VAI_NP){const v=vaiNow(ma);if(v&&v.song&&v.ten===ten)return gapVai(ma,how);}
   const M=r.gapNg||(r.gapNg={});const t=W().t;const o=M[ten];
   if(o){if(o.t==null||Math.floor(t/HD)>Math.floor(o.t/HD))o.c=(o.c||1)+1;o.t=t;if(how&&GAP_NG.sau.includes(how))o.q=1;gapQuen(o);return false;}

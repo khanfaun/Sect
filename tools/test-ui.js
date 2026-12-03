@@ -476,6 +476,19 @@ const TESTS = {
     ok(await ev(p, () => G.run.scene && G.run.scene.type === 'place' && G.run.scene.id === G.run.at), 'tiếp tục chơi: vẫn ở trong địa điểm');
     await ev(p, () => { G.run.scene = null; render(); });
   },
+  // chỉnh hình sau lượt chơi thử: thanh trên có tên chỉ số, tiền 0 ẩn, người lạ không còn "???", nút trận không cắt chữ
+  async tham_my(p) {
+    await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); }); await p.waitForTimeout(200);
+    ok(await ev(p, () => [...document.querySelectorAll('.hud-stats .hs-n')].map(e => e.textContent).join(',') === 'Lực chiến,Tu luyện,Tâm ma,Đạo tâm'), 'thanh trên: mỗi chỉ số có tên');
+    ok(await ev(p, () => [...document.querySelectorAll('.tien-cum:not(.ten) .tc.z:not(.xu):not(.lt0)')].every(e => getComputedStyle(e).display === 'none')), 'hàng tiền: loại đang 0 được ẩn');
+    await ev(p, () => { devSetRealm(1, 1); G.run.known = []; startCombat(); prepGo(); render(); }); for (let i = 0; i < 30 && await ev(p, () => UI.inkBusy || !document.querySelector(".ucard.foe")); i++) await p.waitForTimeout(200);
+    const t = await ev(p, () => ({ foe: [...document.querySelectorAll('.ucard.foe')].map(e => e.innerText).join(' '), log: [...document.querySelectorAll('.clog p')].map(e => e.innerText).join(' '), real: G.run.scene.units.filter(u => u.realName).map(u => u.realName),
+      cat: [...document.querySelectorAll('.cb-ext .btn')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText) }));
+    ok(!/\?\?\?/.test(t.foe) && (!t.real.length || /Người lạ/.test(t.foe)), 'người lạ trong trận: ghi "Người lạ", không "???" ' + t.foe.replace(/\s+/g, ' '));
+    ok(t.real.every(n => !t.log.includes(n)), 'nhật ký trận không lộ tên thật của người lạ');
+    ok(t.cat.length === 0, 'nút dưới trận không bị cắt chữ ' + t.cat.join(','));
+    await ev(p, () => { G.run.scene = null; render(); });
+  },
   async hop_dia_diem(p) {
     await ev(p, () => { const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); G.run.at = n.id; G.run.region = n.r; arrive(n.id); UI.panel = null; openPlace(n.id); render(); }); await p.waitForTimeout(200);
     await ev(p, () => { ACT.pact('board'); render(); }); await p.waitForTimeout(200);

@@ -404,3 +404,13 @@
 :root[data-pc] #app .tb-duoi2 .ddrow{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center}
 :root[data-pc] #app .tb-duoi2 .ddrow .eqc{width:60px!important;height:60px!important;min-height:0;aspect-ratio:1;padding:3px;flex:none;border-radius:10px}
 :root[data-pc] #app .tb-duoi2 .ddrow .eqc small{display:none}
+/* 2026-12: "Cái ăn" ở thanh dưới tràn sang cột khí huyết ("No đủ" đè chữ "Linh lực"): bỏ vạch, chỉ để chữ có màu như các chỉ số bên cạnh */
+:root[data-pc] .pc-anb>i{display:none}
+:root[data-pc] .pc-anb>b{font-weight:700}
+:root[data-pc] .pc-an.hi .pc-anb>b{color:var(--seal)}
+/* 2026-12: thanh dưới chỉ hiện loại tiền đang có (luôn giữ xu, hạ phẩm) */
+:root[data-pc] .pc-tc.z:not(.t-xu):not(.lt0){display:none}
+/* chữ chỉ số thanh dưới quá nhỏ: phóng lên một chút */
+:root[data-pc] .pc-cs>span,:root[data-pc] .pc-an{font-size:.82em}
+:root[data-pc] .pc-cs>span em,:root[data-pc] .pc-an em{font-size:.86em}
+:root[data-pc] .pc-ben.trai .pc-bars{margin-left:10px}
