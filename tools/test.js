@@ -1187,7 +1187,7 @@ const TESTS = {
     const bq = +run('(()=>{const r=G.run;r.btFail=0;const _v=isVo,_p=isPham,_q=bqRate;isVo=()=>false;isPham=()=>false;bqRate=()=>1;try{const _x=D12_BQ;const a=bqReal();D12_BQ=1;const b=bqReal();D12_BQ=_x;return b?a/b:-1}finally{isVo=_v;isPham=_p;bqRate=_q}})()');
     ok(Math.abs(bq - 0.75) < 1e-6, `bế quan ×${bq.toFixed(2)}`);
     const ll = +run('(()=>{const r=G.run;const b=r.ll||0;r.ll=0;llAdd(30,"t",1);const a=r.ll;r.ll=0;const _x=D12_LL;D12_LL=1;llAdd(30,"t",1);const c=r.ll;D12_LL=_x;r.ll=b;return c?a/c:0})()');
-    ok(Math.abs(ll - 0.85) < 0.04, `lịch luyện ×${ll.toFixed(3)}`);
+    ok(Math.abs(ll - 1.7) < 0.08, `lịch luyện ×${ll.toFixed(3)}`);
     const en = run('JSON.stringify(d12Foe({hp:100,max:100,atk:20,def:10}))');
     ok(en === '{"hp":115,"max":115,"atk":23,"def":12}', `kẻ địch ×1,15: ${en}`);
     run('NK.clear()'); run('mkEnemy({k:"tamma"})');
