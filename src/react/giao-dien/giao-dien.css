@@ -714,3 +714,14 @@ body{font-family:var(--font);letter-spacing:0}
 #app .qhelp{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;border:1px solid currentColor;font-size:11px;font-weight:700;line-height:1;cursor:pointer;opacity:.75;vertical-align:1px}
 #app .qhelp:hover{opacity:1}
 #app .gain-n{font-size:.82em;font-weight:600;margin-left:2px;opacity:.85}
+/* 2026-12: tiền tệ 2 hàng × 4 ô (xu, bạc, vàng, cống hiến / 4 phẩm linh thạch); ô bằng 0 làm mờ, không ẩn */
+#app .tien-cum.tc44{display:grid;grid-template-columns:repeat(4,auto);gap:3px 12px;align-items:center}
+#app .tien-cum.tc44:not(.ten) .tc.z{display:inline-flex!important;opacity:.45}
+#app .tien-cum.tc44 .tc-v{font-variant-numeric:tabular-nums}
+#app .bst-tien .tien-cum.tc44.ten{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
+#app .tien-cum.tc44.ten .tc{min-width:0;flex-wrap:wrap;row-gap:0}
+#app .tien-cum.tc44.ten .tc-n{font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .bst-tien .tien-cum.tc44.ten .tc{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n n" "i v";column-gap:5px;align-items:center}
+#app .tien-cum.tc44.ten .tc .tc-n{grid-area:n;overflow:visible;text-overflow:clip;font-size:.82em}
+#app .tien-cum.tc44.ten .tc .ti{grid-area:i}
+#app .tien-cum.tc44.ten .tc .tc-v{grid-area:v;text-align:right}

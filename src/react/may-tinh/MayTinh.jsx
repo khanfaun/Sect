@@ -6,7 +6,7 @@ import { Ic, Rt, tip } from '../chung';
 import { TanThu } from '../chung/TanThu';
 import { I } from '../giao-dien/anh';
 import { NhanDotPha } from '../ban-do/Hud';
-import { DaiVetThuong, TienIco } from '../ban-do/NutBanDo';
+import { DaiVetThuong, TienIco, chHien } from '../ban-do/NutBanDo';
 import './may-tinh.css';
 
 export const laPC = () => typeof PS.laPC === 'function' && PS.laPC();
@@ -32,7 +32,7 @@ function TienPC({ r }) {
   const lt = [['Hạ phẩm', 'Linh thạch thường, dùng hằng ngày.'], ['Trung phẩm', 'Gấp 100 lần hạ phẩm.'], ['Thượng phẩm', 'Gấp 100 lần trung phẩm.'], ['Cực phẩm', 'Quý nhất, gấp 100 lần thượng phẩm.']];
   return (
     <div className={'pc-tien' + (no ? ' no' : '')}>
-      <div className="pc-th">{phàm.map(([k, v, n, t]) => <span key={k} className={'pc-tc t-' + k + (v ? '' : ' z')} {...tip(n + ': ' + (no && k === 'xu' ? '−' : '') + v + '\n' + t)}><TienIco k={k} /><em>{n}</em><b>{no && k === 'xu' ? '−' : ''}{PS.fmtN(v)}</b></span>)}</div>
+      <div className="pc-th">{phàm.concat([['ch', chHien(r).v, 'Cống hiến', chHien(r).tip.replace(/^[^\n]*\n/, '')]]).map(([k, v, n, t]) => <span key={k} className={'pc-tc t-' + k + (v ? '' : ' z')} {...tip(n + ': ' + (no && k === 'xu' ? '−' : '') + v + '\n' + t)}><TienIco k={k} /><em>{n}</em><b>{no && k === 'xu' ? '−' : ''}{PS.fmtN(v)}</b></span>)}</div>
       <div className="pc-th">{lt.map(([n, t], k) => { const v = PS.ltGet(k, r) || 0; return <span key={k} className={'pc-tc lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + t)}><TienIco k={k} /><em>{n}</em><b>{PS.fmtN(v)}</b></span>; })}</div>
     </div>
   );

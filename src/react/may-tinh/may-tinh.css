@@ -414,3 +414,7 @@
 :root[data-pc] .pc-cs>span,:root[data-pc] .pc-an{font-size:.82em}
 :root[data-pc] .pc-cs>span em,:root[data-pc] .pc-an em{font-size:.86em}
 :root[data-pc] .pc-ben.trai .pc-bars{margin-left:10px}
+/* 2026-12: tiền 2 hàng × 4 ô thẳng cột (hàng trên thêm cống hiến) */
+#app .pc-tien{display:grid;grid-template-columns:repeat(4,auto);column-gap:12px;row-gap:2px;align-items:center}
+#app .pc-tien .pc-th{display:contents}
+:root[data-pc] #app .pc-tien .pc-tc.z{display:inline-flex;opacity:.55}

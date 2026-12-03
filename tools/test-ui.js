@@ -481,7 +481,7 @@ const TESTS = {
   async tham_my(p) {
     await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); }); await p.waitForTimeout(200);
     ok(await ev(p, () => [...document.querySelectorAll('.hud-stats .hs-n')].map(e => e.textContent).join(',') === 'Lực chiến,Tu luyện,Tâm ma,Đạo tâm'), 'thanh trên: mỗi chỉ số có tên');
-    ok(await ev(p, () => [...document.querySelectorAll('.tien-cum:not(.ten) .tc.z:not(.xu):not(.lt0)')].every(e => getComputedStyle(e).display === 'none')), 'hàng tiền: loại đang 0 được ẩn');
+    ok(await ev(p, () => [...document.querySelectorAll('.tien-cum:not(.ten) .tc')].every(e => getComputedStyle(e).display !== 'none') && document.querySelectorAll('.tien-cum:not(.ten) .tc').length === 8), 'hàng tiền: đủ 2 hàng × 4 ô, loại đang 0 làm mờ chứ không ẩn (theo yêu cầu 4:4)');
     await ev(p, () => { devSetRealm(1, 1); G.run.known = []; startCombat(); prepGo(); render(); }); for (let i = 0; i < 30 && await ev(p, () => UI.inkBusy || !document.querySelector(".ucard.foe")); i++) await p.waitForTimeout(200);
     const t = await ev(p, () => ({ foe: [...document.querySelectorAll('.ucard.foe')].map(e => e.innerText).join(' '), log: [...document.querySelectorAll('.clog p')].map(e => e.innerText).join(' '), real: G.run.scene.units.filter(u => u.realName).map(u => u.realName),
       cat: [...document.querySelectorAll('.cb-ext .btn')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText) }));
@@ -631,7 +631,8 @@ const TESTS = {
     await ev(p, () => { UI.tab.char = 'tb'; render(); }); await p.waitForTimeout(150);
     ok(await ev(p, () => document.querySelectorAll('#panel .tb-doll .tb-o .eqc').length === 8 && !!document.querySelector('#panel .tb-giua .doll3') && /Bộ trang bị/.test(document.querySelector('#panel').innerText) && /Chỉ số từ trang bị/.test(document.querySelector('#panel').innerText)), 'thẻ Trang bị: 8 ô hai bên (không còn áo choàng), nhân vật giữa, bộ trang bị, chỉ số bằng chữ');
     await ev(p, () => { UI.tab.char = 'bag'; render(); }); await p.waitForTimeout(150);
-    ok(await ev(p, () => !document.querySelector('#panel .eqwrap') && document.querySelectorAll('#panel .bst-tien .tc').length >= 1 && ![...document.querySelectorAll('#panel .bst-tien .tc')].some(e => !e.classList.contains('xu') && e.querySelector('.tc-v').textContent.trim() === '0')), 'Túi đồ: không còn ô trang bị, tiền bằng 0 thì ẩn (xu luôn hiện)');
+    ok(await ev(p, () => !document.querySelector('#panel .eqwrap') && document.querySelectorAll('#panel .bst-tien .tc').length === 8 && !!document.querySelector('#panel .bst-tien .tc.t-ch')), 'Túi đồ: không còn ô trang bị, tiền 2 hàng × 4 ô có cống hiến');
+    ok(await ev(p, () => { UI.panel = null; render(); const L = document.querySelectorAll('.tien-cum.tc44 .tc'); return L.length === 8 && !!document.querySelector('.tien-cum .t-ch') && [...L].every(e => getComputedStyle(e).display !== 'none'); }), 'bản đồ: tiền 2 hàng × 4 ô (có cống hiến), ô bằng 0 không ẩn');
     await ev(p, () => { const r = G.run; r.pham = 0; r.realm = 1; UI.tab.char = 'hoc'; render(); }); await p.waitForTimeout(150);
     ok(await ev(p, () => [...document.querySelectorAll('#panel .acell.lb:not(.emp):not(.lockc)')].every(c => !!c.querySelector('.lb-d') && !/\d/.test(c.querySelector('.lb-d').textContent))), 'Sở học: công pháp dạng lá bài, mô tả không có số');
     await ev(p, () => { UI.panel = null; render(); });

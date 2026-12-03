@@ -40,6 +40,7 @@ const TIEN_ICO = {
   xu: <><circle cx="8" cy="8" r="7" fill="#b56f35" stroke="#6b3d17" strokeWidth="1" /><circle cx="8" cy="8" r="5.3" fill="none" stroke="#e0a468" strokeWidth=".8" /><rect x="6" y="6" width="4" height="4" fill="#fbf3e2" stroke="#6b3d17" strokeWidth=".9" /></>,
   bac: <><path d="M1 5.5Q3 4 4.5 5.2H11.5Q13 4 15 5.5L12.8 12H3.2Z" fill="#cfd5de" stroke="#6c7480" strokeWidth="1" strokeLinejoin="round" /><path d="M4.5 5.2H11.5L10.8 8H5.2Z" fill="#f4f7fb" /><path d="M3.2 12H12.8L12.2 10H3.8Z" fill="#9aa3af" /></>,
   vang: <><path d="M2 12.5L3.6 6H12.4L14 12.5Z" fill="#e8b92f" stroke="#8a6410" strokeWidth="1" strokeLinejoin="round" /><path d="M3.6 6H12.4L11.8 8.2H4.2Z" fill="#fff0a8" /><path d="M2 12.5H14L13.6 10.6H2.4Z" fill="#c4901a" /></>,
+  ch: <><rect x="3.5" y="1.5" width="9" height="13" rx="2" fill="#5aa58f" stroke="#22584b" strokeWidth="1" /><rect x="5.2" y="3.4" width="5.6" height="9.2" rx="1" fill="none" stroke="#c9efe0" strokeWidth=".8" /><path d="M6.4 6.2H9.6M8 5V11M6.6 9H9.4" stroke="#f2fff8" strokeWidth=".9" strokeLinecap="round" /></>,
   0: <><polygon points="8,2 12.5,6 11,13.5 5,13.5 3.5,6" fill="#9fb0a6" stroke="#5f6f66" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,2 12.5,6 8,7.5" fill="#c8d4cc" /></>,
   1: <><polygon points="8,1.5 13,5.5 12,12.5 8,14.5 4,12.5 3,5.5" fill="#3f9a5a" stroke="#1f5c33" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,1.5 13,5.5 8,7" fill="#79d08f" /><polygon points="3,5.5 8,7 8,14.5 4,12.5" fill="#2c7a45" /><polygon points="8,7 13,5.5 12,12.5 8,14.5" fill="#4fb36e" /></>,
   2: <><polygon points="8,1 12.5,3.5 14,8 11.5,13.5 8,15 4.5,13.5 2,8 3.5,3.5" fill="#3a78c8" stroke="#1d4a8a" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,1 12.5,3.5 8,6 3.5,3.5" fill="#8cc0ff" /><polygon points="12.5,3.5 14,8 8,6" fill="#5b9aee" /><polygon points="3.5,3.5 8,6 2,8" fill="#4a88de" /><polygon points="8,6 14,8 11.5,13.5 8,15" fill="#2f66b0" /><polygon points="8,6 2,8 4.5,13.5 8,15" fill="#3a78c8" /><path d="M5 3.8L6.6 3 6 5Z" fill="#fff" opacity=".85" /></>,
@@ -49,18 +50,22 @@ export function TienIco({ k }) {
   return <svg className={'ti ti-' + k} viewBox="0 0 16 16" aria-hidden="true">{TIEN_ICO[k]}</svg>;
 }
 
-// Cụm tiền tệ: xu, lượng bạc, lượng vàng rồi tới 4 phẩm linh thạch (cuối cùng), dàn ngang
+// Cụm tiền tệ: 2 hàng × 4 ô — trên: xu, lượng bạc, lượng vàng, cống hiến; dưới: 4 phẩm linh thạch. Ô bằng 0 làm mờ (không ẩn) cho đều 4:4
+export function chHien(r) {
+  const k = PS.chKey ? PS.chKey() : null, v = k ? PS.chGet(k) || 0 : 0, ten = k ? k.replace(/^sect:/, '') : '';
+  return { v, tip: 'Cống hiến: ' + PS.fmtN(v) + '\n' + (ten ? 'Điểm cống hiến với ' + ten + ', dùng đổi đồ ở Điện cống hiến.' : 'Chưa gắn với tông môn nào. Làm việc cho tông môn sẽ có cống hiến.') };
+}
 export function CumTien({ r, ten }) {
   const T = PS.TIEN, d = Math.max(0, Math.round(r.bac || 0));
   const vang = Math.floor(d / T.vang), bac = Math.floor((d % T.vang) / T.luong), xu = d % T.luong;
-  const C = [['xu', xu, 'Xu', 'Tiền lẻ của phàm nhân, dùng mua đồ rẻ.'], ['bac', bac, 'Lượng bạc', 'Bằng ' + T.luong + ' xu.'], ['vang', vang, 'Lượng vàng', 'Bằng ' + T.vang / T.luong + ' lượng bạc.']];
   const noT = (r.bac || 0) < 0 ? (PS.noTip ? PS.noTip(r) : '') : '';
+  const ch = chHien(r);
+  const C = [['xu', xu, 'Xu', 'Xu: ' + xu + '\nTiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Lượng bạc', 'Lượng bạc: ' + bac + '\nBằng ' + T.luong + ' xu.'], ['vang', vang, 'Lượng vàng', 'Lượng vàng: ' + vang + '\nBằng ' + T.vang / T.luong + ' lượng bạc.'], ['ch', ch.v, 'Cống hiến', ch.tip]];
   const tp = ['Hạ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm'], tpd = ['Linh thạch thường, dùng hằng ngày.', 'Gấp 100 lần hạ phẩm.', 'Gấp 100 lần trung phẩm.', 'Quý nhất, gấp 100 lần thượng phẩm.'];
   return (
-    <div className={'tien-cum' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '')}>
-      {C.filter(([k, v]) => !ten || v || k === 'xu').map(([k, v, n, d]) => <span key={k} className={'tc' + (v ? '' : ' z') + (k === 'xu' ? ' xu' : '')} {...tip(n + ': ' + v + '\n' + d + (k === 'xu' ? noT : ''))}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{v}</b></span>)}
-      {(!ten || tp.some((n, k) => PS.ltGet(k, r))) && <u className="tc-sep" />}
-      {tp.map((n, k) => { const v = PS.ltGet(k, r) || 0; if (ten && !v) return null; return <span key={'l' + k} className={'tc lt lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + tpd[k])}><TienIco k={k} />{ten && <span className="tc-n">Linh thạch {n.toLowerCase()}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>; })}
+    <div className={'tien-cum tc44' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '')}>
+      {C.map(([k, v, n, t]) => <span key={k} className={'tc t-' + k + (v ? '' : ' z') + (k === 'xu' ? ' xu' : '')} {...tip(t)}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>)}
+      {tp.map((n, k) => { const v = PS.ltGet(k, r) || 0; return <span key={'l' + k} className={'tc lt lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + tpd[k])}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>; })}
     </div>
   );
 }
