@@ -47,8 +47,9 @@ function noCheck(){const r=G.run;if(!r||!noOn()||NO_BUSY)return;if(r.scene&&r.sc
 
 // ---------- nhà ở ----------
 function nhaCo(r){r=r||G.run;const og=ORIGIN.find(o=>o.id===r.origin)||{};if(GD.none.includes(r.origin)||NHA.khong.includes(r.origin))return 0;return (og.grp||'thuong')==='kho'?0:1;}
-function nhaOk(r){if(NGU_OK||VT_AN||r._inBq)return true;if(r.moving)return false;
-  if(r.nha&&noAtQue(r))return true;if(r.thue&&r.thue.at===r.at)return true;if((r.troDen||0)>W().t)return true;
+function nhaOk(r){if(NGU_OK||VT_AN||r._inBq||r._inTt)return true;if(r.moving)return false;
+  if(r.nha&&noAtQue(r))return true;{const cn=typeof nodeById==='function'&&nodeById(r.at);if(cn&&cn.dp)return true;} // ở nơi có động phủ (tự đục) thì có chỗ ngủ
+  if(r.thue&&r.thue.at===r.at)return true;if((r.troDen||0)>W().t)return true;
   return typeof anAtSect==='function'&&anAtSect(r);}
 function nhaThang(r){const n=r.ngoai||0;r.ngoai=0;r.nguD=0;const N=NHA.ngoai;if(n<N.min)return;const s=S();
   r.hp=Math.max(1,r.hp-Math.round(s.maxHp*N.lanh*n/30));note(contentText('nha.lanh',[n]),'dn');dbg('nha.lanh',{n,hp:r.hp});

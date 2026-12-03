@@ -109,7 +109,7 @@ export function TramDich({ m }) {
           </button>
         )) : <p className="empty">Chưa tới thôn trấn nào khác trong vùng.</p>}
       </div>
-      <div className="mb-f"><span className="grow">Trong túi: <Stone v={r.st} />{PS.isPham() && <> · 🪙{PS.fmtBac(r.bac || 0)}</>}</span><button className="btn" data-act="modalX">Đóng</button></div>
+      <div className="mb-f"><span className="grow">Trong túi: {(r.st > 0 || !PS.isPham()) && <Stone v={r.st} />}{PS.isPham() && <>{r.st > 0 ? ' · ' : ''}🪙{PS.fmtBac(r.bac || 0)}</>}</span><button className="btn" data-act="modalX">Đóng</button></div>
     </div>
   );
 }

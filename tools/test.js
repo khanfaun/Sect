@@ -3517,6 +3517,16 @@ const TESTS = {
     run("(()=>{const E=eqOf();E.choang={k:'bao',name:'B',tier:1,fx:{}};})()"); const nb = run("G.run.relics.length"); run("boChoang(G.run)");
     ok(run("G.run.relics.length") === nb + 1 && !run("eqOf().choang"), 'ô giáp đã có đồ: áo choàng về túi');
   },
+  choi_thu_sua() {
+    const seed0 = fixtureSeed; // không làm lệch seed của các bài sau
+    fresh("G.run.pham=0;G.run.realm=1"); fixtureSeed = seed0;
+    const ev = run("(()=>{const e=kyEvOf({ev:'khong_co_su_kien_nay'});return {n:e.n,c:e.c.length}})()");
+    ok(ev.c >= 1 && ev.n === run("contentText('ky.mat.n')"), 'kỳ ngộ mất sau khi tải lại: vẫn có nút để rời đi');
+    ok(run("(()=>{const r=G.run;r._inTt=1;const a=nhaOk(r);r._inTt=0;return a})()"), 'đang tĩnh toạ: không tính là ngủ ngoài trời');
+    ok(run("(()=>{const r=G.run,n=nodeById(r.at);const dp=n.dp;n.dp=1;const a=nhaOk(r);n.dp=dp;return a})()"), 'nơi có động phủ: tính là có chỗ ngủ');
+    const st = run("(()=>{const r=G.run;FEAT.an=1;const dn=W().regions.flatMap(R=>R.nodes).find(n=>AN.quan.includes(n.type)&&n.id!==r.at);r.moving={path:[r.at,dn.id],seg:0};r.doi=AN.doi.la;r.anDung=0;r.food=[];anDungDuong(r);const a={halt:!!r.halt,sc:!!r.scene};r.moving=null;r.halt=false;r.scene=null;FEAT.an=0;return a})()");
+    ok(!st.halt && !st.sc, 'đói khi đang đi tới thôn trấn: không bị dừng giữa đường');
+  },
   ngoai_hinh() {
     const seed0 = fixtureSeed; // không làm lệch seed của các bài sau
     fresh("G.run.pham=1;G.run.realm=0;G.run.g='nam'"); fixtureSeed = seed0;

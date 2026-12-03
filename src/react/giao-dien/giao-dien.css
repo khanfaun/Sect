@@ -526,6 +526,9 @@ body{font-family:var(--font);letter-spacing:0}
 #app .tut .tut-tg{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border:0;background:rgba(14,42,36,.06);border-radius:50%;box-shadow:none}
 #app .tut .tut-tg .ic{width:15px;height:15px}
 #app .tut-l{max-height:none;overflow-y:auto;gap:0;padding-right:2px;scrollbar-width:thin}
+/* điện thoại: bảng tân thủ thấp lại (chừng hai thẻ, cuộn xem tiếp) để không che chỗ đứng và nút Vào ở giữa bản đồ */
+:root:not([data-pc]) #app .tut:not(.tut-off){max-height:min(26vh,520px)}
+#app .tut-l{min-height:0}
 #app .tut-c{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none!important;padding:8px 30px 8px 6px;gap:3px}
 #app .tut-c:last-child{border-bottom:0}
 #app .tut-c.ok{background:linear-gradient(90deg,rgba(196,154,62,.14),transparent)}

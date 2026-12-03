@@ -39,7 +39,7 @@ export function DocDuong({ sc }) {
 }
 
 export function KyNgo({ sc }) {
-  const ev = PS.KYNGO.find(x => x.id === sc.ev);
+  const ev = PS.kyEvOf(sc);
   // loại vớ vẩn cũng ghi "hữu duyên" cho người chơi mắc lừa
   const head = <>
     <p className={'ky-tag' + (ev.paid ? ' paid' : '')}>{ev.tag || (ev.paid ? 'Kỳ ngộ · phải trả giá' : 'Kỳ ngộ · hữu duyên')}</p>

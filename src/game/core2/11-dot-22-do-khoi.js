@@ -51,7 +51,9 @@ function lifeStory(r,items,region){const og=ORIGIN.find(o=>o.id===r.origin);cons
   L.push(f(tuArt()?contentText("core2_11-dot-22-do-khoi_js.lifeStory.050"):contentText("core2_11-dot-22-do-khoi_js.lifeStory.051")));
   return L;}
 {const _nr22=newRun;newRun=function(c){const res=_nr22(c);const r=G.run;if(!r)return res;const items=startItems();
-  const reg=r.scene&&r.scene.type==='region'?r.scene.text:'';if(r.scene&&r.scene.type==='region')r.scene=null;
+  let reg=r.scene&&r.scene.type==='region'?r.scene.text:'';
+  // lời rời quê dựng lúc còn lấy vùng 0 (Trung Châu): đổi sang đúng vùng nơi sinh, cùng thứ tự câu (không rút thêm số ngẫu nhiên)
+  {const R0=REG[0]&&REG[0].intro,Rk=REG[r.region]&&REG[r.region].intro;if(reg&&r.region&&Array.isArray(R0)&&Array.isArray(Rk)){const i=R0.findIndex(t=>!/\[/.test(t)&&T(t,{que:r.que})===reg);if(i>=0&&Rk[i]&&!/\[/.test(Rk[i]))reg=T(Rk[i],{que:r.que});}}if(r.scene&&r.scene.type==='region')r.scene=null;
   r.story=lifeStory(r,items,reg);syncSkills();saveSoon();return res;};}
 function lsFill(t,v){return String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);}
 

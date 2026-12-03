@@ -8,7 +8,7 @@ function ttPreview(m){const r=G.run,s=S();const rate=rgMonthRate()*TT_MUL;const 
   const mp=isPham()?0:Math.min(s.maxMp-r.mp,Math.round(s.maxMp*rate*m/100));return {hp:Math.max(0,hp),mp:Math.max(0,mp),tamma:Math.min(r.tamma||0,Math.floor(m*0.3)),over:m>=ttLeftM()};}
 function tinhToa(m){const r=G.run;m=Math.max(1,Math.min(TT_MAXM,Math.round(+m||0)));if(ttWhy())return false;
   if(!r.scene)openPlace(r.at);const P=ttPreview(m);const s=S();
-  advanceTime(m*HM);if(!G.run)return true;   // tọa hóa giữa chừng thì thôi
+  r._inTt=1;try{advanceTime(m*HM);}finally{r._inTt=0;}if(!G.run)return true;   // tọa hóa giữa chừng thì thôi; đang tĩnh toạ không tính là ngủ ngoài trời (khỏi bị lạnh, đổ bệnh)
   const g=G.run;const extra=(TT_MUL-1)*rgMonthRate()*m/100;
   g.hp=Math.min(s.maxHp,g.hp+Math.round(s.maxHp*extra));if(!isPham())g.mp=Math.min(s.maxMp,g.mp+Math.round(s.maxMp*extra));
   g.tamma=Math.max(0,(g.tamma||0)-P.tamma);

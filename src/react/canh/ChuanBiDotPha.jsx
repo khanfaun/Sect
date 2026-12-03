@@ -53,7 +53,7 @@ export function ChuanBiDotPha({ sc }) {
         <h4 className="sgrp">Đạo cơ · phẩm chất</h4>
         <div className="bt-parts">
           {DL.filter(x => x.v).map((x, i) => <div key={i}><span>{x.t}</span><b className={x.v > 0 ? 'good' : 'bad'}>{x.v > 0 ? '▲' : '▼'}</b></div>)}
-          <div><span>Qua thiên kiếp còn trên nửa khí huyết</span><b className="good">▲</b></div>
+          {PS.btStages(to).length > 0 && <div><span>Qua thiên kiếp còn trên nửa khí huyết</span><b className="good">▲</b></div>}
         </div>
         <p className="hint">Đạo cơ càng vững, phẩm chất càng cao: Nhân Đạo, Địa Đạo rồi Thiên Đạo. Phẩm chất càng cao, chỉ số càng mạnh, thọ nguyên càng dài.</p>
       </>}

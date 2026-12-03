@@ -37,8 +37,14 @@ function kyStart(ev){if(!ev)return;const r=G.run;r.kyT=W().t;r.scene={type:'kyng
 // kỳ ngộ / sự kiện NGẪU NHIÊN đi qua kyNgau để hệ khác tạm hoãn được (truy nã câu 82, core2/66). Trả false nếu bị hoãn.
 function kyNgau(ev){if(!ev)return false;kyStart(ev);return true;}
 function kyHoanNow(){return false;}
-function kyOpts(sc){const ev=KYNGO.find(x=>x.id===sc.ev);return ev.c.map(c=>({l:c.l,cost:c.cost||'',no:c.need?c.need():''}));}
-function kyPick(i){const r=G.run,sc=r.scene;if(!sc||sc.type!=='kyngo'||sc.res)return;const ev=KYNGO.find(x=>x.id===sc.ev);const c=ev&&ev.c[i];if(!c||(c.need&&c.need()))return;
+// kỳ ngộ dựng lúc chơi (sp:1) không còn trong KYNGO sau khi nạp lại bản lưu: dựng lại bằng KY_DUNG nếu có, không thì cho một lối "Rời đi" để khỏi kẹt màn trắng
+const KY_DUNG={};
+function kyEvOf(sc){const id=sc&&sc.ev;let ev=KYNGO.find(x=>x.id===id);if(ev)return ev;
+  try{if(KY_DUNG[id])ev=KY_DUNG[id]();}catch(e){ev=null;}
+  if(!ev||!ev.c||!ev.c.length){ev={id,sp:1,n:contentText('ky.mat.n'),t:'',c:[{l:contentText('ky.mat.l'),go:()=>({t:contentText('ky.mat.t')})}]};KYNGO.push(ev);}
+  dbg('ky.dungLai',{id,co:!!KY_DUNG[id]});return ev;}
+function kyOpts(sc){const ev=kyEvOf(sc);return ev.c.map(c=>({l:c.l,cost:c.cost||'',no:c.need?c.need():''}));}
+function kyPick(i){const r=G.run,sc=r.scene;if(!sc||sc.type!=='kyngo'||sc.res)return;const ev=kyEvOf(sc);const c=ev&&ev.c[i];if(!c||(c.need&&c.need()))return;
   const o=c.go()||{};sc.res={l:c.l,t:o.t};sc.chips=o.ch||[];log(contentText("core2_09-dot-17-bang-treo_js.kyPick.009")+ev.n+'.');if(G.run&&r.age>=S().life)die('toahoa');}
 {const _adv18=advanceTime;advanceTime=function(h){const o=_adv18(h);const r=G.run;if(!r||h>48)return o;r.kyAcc=(r.kyAcc||0)+h;
   while(r.kyAcc>=HD){r.kyAcc-=HD;if(r.scene||G.screen!=='map'||W().t-(r.kyT||-1e9)<HY/2)continue;

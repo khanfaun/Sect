@@ -24,7 +24,9 @@ function anBaoMoc(r){const lv=anLv(r.doi);if(lv<=(r.anBao||0))return;r.anBao=lv;
 const AN_DUNG={id:'an_dung',sp:1,tag:'Đói bụng · cần lương thực',n:contentText('an.dungN'),t:contentText('an.dungT'),c:[{l:contentText('an.dungC0'),go:()=>({t:contentText('an.dungR')})}]};
 KYNGO.push(AN_DUNG);
 function anDungDuong(r){if(!r.moving||r.anDung||(r.doi||0)<AN.doi.doi||anTui(r).length)return;r.anDung=1;
-  const m=r.moving;if(m.seg<m.path.length-1&&typeof snapStop==='function')snapStop();if(G.run.moving)G.run.halt=true;
+  const m=r.moving;
+  // đang đi tới chính chỗ có quán ăn (thôn trấn, thành, chợ) thì cứ đi tiếp, tới nơi tự ăn; chỉ báo khi đã cạn bụng
+  {const dn=m.path&&typeof nodeById==='function'&&nodeById(m.path[m.path.length-1]);if(dn&&(AN.quan||[]).includes(dn.type)&&(r.doi||0)<AN.doi.kiet){r.anDung=0;dbg('an.dungBo',{toi:dn.id});return;}}if(m.seg<m.path.length-1&&typeof snapStop==='function')snapStop();if(G.run.moving)G.run.halt=true;
   dbg('an.dung',{doi:Math.round(r.doi)});if(!G.run.scene)kyStart(AN_DUNG);}
 // mua một bữa ở quán / quê (tự động, theo mức ăn đã chọn); trả true nếu đã ăn
 function anQuanAn(r,how){if(r.anTu===0)return false;const c=anCost(r)*AN.buaX;if(!bacCan(c))return false;bacPay(c,'an');anFed(r,how);

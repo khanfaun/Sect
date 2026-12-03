@@ -45,6 +45,7 @@ function gbEv(){let ev=KYNGO.find(x=>x.id==='dm_gacben');if(!ev){ev={id:'dm_gacb
   ev.t=dmT((x&&dmPick(x.hien,'h'+r.kiep))||contentText('dm.gbHien',[gbDangTen(d)]));
   ev.c=[];if(r.gbTruoc)ev.c.push({l:contentText('dm.gbNhanL'),go:()=>gbChon('nhan')});
   ev.c.push({l:contentText('dm.gbHoiL'),go:()=>gbChon('hoi')},{l:contentText('dm.gbDiL'),go:()=>gbChon('di')});return ev;}
+KY_DUNG.dm_gacben=gbEv;
 function gbChon(o){const r=G.run,g=dmM().gb,d=r.gbDang||GAC_BEN[0],x=gbData(d);dbg('dm.gbChon',{o});
   if(o==='di')return {t:contentText('dm.gbDiT')};
   let t='';if(o==='nhan'){const k=r.kiep||1;if(!g.nk.includes(k))g.nk.push(k);t=dmT((x&&dmPick(x.nhan,'n'+k))||contentText('dm.gbNhanT'))+'\n\n';

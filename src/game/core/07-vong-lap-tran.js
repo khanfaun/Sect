@@ -48,7 +48,7 @@ function onZero(sc,u){
   let d=0;
   if(u.st.poison>0){if(isP&&fx.poisonImm)u.st.poison=0;else{d+=u.st.poison;u.st.poison=Math.floor(u.st.poison*0.75);}}
   if(u.st.burn>0){d+=u.st.burn;u.st.burn=Math.floor(u.st.burn*0.5);}
-  if(d){u.hp-=d;clog(sc,(u.isMain?'Ngươi':u.name)+' '+T([contentText("core_07-vong-lap-tran_js.onZero.002"),contentText("core_07-vong-lap-tran_js.onZero.003"),contentText("core_07-vong-lap-tran_js.onZero.004")])+'.','dot');if(u.hp<=0){down(sc,u);checkEnd(sc);return;}}
+  if(d){u.hp-=d;{const tt=T([contentText("core_07-vong-lap-tran_js.onZero.002"),contentText("core_07-vong-lap-tran_js.onZero.003"),contentText("core_07-vong-lap-tran_js.onZero.004")]);clog(sc,(u.isMain?'Ngươi':u.name)+' '+tt.charAt(0).toLowerCase()+tt.slice(1)+'.','dot');}if(u.hp<=0){down(sc,u);checkEnd(sc);return;}}
   if(isP&&typeof regenTurn==='function'){regenTurn(u,fx);} // hồi phục mỗi lượt của người chơi: xem core2/24-hoi-phuc.js
   else{
   let reg=(fx.regenHp||0)+(u.st.regen>0?6:0);if(u.st.regen>0)u.st.regen--;

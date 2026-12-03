@@ -25,7 +25,9 @@ function Thuong({ x }) {
 export function TanThu() {
   const r = PS.G.run;
   if (!r || !r.tut) return null;
-  const L = PS.tutView(), T = r.tut;
+  const T = r.tut;
+  // thẻ đã xong (chờ nhận thưởng) lên đầu, khỏi bị khuất dưới phần phải cuộn
+  const L = [...PS.tutView()].sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0));
   const nReady = L.filter(x => x.ready).length;
   const nut = (
     <button className={'tut-tg' + (nReady ? ' hi' : '')} data-act="tutHide" {...tip(T.hide ? 'Mở nhiệm vụ tân thủ' : 'Thu gọn')}>
