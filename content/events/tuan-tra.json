@@ -483,7 +483,7 @@
         }
       },
       "text": [
-        "“Gần đây có kẻ trộm bảo vật của bổn môn.” {$a.ten} nhìn túi trữ vật của ngươi. “Mở ra.”"
+        "“Gần đây có kẻ trộm bảo vật của bổn môn.” {$a.ten} nhìn túi đồ của ngươi. “Mở ra.”"
       ],
       "choices": [
         {

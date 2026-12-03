@@ -3,7 +3,7 @@ const PLACE = {
   a: ['Thanh','Xích','Hắc','Bạch','Tử','Kim','Ngân','Huyền','Bích','Thương','Hoàng','Ngọc','Lưu','Tàn','Đoạn','Cô','Vụ','Lạc','Cửu','Vạn','Thiên','U','Linh','Huyễn','Tịch','Hàn','Liệt','Vọng','Ẩn','Phi','Trầm','Cổ','Phù','Mê','Vân','Nguyệt','Tinh','Sương','Tuyết','Phong','Lôi','Băng','Long','Hổ','Hạc','Phượng','Quy','Lang','Nhạn','Thạch','Liễu','Đào','Trúc','Tùng','Lạn','Vĩnh','Phú','An','Bảo','Lợi','Tử Phúc','Bình'],
   b: ['Vân','Phong','Vũ','Tuyết','Sương','Nguyệt','Nhật','Tinh','Hà','Thạch','Hỏa','Lôi','Long','Hổ','Hạc','Phượng','Lang','Nhạn','Ưng','Liễu','Trúc','Tùng','Hoa','Diệp','Tuyền','Ba','Yên','Vụ','Kiếm','Cốt','Hồn','Ảnh','Âm','Dương','Minh','Tịch','Thủy','Lâm','Khê','Âu','Phách','Bằng','Lan','Mai','Cầm','Thủ'],
   sfx: {
-    tran: ['Trấn', 'Thôn', 'Tập', 'Phố', 'Hương', 'Bảo', 'Xóm', 'Dịch'],
+    tran: ['Trấn', 'Thôn', 'Tập', 'Phố', 'Hương', 'Bảo', 'Dịch'],
     thanh: ['Thành', 'Đô', 'Phủ', 'Châu', 'Quận', 'Ải', 'Thành Quan', 'Nội Thành'],
     rung: ['Lâm','Sâm Lâm','Mộc Hải','Lâm'],
     nui: ['Sơn','Lĩnh','Phong','Nhai','Đỉnh','Sơn'],

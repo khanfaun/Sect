@@ -1053,7 +1053,7 @@
             }
           },
           "no": {
-            "t": "Tỉnh dậy, ngươi nằm ngoài bãi tha ma, túi trữ vật nhẹ bẫng, đầu đau như búa bổ.",
+            "t": "Tỉnh dậy, ngươi nằm ngoài bãi tha ma, túi đồ nhẹ bẫng, đầu đau như búa bổ.",
             "e": {
               "st": "-30%",
               "hp": "-10%"
@@ -5057,7 +5057,7 @@
             10
           ],
           "ok": {
-            "t": "Ngươi đào suốt đêm, túi trữ vật nặng trĩu.",
+            "t": "Ngươi đào suốt đêm, túi đồ nặng trĩu.",
             "e": {
               "st": 50,
               "hd": {
@@ -5525,7 +5525,7 @@
       },
       "actors": {},
       "text": [
-        "Một nhóm ngư nhân trồi lên bên mạn đá, trong tay là những viên trân châu to bằng quả trứng. Chúng chỉ vào túi trữ vật của ngươi, kêu ríu rít."
+        "Một nhóm ngư nhân trồi lên bên mạn đá, trong tay là những viên trân châu to bằng quả trứng. Chúng chỉ vào túi đồ của ngươi, kêu ríu rít."
       ],
       "choices": [
         {
@@ -7759,7 +7759,7 @@
         }
       },
       "text": [
-        "Nửa đêm, có bàn tay lần vào túi trữ vật của ngươi."
+        "Nửa đêm, có bàn tay lần vào túi đồ của ngươi."
       ],
       "choices": [
         {

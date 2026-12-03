@@ -420,6 +420,7 @@ const TESTS = {
       for (const n of L) { r.at = n.id; r.region = n.r; r.scene = null; openPlace(n.id); const ev = nodeEvs(n); if (!ev.length) continue; const ten = EVMAP[ev[0]].n;
         ACT.evGo(0); if (!r.scene || r.scene.type !== 'event') continue;
         for (let i = 0; i < 12 && G.run.scene && G.run.scene.type === 'event'; i++) { const sc = G.run.scene; if (sc.phase === 'choose') { const v = visChoices(sc).find(({ c }) => !needList(c).some(x => !x.ok)); if (!v) break; choose(v.i); } else ACT.next(); }
+        if (!G.run.scene || G.run.scene.type !== 'place') { G.run.scene = null; continue; } // chuyện dẫn vào trận đánh: thử nơi khác
         render(); const sc = G.run.scene; return { ten, type: sc && sc.type, hist: sc && sc.hist && sc.hist.map(h => h.q), dom: (document.querySelector('#plTalk') || {}).innerText || '' }; }
       return null; });
     ok(kq && kq.type === 'place' && kq.hist && kq.hist.includes(kq.ten) && kq.dom.includes(kq.ten), 'xong chuyện trước mắt: quay về địa điểm, hội thoại ghi lại "' + (kq && kq.ten) + '" ' + JSON.stringify(kq && { t: kq.type, h: kq.hist }));

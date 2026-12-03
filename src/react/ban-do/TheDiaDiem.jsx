@@ -121,7 +121,7 @@ function TheNoi({ n, hold }) {
       <div className={'np-dg dg' + dg} {...tip(PS.dangerWhy(n))}><i></i>{PS.DTAG[dg]}{I.sure ? '' : '?'}</div>
       {(!PS.UI.npMin || hold) && <>
         {M ? <>
-          <p className="np-k"><small>Tọa trấn</small>{M.luc}</p>
+          <p className="np-k"><small>{PS.isWild(n) ? "Ở đây có" : "Tọa trấn"}</small>{M.luc}</p>
           <Ke className="np-d" t={M.desc} />
         </> : <p className="np-d">Mới nghe đồn, chưa tận mắt thấy.</p>}
         {I.tags.length > 0 && <p className="nc-tags">{I.tags.map((t, i) => <span key={i}>{t}</span>)}</p>}

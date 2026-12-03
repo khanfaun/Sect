@@ -52,8 +52,15 @@ function sbLeft(n){const r=G.run;const y=Math.floor(W().t/HY);const c=n.sb&&n.sb
   sc.msg=[];sc.chips=[];advanceTime(SAN.h);if(!G.run||G.run.scene!==sc)return;
   const d=ri(SAN.an[0],SAN.an[1]);G.run.anLk=(G.run.anLk||0)+d;const ch=[chip('🍖',contentText('sb.chip',[d]),contentText('sb.chipTip'),'up')];
   if(chance(SAN.thao)){run2().mats.thao+=1;ch.push(chip(MAT.thao.i,'+1 '+MAT.thao.n.toLowerCase(),'','up'));}
-  ch.push(chip('⏳',durH(SAN.h),'',''));sc.msg=[pick([contentText('sb.m1'),contentText('sb.m2'),contentText('sb.m3')])];sc.chips=ch;
+  ch.push(chip('⏳',durH(SAN.h),'',''));sc.msg=[pick(sbLoi(n))];sc.chips=ch;
   if(typeof tutTick==='function')tutTick('sanbat');dbg('sb.do',{n:n.id,left:sbLeft(n),d});};}
+
+// lời kể săn bắt theo địa hình (2026-12: đầm lầy, núi đá không còn kể chuyện hoẵng với gà rừng)
+function sbLoi(n){const t=typeof tAs==='function'?tAs(n.type):n.type,k=x=>contentText('sb.'+x);
+  if(['song','bien'].includes(t)||n.type==='dam')return [k('nuoc1'),k('nuoc2'),k('nuoc3')];
+  if(['nui','dong'].includes(t))return [k('nui1'),k('nui2'),k('m1')];
+  if(['hoang','phe'].includes(t))return [k('hoang1'),k('hoang2')];
+  return [k('m1'),k('m2'),k('m3')];}
 
 // ---------- C.18–19: trắc ra Địa / Thiên linh căn — dị tượng toàn màn, tông môn kinh động ----------
 function tlFxKind(root){return root&&(root.id==='thien'||root.id==='dia')?root.id:null;}

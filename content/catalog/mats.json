@@ -65,7 +65,7 @@
     "el": "phong",
     "where": "Sự kiện mở lại ô cửa bị bít",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người thợ hồ chừa một ô cửa thấp để bà nhìn đám trẻ nô đùa. Sau đêm ấy, ở bậc giếng chỉ còn lại một phần.",
+    "d": "Người thợ hồ chừa một ô cửa thấp để bà nhìn đám trẻ nô đùa. Sau đêm ấy, ở bậc giếng mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Phong Nha Dẫn Tu Đan"
   },
@@ -149,7 +149,7 @@
     "el": "phat",
     "where": "Sự kiện trả khăn cho người đỡ đẻ",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người đỡ đẻ hong một tấm khăn qua ba canh tuyết. Sau đêm ấy, ở bờ ruộng chỉ còn lại một phần.",
+    "d": "Người đỡ đẻ hong một tấm khăn qua ba canh tuyết. Sau đêm ấy, ở bờ ruộng mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Hồn Đăng Hoàn Linh Đan"
   },
@@ -233,7 +233,7 @@
     "el": "loi",
     "where": "Sự kiện nối dấu phấn trên vách",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người hái thuốc để lại một vạch phấn cho bạn tìm đường. Sau đêm ấy, ở chân dốc chỉ còn lại một phần.",
+    "d": "Người hái thuốc để lại một vạch phấn cho bạn tìm đường. Sau đêm ấy, ở chân dốc mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Điện Tủy Hoàn Linh Đan"
   },
@@ -317,7 +317,7 @@
     "el": "kim",
     "where": "Sự kiện tìm lối qua nhà cháy",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "{who} giắt một nhánh mùi tàu để người nhà nhận ra mình trong khói. Sau đêm ấy, ở rừng sâu chỉ còn lại một phần.",
+    "d": "{who} giắt một nhánh mùi tàu để người nhà nhận ra mình trong khói. Sau đêm ấy, ở rừng sâu mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Mái Ngói Hồi Mạch Đan"
   },
@@ -401,7 +401,7 @@
     "el": "loi",
     "where": "Sự kiện trả lại sổ nợ ở chợ cũ",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người chép sổ chợ xóa nợ của một nhà trước lúc đi xa. Sau đêm ấy, ở rừng sâu chỉ còn lại một phần.",
+    "d": "Người chép sổ chợ xóa nợ của một nhà trước lúc đi xa. Sau đêm ấy, ở rừng sâu mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Ngô Đồng An Mộng Đan"
   },
@@ -485,7 +485,7 @@
     "el": "phat",
     "where": "Sự kiện đào tàn hương dưới gốc cây",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "{who} vùi tàn hương dưới gốc cây trước khi rời {pl}. Sau đêm ấy, ở hang núi chỉ còn lại một phần.",
+    "d": "{who} vùi tàn hương dưới gốc cây trước khi rời {pl}. Sau đêm ấy, ở hang núi mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Tuyết Vĩ An Mộng Đan"
   },
@@ -569,7 +569,7 @@
     "el": "phong",
     "where": "Sự kiện đem than qua sân tuyết",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người gánh tro giữ một hòn than cho lò sưởi của trẻ nhỏ. Sau đêm ấy, ở hang dưới biển chỉ còn lại một phần.",
+    "d": "Người gánh tro giữ một hòn than cho lò sưởi của trẻ nhỏ. Sau đêm ấy, ở hang dưới biển mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Đằng Sa Hoàn Linh Đan"
   },
@@ -653,7 +653,7 @@
     "el": "am",
     "where": "Sự kiện nhóm lại bếp cháo trước cổng",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "{who} nhặt củi quanh sơn môn để nấu cháo cho khách vãng lai. Sau đêm ấy, ở rạn triều chỉ còn lại một phần.",
+    "d": "{who} nhặt củi quanh sơn môn để nấu cháo cho khách vãng lai. Sau đêm ấy, ở rạn triều mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Thổ Vũ Dẫn Tu Đan"
   },
@@ -737,7 +737,7 @@
     "el": "vo",
     "where": "Sự kiện dẫn đàn ngỗng qua đường hẹp",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người chăn ngỗng gõ nhịp bằng cây gậy thay lời xin đường. Sau đêm ấy, ở hang dưới biển chỉ còn lại một phần.",
+    "d": "Người chăn ngỗng gõ nhịp bằng cây gậy thay lời xin đường. Sau đêm ấy, ở hang dưới biển mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Hoa Cát Bồi Huyết Đan"
   },
@@ -821,7 +821,7 @@
     "el": "am",
     "where": "Sự kiện mở gói kê ở trạm thư",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "{who} gửi một nhúm tóc trong gói hạt kê cho người ở xa. Sau đêm ấy, ở hoang nguyên chỉ còn lại một phần.",
+    "d": "{who} gửi một nhúm tóc trong gói hạt kê cho người ở xa. Sau đêm ấy, ở hoang nguyên mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Hoàng Ngõa Hoàn Linh Đan"
   },
@@ -905,7 +905,7 @@
     "el": "thuy",
     "where": "Sự kiện nhặt cuốn kinh dưới bánh",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người đẩy xe chèn bánh bằng một cuốn kinh đã đọc thuộc. Sau đêm ấy, ở phế trạch chỉ còn lại một phần.",
+    "d": "Người đẩy xe chèn bánh bằng một cuốn kinh đã đọc thuộc. Sau đêm ấy, ở phế trạch mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Dạ Liêm An Mộng Đan"
   },
@@ -989,7 +989,7 @@
     "el": "vo",
     "where": "Sự kiện treo lại chuông dưới mái",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "{who} buộc chuông dưới mái thay lời nhắn đã về tới nhà. Sau đêm ấy, ở thiên lộ chỉ còn lại một phần.",
+    "d": "{who} buộc chuông dưới mái thay lời nhắn đã về tới nhà. Sau đêm ấy, ở thiên lộ mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Hàn Mặc Hồi Mạch Đan"
   },
@@ -1073,7 +1073,7 @@
     "el": "am",
     "where": "Sự kiện mở lại ô cửa bị bít",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người thợ hồ chừa một ô cửa thấp để bà nhìn đám trẻ nô đùa. Sau đêm ấy, ở thềm cổ chỉ còn lại một phần.",
+    "d": "Người thợ hồ chừa một ô cửa thấp để bà nhìn đám trẻ nô đùa. Sau đêm ấy, ở thềm cổ mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Băng Lân Bồi Huyết Đan"
   },
@@ -1129,7 +1129,7 @@
     "el": "moc",
     "where": "Sự kiện rót chén trà thứ bảy",
     "use": "Dùng làm linh thảo trong các công thức luyện chế đã mở.",
-    "d": "Người hầu trà đếm được sáu chén, vẫn rót sang chén thứ bảy. Sau đêm ấy, ở hang cuối đường mây chỉ còn lại một phần.",
+    "d": "Người hầu trà đếm được sáu chén, vẫn rót sang chén thứ bảy. Sau đêm ấy, ở hang cuối đường mây mọc lên thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Dạ Liêm Tán Độc Đan"
   },
@@ -1185,7 +1185,7 @@
     "el": "phat",
     "where": "Sự kiện rót chén trà thứ bảy",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người hầu trà đếm được sáu chén, vẫn rót sang chén thứ bảy. Sau đêm ấy, ở bờ ruộng chỉ còn lại một phần.",
+    "d": "Người hầu trà đếm được sáu chén, vẫn rót sang chén thứ bảy. Sau đêm ấy, ở bờ ruộng kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Đăng"
   },
@@ -1269,7 +1269,7 @@
     "el": "thuy",
     "where": "Sự kiện gỡ dây đò qua sông",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người chèo đò buộc dây vào cổ tay để đứa trẻ dám qua sông. Sau đêm ấy, ở bờ ruộng chỉ còn lại một phần.",
+    "d": "Người chèo đò buộc dây vào cổ tay để đứa trẻ dám qua sông. Sau đêm ấy, ở bờ ruộng kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Trận bàn"
   },
@@ -1353,7 +1353,7 @@
     "el": "kim",
     "where": "Sự kiện gõ máng cám lúc canh tư",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Chủ cũ vẫn quay về gõ máng cám vào giờ cho gà ăn. Sau đêm ấy, ở rừng sâu chỉ còn lại một phần.",
+    "d": "Chủ cũ vẫn quay về gõ máng cám vào giờ cho gà ăn. Sau đêm ấy, ở rừng sâu kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Hộ tâm ngọc"
   },
@@ -1437,7 +1437,7 @@
     "el": "bang",
     "where": "Sự kiện nhấc nong khi trời đổ mưa",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "{who} viết tên bạn lên cái nong trước ngày phơi mẻ lúa cuối. Sau đêm ấy, ở hang núi chỉ còn lại một phần.",
+    "d": "{who} viết tên bạn lên cái nong trước ngày phơi mẻ lúa cuối. Sau đêm ấy, ở hang núi kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Tháp"
   },
@@ -1521,7 +1521,7 @@
     "el": "phat",
     "where": "Sự kiện gánh củi lên bậc đá",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người đốn củi gác bó nhẹ nhất cạnh nhà có người ốm. Sau đêm ấy, ở rừng sâu chỉ còn lại một phần.",
+    "d": "Người đốn củi gác bó nhẹ nhất cạnh nhà có người ốm. Sau đêm ấy, ở rừng sâu kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Đăng"
   },
@@ -1605,7 +1605,7 @@
     "el": "phong",
     "where": "Sự kiện dỡ xà gãy trong phế trạch",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "{who} lấy cánh tay đỡ xà nhà cho người phía dưới bò ra. Sau đêm ấy, ở rạn triều chỉ còn lại một phần.",
+    "d": "{who} lấy cánh tay đỡ xà nhà cho người phía dưới bò ra. Sau đêm ấy, ở rạn triều kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Đan lô"
   },
@@ -1689,7 +1689,7 @@
     "el": "bang",
     "where": "Sự kiện giở mặt trái chiếc áo",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người bị câm viết hết lời dặn trên mặt trong áo khoác. Sau đêm ấy, ở hang dưới biển chỉ còn lại một phần.",
+    "d": "Người bị câm viết hết lời dặn trên mặt trong áo khoác. Sau đêm ấy, ở hang dưới biển kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Châu"
   },
@@ -1773,7 +1773,7 @@
     "el": "am",
     "where": "Sự kiện gửi cuộn chỉ ở trạm nghỉ",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "{who} để một cuộn chỉ cạnh gối cho người sắp lên đường. Sau đêm ấy, ở phế trạch chỉ còn lại một phần.",
+    "d": "{who} để một cuộn chỉ cạnh gối cho người sắp lên đường. Sau đêm ấy, ở phế trạch kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Trận bàn"
   },
@@ -1857,7 +1857,7 @@
     "el": "thuy",
     "where": "Sự kiện nhặt lưới rách trong lau",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người đánh cá cắt lưới để gỡ một bàn tay mắc dưới sông. Sau đêm ấy, ở hang cuối đường mây chỉ còn lại một phần.",
+    "d": "Người đánh cá cắt lưới để gỡ một bàn tay mắc dưới sông. Sau đêm ấy, ở hang cuối đường mây kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Bảo châu"
   },
@@ -1941,7 +1941,7 @@
     "el": "phat",
     "where": "Sự kiện mở cửa căn buồng kín",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "{who} nhốt tiếng khóc trong một gian nhà để trẻ ngoài sân yên giấc. Sau đêm ấy, ở thiên lộ chỉ còn lại một phần.",
+    "d": "{who} nhốt tiếng khóc trong một gian nhà để trẻ ngoài sân yên giấc. Sau đêm ấy, ở thiên lộ kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Trận bàn"
   },
@@ -1983,7 +1983,7 @@
     "el": "kim",
     "where": "Sự kiện nhặt ấm thuốc ở hiên",
     "use": "Dùng làm linh khoáng trong các công thức luyện chế đã mở.",
-    "d": "Người đun thuốc thức đến lúc ấm nứt vì đợi tiếng chân về. Sau đêm ấy, ở thiên lộ chỉ còn lại một phần.",
+    "d": "Người đun thuốc thức đến lúc ấm nứt vì đợi tiếng chân về. Sau đêm ấy, ở thiên lộ kết lại thứ này, nay chỉ còn lại một ít.",
     "status": "active",
     "recipeNotes": "Bảo châu"
   },

@@ -33,7 +33,7 @@ export function ThamDo() {
         <div><span>So với ngươi</span><b>{PS.DTAG[PS.dangerTag(n)]}</b></div>
         <div><span>Linh khí</span><b>{PS.LK_N[PS.lkOf(n)]}</b></div>
         <div><span>Lục soát mà đụng yêu ma</span><b>{fp}%</b></div>
-        <div><span>Gặp cơ duyên, kỳ ngộ</span><b>{100 - fp}%</b></div>
+        <div><span>Gặp chuyện khác (người, vật, đôi khi cơ duyên)</span><b>{100 - fp}%</b></div>
         <div><span>Lục soát lần này trong tháng</span><b>{n.exploreT === Math.floor(PS.W().t / PS.HM) ? Math.min(3, n.explore) : 0} / 3</b></div>
       </div>
       <h4 className="sgrp">Yêu ma có thể gặp</h4>

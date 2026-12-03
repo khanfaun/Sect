@@ -3546,6 +3546,11 @@ const TESTS = {
     ok(/chuyện “/.test(run("JSON.stringify(EVMAP.bao_an.t)")), 'người báo ân nhắc đúng tên chuyện cũ');
     ok(run("CAT.relics.filter(x=>!['giap','gang','hotam'].includes(x.k)&&/(^| )(Áo Tơi|Ảnh Giáp|Sổ Sờn|Vết Son)( |$)/.test(x.n)).length")===0, 'tên pháp bảo không ghép tên đồ khác loại');
     ok(run("(()=>{const b=CAT.beasts||[];const f=n=>(b.find(x=>(x.nb||[])[0]===n)||{}).i;return f('Cóc Đốm Men')==='🐸'&&f('Rùa Vai Băng')==='🐢'})()"), 'cóc / rùa có hình đúng loài');
+    ok(run("sbLoi({type:'dam'}).every(x=>!/hoẵng|gà rừng/.test(x))&&sbLoi({type:'rung'}).length===3"), 'săn bắt ở đầm lầy kể chuyện cá, ngó sen, không kể hoẵng');
+    ok(run("P.canh_dam.every(x=>!/Sóng vỗ|Bến đò/.test(x))"), 'cảnh đầm lầy không có sóng vỗ, bến đò');
+    ok(!/không biết lạnh/.test(run("contentText('core2_11-dot-22-do-khoi_js.014')")), 'tuổi thơ hợp hỏa không còn khoe khoẻ (đụng với thân thể ốm yếu)');
+    ok(run("CAT.mats.filter(x=>/chỉ còn lại một phần\\.$/.test(x.d||'')).length")===0, 'lời tả nguyên liệu từ chuyện cũ có nói món đồ ở đâu ra');
+    ok(!run("JSON.stringify(PLACE.sfx)").includes('Xóm'), 'tên thôn không còn kiểu "Lạc Lôi Xóm"');
   },
   ngoai_hinh() {
     const seed0 = fixtureSeed; // không làm lệch seed của các bài sau

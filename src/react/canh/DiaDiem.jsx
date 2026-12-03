@@ -139,7 +139,7 @@ export function DiaDiem({ sc }) {
           <span>{PS.capS(PS.TYPE_NAME[n.type])}</span><span>{PS.REG[r.region].n}</span>
           <span>Linh khí {PS.LK_N[PS.lkOf(n)].toLowerCase()}</span>
         </div>
-        {M && <div className="pl-kv"><div><small>Tọa trấn</small><span>{M.luc}</span></div><div><small>Quy mô</small><span>{M.quy}</span></div>{PS.SETTLE.includes(n.type) && <div><small>Danh tiếng nơi này</small><span>{PS.danhName(n)}</span></div>}</div>}
+        {M && <div className="pl-kv"><div><small>{PS.isWild(n) ? "Ở đây có" : "Tọa trấn"}</small><span>{M.luc}</span></div><div><small>Quy mô</small><span>{M.quy}</span></div>{PS.SETTLE.includes(n.type) && <div><small>Danh tiếng nơi này</small><span>{PS.danhName(n)}</span></div>}</div>}
       </header>
       {laCanhNoi(n) ? <div className="cn-khu">
         <CanhNoi n={n} all={all} sc={sc} />

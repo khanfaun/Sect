@@ -45,7 +45,7 @@ function lifeStory(r,items,region){const og=ORIGIN.find(o=>o.id===r.origin);cons
   if(r.origin==='duoc')L.push(f(contentText("core2_11-dot-22-do-khoi_js.lifeStory.045")));
   if(r.origin==='buon')L.push(f(contentText("core2_11-dot-22-do-khoi_js.lifeStory.046")));
   if(r.origin==='khat')L.push(f(contentText("core2_11-dot-22-do-khoi_js.lifeStory.047")));
-  for(const o of items)L.push(lsFill(o.s,Object.assign({n:o.n,v:o.v},v)));
+  for(const o of items)L.push(lsFill(o.s,Object.assign({n:o.n,v:typeof numVi==="function"&&o.v<=10?numVi(o.v):o.v},v)));
   // hiện tại
   L.push(f(contentText("core2_11-dot-22-do-khoi_js.lifeStory.048")+Math.floor(r.age)+contentText("core2_11-dot-22-do-khoi_js.lifeStory.049")+(region?' '+region.replace(/\b[Nn]gươi\b/g,ten2):'')));
   L.push(f(tuArt()?contentText("core2_11-dot-22-do-khoi_js.lifeStory.050"):contentText("core2_11-dot-22-do-khoi_js.lifeStory.051")));
