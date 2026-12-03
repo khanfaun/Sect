@@ -62,7 +62,7 @@ function bossFight(){startCombat('boss',{kind:'boss'});}
 function price(base){const fx=aggFx();return Math.max(1,Math.round(base*SC[rT()]*(1-Math.min(40,fx.shopP||0)/100)));}
 function openShop(n){
   const r=G.run;const back=sceneBack();const a=npc('thuong');const v=Object.assign(baseV(),{a});
-  const text=!n?T([contentText("core_10-quan-ai_js.openShop.029"),contentText("core_10-quan-ai_js.openShop.030")],v):T([contentText("core_10-quan-ai_js.openShop.031"),contentText("core_10-quan-ai_js.openShop.032"),contentText("core_10-quan-ai_js.openShop.033"),contentText("core_10-quan-ai_js.openShop.034"),contentText("core_10-quan-ai_js.openShop.035")],v);
+  const text=!n?T([contentText("core_10-quan-ai_js.openShop.029"),contentText("core_10-quan-ai_js.openShop.030")],v):T(shopLoiKe(n),v);
   const m=Math.floor(W().t/HM);
   if(n&&n.shop&&n.shop.m===m&&n.shop.kiep===r.kiep){r.scene={type:'shop',text,items:n.shop.items,heal:n.shop.heal,back,node:n.id};return;}
   const items=[];
@@ -133,3 +133,8 @@ function die(cause,info){
 function fogToMemory(){for(const R0 of W().regions)for(const n of R0.nodes){if(n.fog>=2){n.fog=1;n.memory=true;}else if(n.fog===1&&!n.memory){n.fog=0;}}}
 function retire(){die('quyan');}
 function victory(){die('phithang');}
+
+// 2026-12: lời tả cửa hàng hợp nơi: thôn nhỏ không có "chi nhánh thương hội" hay "phường thị đông nghịt"; phàm nhân chưa có túi trữ vật
+function shopLoiKe(n){const k=x=>contentText("core_10-quan-ai_js.openShop."+x);const pham=!!(G.run&&G.run.pham);
+  if(n&&['tran','tutran'].includes(n.type))return [k('031'),k('032')];
+  const L=[k('031'),k('032'),k('034'),k('035')];if(!pham)L.push(k('033'));return L;}

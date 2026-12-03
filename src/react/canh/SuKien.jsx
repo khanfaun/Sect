@@ -39,7 +39,7 @@ export function SuKien({ sc }) {
       </div>
     </>}
     {/* tin đồn chỉ hiện lúc đang chọn, ghi rõ là tin đồn để không lẫn vào lời kể */}
-    {sc.news && choose && <p className="news"><b>Tin đồn giang hồ:</b> {sc.news}</p>}
+    {sc.news && choose && <p className="news"><b>Tin đồn giang hồ:</b> {String(sc.news).replace(/^Lời truyền miệng:\s*/, "")}</p>}
     <Chips list={sc.chips} />
     {choose && <CacLuaChon sc={sc} />}
   </>;

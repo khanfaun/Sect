@@ -166,7 +166,7 @@ export function DiaDiem({ sc }) {
           <div className="choices">{bigBtns}{entBtns}</div>
         </>}
         {evs.length > 0 && <>
-          <h3 className="grp now"><Ib n="bell" c="seal" />Trước mắt<i {...tip('Những chuyện này không chờ ai. Bỏ mặc lâu thì tự mất.')}>biến mất sau chừng {Math.max(1, Math.round((n.evs.until - w.t) / PS.HY))} năm</i></h3>
+          <h3 className="grp now"><Ib n="bell" c="seal" />Trước mắt<i {...tip('Những chuyện này không chờ ai. Bỏ mặc lâu thì tự mất.')}>biến mất sau chừng {PS.durH(Math.max(PS.HD, n.evs.until - w.t))}</i></h3>
           <div className="choices">{evBtns}</div>
         </>}
         {!sc.venue && !specials && <p className="hint pl-goi">Chạm vào một công trình để vào.</p>}

@@ -32,7 +32,7 @@ export function PhuongThi({ sc }) {
   const { G, UI } = PS;
   const r = G.run, tab = UI.tab.shop || 'buy';
   return (
-    <Card title="Phường thị" sub={r.place.n} cls="tall" x
+    <Card title={['tran', 'tutran'].includes(r.place && r.place.t) ? 'Tiệm tạp hóa' : 'Phường thị'} sub={r.place.n} cls="tall" x
       foot={<><span className="grow">Trong túi: {(r.st > 0 || !PS.isPham()) && <Stone v={r.st} />} <span className="cost-b">🪙{PS.fmtBac(r.bac || 0)}</span></span><GoBtn act="next" label="Rời đi" arg="" cls="pri" /></>}>
       <Ke className="shop-top" t={sc.text} />
       <Tabs k="shop" list={[['buy', 'Mua'], ['svc', 'Việc khác']]} cur={tab} />

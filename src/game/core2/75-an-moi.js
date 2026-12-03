@@ -75,3 +75,6 @@ function anDuThang(r){r=r||G.run;if(!r||!feat('an')||r.anFree||!needFood(r))retu
 {const _ba=bacAdd;bacAdd=function(d,why){const r=G.run;const b0=r&&r.bac||0;const o=_ba.apply(this,arguments);
   if(r&&r.flags&&!r.flags.tienGop&&b0<TIEN.luong&&(r.bac||0)>=TIEN.luong&&typeof note==='function'){r.flags.tienGop=1;note('Đủ '+TIEN.luong+' xu thì tự gộp thành 1 lượng bạc ('+TIEN.vang/TIEN.luong+' lượng bạc thành 1 lượng vàng). Tiền không mất đi.','');dbg('tien.gop',{b0,b:r.bac});}
   return o;};}
+// 2026-12: mô tả đồ ăn ghi rõ no được bao lâu (trước người chơi không biết bánh bao khác bao gạo rang thế nào)
+for(const id in (AN.mon||{})){const x=CAT.byId[id],m=AN.mon[id];if(!x||!m||x._noTh)continue;x._noTh=1;
+  const th=m.thang;x.d=(x.d||'')+' No chừng '+(th<1?'nửa tháng':th===1?'một tháng':numVi(th)+' tháng')+' (phàm nhân; tu sĩ lâu hơn).';}

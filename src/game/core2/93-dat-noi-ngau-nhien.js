@@ -120,3 +120,20 @@ function noiAnhKhoa(n){const M=typeof ASSET!=='undefined'&&ASSET.map;if(!M)retur
   else if(n.type==='tran'&&n.tuSi)L=ds('map-dd-tutran-');
   if(!L.length)L=ds('map-dd-'+n.type+'-');if(!L.length&&n.type==='yeusao')L=ds('map-dd-sao-');
   return L.length?L[(n.bt||0)%L.length]:null;}
+// 2026-12: tên ghép tiền tố + hậu tố trùng chữ ("Thi Âm Thi Động", "Thúy Trúc Trúc Xá"): đổi sang hậu tố khác cùng loại không trùng chữ.
+// Không gọi máy ngẫu nhiên (giữ nguyên hạt giống thế giới); chỉ áp cho thế giới mới tạo.
+function tenTrungChu(n){const w=String(n||'').toLowerCase().split(/\s+/);return new Set(w).size<w.length;}
+function tenDoiHauTo(n){if(!tenTrungChu(n))return n;const ds=[...Object.values(SECT_SFX)].concat(Object.values(NEWT||{}).map(x=>x.sfx||[]),Object.values((typeof PLACE!=='undefined'&&PLACE.sfx)||{}).filter(Array.isArray));
+  for(const L of ds){const s=L.filter(x=>n.endsWith(' '+x)).sort((a,b)=>b.length-a.length)[0];if(!s)continue;const pre=n.slice(0,n.length-s.length-1);
+    const pw=new Set(pre.toLowerCase().split(/\s+/));const alt=L.find(x=>x!==s&&!x.toLowerCase().split(/\s+/).some(t=>pw.has(t))&&!tenTrungChu(pre+' '+x));if(alt)return pre+' '+alt;}
+  // không có hậu tố thay thế: bỏ chữ lặp lần sau ("Hắc Sát Sát Môn" → "Hắc Sát Môn")
+  const seen=new Set(),o=[];for(const x of String(n).split(/\s+/)){const k=x.toLowerCase();if(seen.has(k))continue;seen.add(k);o.push(x);}return o.length>=2?o.join(' '):n;}
+{const _gw=genWorld;genWorld=function(seed){const w=_gw.apply(this,arguments);try{const doi={};
+  for(const sc of w.sects||[]){const m=tenDoiHauTo(sc.n);if(m!==sc.n){doi[sc.n]=m;sc.n=m;}}
+  for(const R0 of w.regions||[])for(const n of R0.nodes||[]){if(doi[n.name])n.name=doi[n.name];else{const m=tenDoiHauTo(n.name);if(m!==n.name){doi[n.name]=m;n.name=m;}}if(n.owner&&doi[n.owner])n.owner=doi[n.owner];}
+  const K=Object.keys(doi);if(K.length){dbg('ten.hauTo',doi);
+    // đổi đồng bộ mọi chỗ khác trong thế giới có ghi tên cũ (thiên kiêu thuộc tông nào, sử ký…)
+    const sua=v=>{let x=v;for(const k of K)if(x.includes(k))x=x.split(k).join(doi[k]);return x;};
+    const di=(o,d)=>{if(!o||typeof o!=='object'||d>8)return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){const m=sua(v);if(m!==v)o[k]=m;}else if(v&&typeof v==='object')di(v,d+1);}};
+    for(const k of Object.keys(w))if(k!=='regions')di(w[k],0);}
+  }catch(e){console.error(e);}return w;};}

@@ -1,7 +1,7 @@
 [
   {
     "id": "thu_chuot_vanh_tai_nau",
-    "i": "🐾",
+    "i": "🐀",
     "nb": [
       "Chuột Vành Tai Nâu",
       "Chuột Bờ Gạch"
@@ -28,7 +28,7 @@
   },
   {
     "id": "thu_coc_dom_men",
-    "i": "🐍",
+    "i": "🐸",
     "nb": [
       "Cóc Đốm Men",
       "Thiềm Men Đục"
@@ -167,7 +167,7 @@
   },
   {
     "id": "thu_de_sung_quap",
-    "i": "🦌",
+    "i": "🐐",
     "nb": [
       "Dê Sừng Quặp",
       "Dê Đầu Dốc"
@@ -224,7 +224,7 @@
   },
   {
     "id": "thu_ech_reu_co",
-    "i": "🐍",
+    "i": "🐸",
     "nb": [
       "Ếch Rêu Cổ",
       "Ếch Cổ Xanh"
@@ -391,7 +391,7 @@
   },
   {
     "id": "thu_rai_ca_bung_vo",
-    "i": "🐾",
+    "i": "🦦",
     "nb": [
       "Rái Cá Bưng Vỏ",
       "Rái Cốc Bạc"
@@ -419,7 +419,7 @@
   },
   {
     "id": "thu_son_duong_chop_sung",
-    "i": "🦌",
+    "i": "🐐",
     "nb": [
       "Sơn Dương Chớp Sừng",
       "Dương Sừng Chia Tia"
@@ -531,7 +531,7 @@
   },
   {
     "id": "thu_rua_vai_bang",
-    "i": "🐍",
+    "i": "🐢",
     "nb": [
       "Rùa Vai Băng",
       "Quy Vai Sương"
@@ -560,7 +560,7 @@
   },
   {
     "id": "thu_doi_mui_dong",
-    "i": "🐾",
+    "i": "🦇",
     "nb": [
       "Dơi Mũi Đồng",
       "Bức Mũi Thau"
@@ -615,7 +615,7 @@
   },
   {
     "id": "thu_buom_bui_tram",
-    "i": "🪲",
+    "i": "🦋",
     "nb": [
       "Bướm Bụi Trầm",
       "Điệp Cánh Hương"
@@ -643,7 +643,7 @@
   },
   {
     "id": "thu_lon_rung_mui_da",
-    "i": "🐾",
+    "i": "🐗",
     "nb": [
       "Lợn Rừng Mũi Đá",
       "Trư Ủi Bờ"
@@ -672,7 +672,7 @@
   },
   {
     "id": "thu_cua_go_vach",
-    "i": "🪲",
+    "i": "🦀",
     "nb": [
       "Cua Gõ Vách",
       "Giải Kìm Sẫm"
@@ -891,7 +891,7 @@
   },
   {
     "id": "thu_rua_san_ho_chan_nang",
-    "i": "🐍",
+    "i": "🐢",
     "nb": [
       "Rùa San Hô Chân Nặng",
       "Quy San Hô Đỏ"
@@ -1112,7 +1112,7 @@
   },
   {
     "id": "thu_de_mat_tro",
-    "i": "🦌",
+    "i": "🐐",
     "nb": [
       "Dê Mắt Tro",
       "Dương Sừng Lệch"
@@ -1195,7 +1195,7 @@
   },
   {
     "id": "thu_nhen_luoi_re",
-    "i": "🪲",
+    "i": "🕷️",
     "nb": [
       "Nhện Lưới Rễ",
       "Chu Tơ Nhựa"
@@ -1279,7 +1279,7 @@
   },
   {
     "id": "thu_lon_nau_da_day",
-    "i": "🐾",
+    "i": "🐗",
     "nb": [
       "Lợn Nâu Da Dày",
       "Trư Lăn Đá"
@@ -1503,7 +1503,7 @@
   },
   {
     "id": "thu_vuon_go_may",
-    "i": "🐾",
+    "i": "🐒",
     "nb": [
       "Vượn Gõ Mây",
       "Viên Gõ Thềm"
@@ -1643,7 +1643,7 @@
   },
   {
     "id": "thu_chim_ung_canh_kim",
-    "i": "🪶",
+    "i": "🦅",
     "nb": [
       "Chim Ưng Cánh Kim",
       "Ưng Mép Sáng"

@@ -62,7 +62,8 @@ function ngDo(ma,aid){const r=G.run,sc=r&&r.scene;if(!sc||sc.type!=='place')retu
   saveSoon();return true;}
 {const _vd=vtDo;vtDo=function(id){if(typeof id==='string'&&id.startsWith('ng:')){const [,ma,aid]=id.split(':');return ngDo(ma,aid);}return _vd.apply(this,arguments);};}
 {const _pa=placeActs;placeActs=function(n){const L=_pa.apply(this,arguments);if(feat('nghe')&&feat('tien')&&n&&n.state!=='ruin'&&!L.some(x=>x.a==='muusinh')&&ngList(n).length)
-  L.push({a:'muusinh',i:'🧺',l:contentText('vt.act'),h:0,tip:contentText('vt.tip'),dis:false,x:''});return L;};}
+  {const thue=typeof VIEC_THUE!=='undefined'&&VIEC_THUE.some(v=>v.noi.includes(n.type)); // 2026-12: nơi hoang dã không có ai thuê: gọi là làm nghề, không phải "tìm việc làm thuê"
+  L.push({a:'muusinh',i:'🧺',l:thue?contentText('vt.act'):'Làm nghề kiếm sống',h:0,tip:thue?contentText('vt.tip'):'Tự làm nghề của mình ở đây (hái lượm, đánh bắt…) để kiếm tiền',dis:false,x:''});}return L;};}
 
 // ----- sự kiện nghề: chỉ hiện khi đang theo nghề và đúng tầng bậc -----
 function ngEvTags(d){const T=(d&&d.tags)||[];const m=T.find(x=>/^nghe:/.test(x));if(!m)return null;const t=T.find(x=>/^nghe-tang:/.test(x));return {ma:m.slice(5),tang:t?+t.slice(10):null};}

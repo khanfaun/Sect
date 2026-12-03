@@ -308,14 +308,14 @@
       },
       "actors": {},
       "text": [
-        "Có người gọi tên ngươi từ phía sau. Quay lại, ngươi mất một lúc mới nhận ra: {$s.ten}, người ngươi từng {$s.d} năm nào. Giờ {$s.hn} đã khác xưa nhiều.",
-        "Một đoàn người dừng lại trước mặt ngươi. Kẻ dẫn đầu xuống ngựa, cúi đầu thật thấp: “Còn nhớ {$s.ten} không? Ơn {$s.d} năm ấy, hôm nay xin trả.”"
+        "Có người gọi tên ngươi từ phía sau. Quay lại, ngươi mất một lúc mới nhận ra: {$s.ten}, người ngươi từng giúp trong chuyện “{$s.d}” năm nào. Giờ {$s.hn} đã khác xưa nhiều.",
+        "Một người ăn vận tươm tất dừng lại trước mặt ngươi, cúi đầu thật thấp: “Còn nhớ {$s.ten} không? Ơn ngươi giúp trong chuyện “{$s.d}” năm ấy, hôm nay xin trả.”"
       ],
       "choices": [
         {
           "i": "🤝",
           "l": "Nhận tấm lòng",
-          "t": "{$s.ten} kể đã tu luyện ra sao, đã qua những gì. Lúc chia tay, {$s.hn} nhất quyết để lại một món quà.",
+          "t": "{$s.ten} kể những năm qua đã sống ra sao, đã qua những gì. Lúc chia tay, {$s.hn} nhất quyết để lại một món quà.",
           "e": {
             "relic": 1,
             "pill": 1,

@@ -108,7 +108,7 @@ function emoIc(e){if(e==='?')return '<i class="qmk">?</i>';if(e==='💎')return 
 // "+130% lịch luyện", "−20% tu vi" → mũi tên xanh chỉ lên / đỏ chỉ xuống, càng nhiều càng nhiều mũi tên (số thật để ở chú thích khi rê/chạm)
 function gainLv(p){return p>=80?3:p>=30?2:1;}
 function gainArrow(h){return String(h).replace(/([+\-−])\s*(\d+(?:[.,]\d+)?)\s*%\s*(tu vi|lịch luyện)/gi,(m,sg,num,nm)=>{const dn=sg!=='+';const n=gainLv(parseFloat(num.replace(',','.')));
-  return `<span class="chev gain c${n}${dn?' dn':''}" title="${sg}${num}%">${'<svg viewBox="0 0 20 13"><path d="M1 7L10 1L19 7V12L10 6L1 12Z"/></svg>'.repeat(n)}</span> ${nm}`;});}
+  return `<span class="chev gain c${n}${dn?' dn':''}" title="${sg}${num}%">${'<svg viewBox="0 0 20 13"><path d="M1 7L10 1L19 7V12L10 6L1 12Z"/></svg>'.repeat(n)}</span><small class="gain-n">${sg}${num}%</small> ${nm}`;});} // 2026-12: thêm số nhỏ sau mũi tên (điện thoại không rê chuột xem được title)
 function emoTxt(h){return gainArrow(String(h)).replace(/💎/g,'<i class="rh"></i>').replace(/⏳/g,ic('hour'));}
 function chipsHTML(ch){if(!ch||!ch.length)return '';return `<div class="chips">${ch.map(c=>`<span class="chip ${c.c||''}${c.tier!=null?' tq':''}"${c.tier!=null?` style="${pcs(c.tier)}"`:''}${ta(c.tip)}${c.h?` data-tiph="${esc(c.h)}"`:''}>${emoIc(c.i)} ${emoTxt(esc(c.t))}</span>`).join('')}</div>`;}
 function elSeal(e){const E=EL[e]||EL.vo;return `<span class="el el-${e}"${ta('Hệ '+E.n+(KHAC[e]?'\nKhắc '+EL[KHAC[e]].n:''))}>${E.c}</span>`;}

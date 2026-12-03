@@ -15,7 +15,7 @@ function contentTriggerOk(d){
  if(tr.membership==='own'&&(!r.flags.tongmon||!n||n.type!=='tong'||(n.owner||n.name)!==contentSectName()))return false;
  if(tr.membership==='any'&&!r.flags.tongmon)return false;
  if(tr.minUserLevel!=null&&plv()<tr.minUserLevel)return false;
- if(tr.time&&tr.time.part&&!tr.time.part.includes(partOf(W().t)))return false;
+ if(tr.time&&tr.time.part&&!EV_GIO_THA&&!tr.time.part.includes(partOf(W().t)))return false;
  if(tr.time&&tr.time.season&&!tr.time.season.includes(seasonOf(W().t)))return false;
  if(tr.cooldownHours&&W().t-((r.contentLast||{})[d.id]??-Infinity)<tr.cooldownHours)return false;
  if(tr.requiresItem&&!hasItem(tr.requiresItem))return false;
@@ -117,10 +117,11 @@ function contentRumor(){const r=G.run,w=W();const rv=pick(r.rivals);if(!rv)retur
 // Danh sách "chuyện trước mắt" hết hiệu lực khi giờ, mùa, cảnh giới hoặc điều kiện đổi.
 nodeEvs=function(n){const r=G.run,w=W();if(!n||n.type==='ai')return [];
  const original=r.place;r.place={n:n.name,t:n.type,owner:n.owner};
- try{const stamp=[r.kiep,rT(),partOf(w.t),seasonOf(w.t),Math.floor(w.t/HM)].join(':');
-  const cached=n.evs&&n.evs.stamp===stamp?n.evs.L.filter(id=>EVMAP[id]&&contentPoolOk(EVMAP[id],tAs(n.type),'explore',!!EVMAP[id].spec)):[];
-  if(cached.length){n.evs.L=cached;return cached;}
-  const L=[],count=isWild(n)?3:2;for(let i=0;i<12&&L.length<count;i++){const id=pickEvent(n.type,'explore');if(id&&!L.includes(id))L.push(id);}n.evs={stamp,kiep:r.kiep,until:w.t+HM,L};return L;
+ try{const stamp=[r.kiep,rT(),seasonOf(w.t)].join(':'); // 2026-12: bỏ buổi trong ngày và tháng khỏi dấu: trước đổi buổi (vài giờ) là cả danh sách bị thay
+  const hop=id=>EVMAP[id]&&contentPoolOk(EVMAP[id],tAs(n.type),'explore',!!EVMAP[id].spec);
+  // 2026-12: chuyện trái buổi (giấc mơ chỉ ban đêm…) chỉ tạm ẩn, không xoá khỏi danh sách; đêm lại hiện
+  if(n.evs&&n.evs.stamp===stamp&&w.t<=(n.evs.until||0)){n.evs.L=n.evs.L.filter(id=>EVMAP[id]);return n.evs.L.filter(hop);} // còn hạn thì giữ, kể cả khi đã làm hết (không bốc lại ngay)
+  const L=[],count=isWild(n)?3:2;for(let i=0;i<12&&L.length<count;i++){const id=pickEvent(n.type,'explore');if(id&&!L.includes(id))L.push(id);}n.evs={stamp,kiep:r.kiep,until:w.t+3*HM,L};return L.filter(hop);
  }finally{r.place=original;}
 };
 {const _se=startEvent;startEvent=function(id,extra){const e=EVMAP[id];if(e&&e.content&&!contentTriggerOk(e.content))return false;return _se(id,extra);};}
@@ -138,3 +139,13 @@ const CONTENT_MEMBER_ACTIONS=['lib','tongviec','conghien','tinhthat'];
 {const _cc=combatContinue;combatContinue=function(){const sc=G.run&&G.run.scene;const d=sc&&sc.type==='combat'&&sc.after&&sc.after.kind==='ev'&&CONTENT_EVENTS.find(d=>d.id===sc.after.ev.id);const fled=sc&&sc.over==='flee';const out=_cc();if(fled&&d&&d.chain&&G.run)applyE({chainMark:[d.chain.id,d.chain.part,-1]});return out;};}
 // Ghi sàn vào đối tượng được sinh, không chỉ làm đẹp yêu cầu khi hiển thị.
 {const _gr=genRelic;genRelic=function(t){const x=_gr(t);if(x)x.req=relReq(x);return x;};}
+// 2026-12: nơi hoang được tính "như" một loại khác (đầm lầy như bờ sông, khoáng mạch như núi…) thì không nhận chuyện của xóm làng
+// (chuyện chỉ ghi cho trấn/thành + đúng một loại hoang đó: đò ngang, hội hoa đăng, đám trẻ ra mương…)
+const XOM_T=['tran','thanh','tutran','tuthanh','cho'],HOANG_T=['rung','nui','song','bien','hoang','dong','phe','thien'];
+function chuyenXomLac(e,raw){if(!raw||!e||!e.tg||e.tg.includes('*')||e.tg.includes(raw))return false;
+  const as=typeof tAs==='function'?tAs(raw):raw;if(as===raw||XOM_T.includes(raw))return false;
+  if(!e.tg.some(t=>XOM_T.includes(t)))return false;const hg=e.tg.filter(t=>HOANG_T.includes(t));return hg.length===1&&hg[0]===as;}
+{const _cp=contentPoolOk;contentPoolOk=function(e,type,src,sp){const r=G.run;if(r&&r.place&&chuyenXomLac(e,r.place.t))return false;return _cp.apply(this,arguments);};}
+
+// đã bấm vào chuyện ở mục Trước mắt: 2 giờ đi tới đó có lỡ sang buổi khác thì chuyện vẫn diễn ra
+var EV_GIO_THA=false;

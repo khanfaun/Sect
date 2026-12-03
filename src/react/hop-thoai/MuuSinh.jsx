@@ -9,7 +9,7 @@ export function MuuSinh() {
   const cong = c => c[0] === c[1] ? PS.fmtBac(c[0]) : c[0] + '–' + PS.fmtBac(c[1]);
   return (
     <div className="mbox mmsinh">
-      <h3>Tìm việc làm thuê</h3>
+      <h3>{(PS.placeActs(n).find(a => a.a === 'muusinh') || {}).l || 'Tìm việc làm thuê'}</h3>
       <p className="hint">Trong túi: 🪙{PS.fmtBac(r.bac || 0)}</p>
       <div className="rows">
         {L.map(x => (

@@ -1027,7 +1027,7 @@
       "actors": {},
       "text": [
         "Quán trọ ven đường đèn đóm lờ mờ. Bà chủ cười rất tươi, rót rượu rất đầy.",
-        "Trời tối, chỉ có một khách điếm giữa rừng. Tiểu nhị nhìn túi trữ vật của ngươi lâu hơn nhìn mặt ngươi."
+        "Trời tối, chỉ còn một khách điếm cuối đường sáng đèn. Tiểu nhị nhìn hầu bao của ngươi lâu hơn nhìn mặt ngươi."
       ],
       "choices": [
         {
@@ -1832,7 +1832,6 @@
         "source": "explore",
         "places": [
           "rung",
-          "tran",
           "phe"
         ],
         "levels": [
@@ -2916,8 +2915,7 @@
         "places": [
           "phe",
           "nui",
-          "rung",
-          "tran"
+          "rung"
         ],
         "levels": null,
         "time": {},

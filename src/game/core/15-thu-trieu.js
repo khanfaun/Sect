@@ -60,5 +60,5 @@ function bqText(){const r=G.run;const n=r&&nodeById(r.at);return n&&!n.dp&&(isTo
 {const MO0=P.mo.slice();const PART={sang:[5,11],chieu:[4,9,18,22],toi:[0,10],dem:[3,7,13,19,23]};const ANY=[1,2,8,12,14,16,17];const SEA={dong:[6,15],thu:[20],xuan:[21],ha:[9]};
  const dayAll=[16];let key='';
  Object.defineProperty(P,'mo',{configurable:true,get(){if(!G.run||!G.meta||!G.meta.world)return MO0;const t=W().t,pt=partOf(t),se=seasonOf(t);
-   const ok=new Set(ANY.concat(PART[pt]||[],SEA[se]||[]));if(pt==='dem'||pt==='toi')ok.delete(16);for(const [k,L] of Object.entries(SEA))if(k!==se)L.forEach(i=>ok.delete(i));
+   const ok=new Set(ANY.concat(PART[pt]||[],SEA[se]||[]));if(pt==='dem'||pt==='toi')ok.delete(16);for(const [k,L] of Object.entries(SEA))if(k!==se)L.forEach(i=>ok.delete(i));if(se==='dong'){ok.delete(4);ok.delete(9);}if(se==='ha')ok.delete(2); // 2026-12: không "nắng như đổ lửa" giữa mùa đông, không "gió lạnh buốt" giữa hè
    const k=pt+se;if(k!==key){key=k;delete BAG.mo;}return MO0.filter((x,i)=>ok.has(i));}});}

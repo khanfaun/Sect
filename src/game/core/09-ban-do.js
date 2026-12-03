@@ -165,7 +165,11 @@ function placeIntro(n){
   const pt=partOf(t);const town=isTownT(n.type)||['cho','tong','ancu','ai'].includes(n.type);
   // bỏ những câu không hợp chỗ (khói bếp, mái ngói ở nơi hoang vu) hoặc không hợp giờ (nắng, chim én lúc đêm)
   const fit=L=>(L||[]).filter(x=>(town||!/khói bếp|đèn lồng|chó sủa|mái ngói|nước giếng|lúa chín|cơm mới/i.test(x))&&(!(pt==='dem'||pt==='toi')||!/nắng|chim én|ve kêu|nhạn bay|mây trắng/i.test(x)));
-  const pp=fit(P['buoi_'+pt]),ss=fit(P['mua_'+seasonOf(t)]);
+  const hh=tHour(t),se0=seasonOf(t);
+  // 2026-12: nhóm "buổi chiều" gồm cả trưa lẫn chiều tà; mùa đông không có câu nắng gắt, ve kêu; mùa hè không có gió lạnh
+  const gio=x=>pt!=='chieu'||(hh<14?!/chiều|nghiêng|hoàng hôn/i.test(x):!/trưa|đổ thẳng|giữa ngày|ngắn lại/i.test(x));
+  const mua=x=>se0==='dong'?!/nắng gắt|oi ả|ve kêu|oi bức|sen nở/i.test(x):se0==='ha'?!/lạnh buốt|tuyết|băng giá|gió bấc/i.test(x):true;
+  const pp=fit(P['buoi_'+pt]).filter(x=>gio(x)&&mua(x)),ss=fit(P['mua_'+se0]);
   if(pp&&pp.length)s+=' '+T(pp);if(SEASON_ON&&ss&&ss.length&&chance(.5))s+=' '+T(ss);
   if(n.state==='ruin')s+=' '+T([contentText("core_09-ban-do_js.placeIntro.009"),contentText("core_09-ban-do_js.placeIntro.010")]);
   return s;

@@ -16,7 +16,7 @@ function costChips(c){const r=G.run,s=S(),o=[];if(!c)return o;
   if(c.mp){const d=Math.round(s.maxMp*parseFloat(c.mp)/100);r.mp-=d;o.push(chip('💧','−'+d,contentText("core_06-su-kien_js.costChips.007"),'dn'));}
   if(c.hp){const d=Math.round(s.maxHp*parseFloat(c.hp)/100);r.hp=Math.max(1,r.hp-d);o.push(chip('❤️','−'+d,contentText("core_06-su-kien_js.costChips.008"),'dn'));}
   return o;}
-function whenOk(e){if(!e.when)return true;const t=W().t;if(e.when.part&&!e.when.part.includes(partOf(t)))return false;if(e.when.season&&!e.when.season.includes(seasonOf(t)))return false;return true;}
+function whenOk(e){if(!e.when)return true;const t=W().t;if(e.when.part&&!(typeof EV_GIO_THA!=='undefined'&&EV_GIO_THA)&&!e.when.part.includes(partOf(t)))return false;if(e.when.season&&!e.when.season.includes(seasonOf(t)))return false;return true;}
 function srcOk(e,src){const s=e.src||'explore';if(!src)return true;if(s===src)return true;if(src==='explore'&&!ENT_ON&&s.startsWith('ent:'))return true;return false;}
 let ENT_ON=false;
 function evOk(e,type,src){

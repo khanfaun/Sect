@@ -3533,6 +3533,20 @@ const TESTS = {
     const tt = run("(()=>{const r=G.run,f0=FEAT.tut,t0=r.tut;r.tut=tutNew(r);FEAT.tut=1;const t=TUT.find(x=>x.tick==='hunt');tutTick('hunt',2);r.tut.open=[];for(const x of TUT)if(x!==t)r.tut.skip[x.id]=1;tutFill();const v=r.tut.prog[t.id]||0;FEAT.tut=f0;r.tut=t0;return v})()");
     ok(tt === 2, 'hướng dẫn tính cả việc đã làm trước khi bước đó hiện ra (săn 2 lần): ' + tt);
   },
+  noi_dung_la() {
+    const seed0 = fixtureSeed; // không làm lệch seed của các bài sau
+    fresh("G.run.pham=1;G.run.realm=0"); fixtureSeed = seed0;
+    ok(run("(()=>{let bad=[];for(let i=1;i<=12;i++){const w=genWorld(i*7919);for(const R of w.regions)for(const n of R.nodes)if(tenTrungChu(n.name))bad.push(n.name);}return bad.length})()")===0, 'tên nơi không lặp chữ (Thúy Trúc Trúc Xá…)');
+    ok(run("chuyenXomLac(EVMAP.ng_do_lu_ve,'dam')&&chuyenXomLac(EVMAP.hoi_den,'dam')&&!chuyenXomLac(EVMAP.ng_do_lu_ve,'song')&&!chuyenXomLac(EVMAP.hoa_duyen,'dam')"), 'đầm lầy hoang không nhận chuyện đò ngang / hội hoa đăng của xóm bờ sông');
+    ok(run("(()=>{const r=G.run,n=nodeById(r.at);const t0=W().t;const sang=Math.floor(t0/HD)*HD+8;W().t=sang;n.evs={stamp:[r.kiep,rT(),seasonOf(sang)].join(':'),until:sang+HM,L:['d_mong']};const a=nodeEvs(n).includes('d_mong');W().t=sang+16;const b=nodeEvs(n).includes('d_mong');W().t=t0;n.evs=null;return !a&&b})()"), 'giấc mơ (chỉ ban đêm) ban ngày tạm ẩn, đêm lại hiện');
+    ok(run("(()=>{const t0=W().t;W().t=Math.floor(t0/HD)*HD+8;const a=contentTriggerOk(EVMAP.d_mong.content);EV_GIO_THA=true;const b=contentTriggerOk(EVMAP.d_mong.content);EV_GIO_THA=false;W().t=t0;return !a&&b})()"), 'đã bấm vào giấc mơ lúc gần sáng: đi 2 giờ sang sáng vẫn diễn ra');
+    ok(run("shopLoiKe({type:'tran'}).length")===2&&run("shopLoiKe({type:'thanh'}).length")>2, 'tiệm ở thôn trấn không kể chuyện thương hội lớn');
+    ok(/No chừng/.test(run("CAT.byId.com_nam.d")), 'đồ ăn ghi no được bao lâu');
+    ok(!run("EVMAP.ho_ly.tg.includes('tran')")&&!run("EVMAP.co_tu.tg.includes('tran')"), 'chuyện trong rừng / chùa hoang không hiện ở thôn trấn');
+    ok(/chuyện “/.test(run("JSON.stringify(EVMAP.bao_an.t)")), 'người báo ân nhắc đúng tên chuyện cũ');
+    ok(run("CAT.relics.filter(x=>!['giap','gang','hotam'].includes(x.k)&&/(^| )(Áo Tơi|Ảnh Giáp|Sổ Sờn|Vết Son)( |$)/.test(x.n)).length")===0, 'tên pháp bảo không ghép tên đồ khác loại');
+    ok(run("(()=>{const b=CAT.beasts||[];const f=n=>(b.find(x=>(x.nb||[])[0]===n)||{}).i;return f('Cóc Đốm Men')==='🐸'&&f('Rùa Vai Băng')==='🐢'})()"), 'cóc / rùa có hình đúng loài');
+  },
   ngoai_hinh() {
     const seed0 = fixtureSeed; // không làm lệch seed của các bài sau
     fresh("G.run.pham=1;G.run.realm=0;G.run.g='nam'"); fixtureSeed = seed0;

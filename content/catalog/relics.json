@@ -138,7 +138,7 @@
   },
   {
     "id": "giay_dap_van_ngoa_ao_toi",
-    "n": "Đạp Vân Ngoa Áo Tơi",
+    "n": "Đạp Vân Ngoa Phác Mộc",
     "k": "ngoa",
     "el": "vo",
     "t": 0,
@@ -317,7 +317,7 @@
   },
   {
     "id": "giay_van_hai_tam_manh",
-    "n": "Vân Hài Tấm Mành",
+    "n": "Vân Hài Lão Mộc",
     "k": "ngoa",
     "el": "vo",
     "t": 2,
@@ -653,7 +653,7 @@
   },
   {
     "id": "giay_ngoa_dem_canh",
-    "n": "Ngoa Đêm Canh",
+    "n": "Ngoa Tàn Thiết",
     "k": "ngoa",
     "el": "vo",
     "t": 4,
@@ -996,7 +996,7 @@
   },
   {
     "id": "giap_giap_mai_ngoi",
-    "n": "Giáp Mái Ngói",
+    "n": "Giáp Thô Thiết",
     "k": "giap",
     "el": "vo",
     "t": 1,
@@ -1411,7 +1411,7 @@
   },
   {
     "id": "giap_nhuyen_giap_dem_canh",
-    "n": "Nhuyễn Giáp Đêm Canh",
+    "n": "Nhuyễn Giáp Tàn Thiết",
     "k": "giap",
     "el": "vo",
     "t": 3,
@@ -1760,7 +1760,7 @@
   },
   {
     "id": "giap_tam_manh_giap",
-    "n": "Tấm Mành Giáp",
+    "n": "Lão Mộc Giáp",
     "k": "giap",
     "el": "vo",
     "t": 5,
@@ -2578,7 +2578,7 @@
   },
   {
     "id": "gang_quyen_sao_giay_gio",
-    "n": "Quyền Sáo Giấy Gió",
+    "n": "Quyền Sáo Thanh Đồng",
     "k": "gang",
     "el": "vo",
     "t": 4,
@@ -2879,7 +2879,7 @@
   },
   {
     "id": "boi_ho_tam_phu_anh_giap",
-    "n": "Hộ Tâm Phù Ảnh Giáp",
+    "n": "Hộ Tâm Phù Ảnh Văn",
     "k": "hotam",
     "el": "am",
     "t": 1,
@@ -3417,7 +3417,7 @@
   },
   {
     "id": "boi_ben_can_ngoc_bai",
-    "n": "Bến Cạn Ngọc Bài",
+    "n": "Hoàng Thổ Ngọc Bài",
     "k": "boi",
     "el": "vo",
     "t": 4,
@@ -4178,7 +4178,7 @@
   },
   {
     "id": "non_dau_lap_ao_toi",
-    "n": "Đấu Lạp Áo Tơi",
+    "n": "Đấu Lạp Phác Mộc",
     "k": "non",
     "el": "vo",
     "t": 3,
@@ -4215,7 +4215,7 @@
   },
   {
     "id": "non_bo_dieu_ao_toi",
-    "n": "Bộ Diêu Áo Tơi",
+    "n": "Bộ Diêu Phác Mộc",
     "k": "tram",
     "el": "vo",
     "t": 3,
@@ -4438,7 +4438,7 @@
   },
   {
     "id": "non_giay_gio_thoa",
-    "n": "Giấy Gió Thoa",
+    "n": "Thanh Đồng Thoa",
     "k": "tram",
     "el": "vo",
     "t": 5,
@@ -4810,7 +4810,7 @@
   },
   {
     "id": "pb_phien_giay_gio",
-    "n": "Phiên Giấy Gió",
+    "n": "Phiên Thanh Đồng",
     "k": "phien",
     "el": "vo",
     "t": 0,
@@ -5004,7 +5004,7 @@
   },
   {
     "id": "pb_tinh_binh_mai_ngoi",
-    "n": "Tịnh Bình Mái Ngói",
+    "n": "Tịnh Bình Thô Thiết",
     "k": "holo",
     "el": "vo",
     "t": 0,
@@ -5117,7 +5117,7 @@
   },
   {
     "id": "pb_chuong_so_son",
-    "n": "Chuông Sổ Sờn",
+    "n": "Chuông Cựu Đồng",
     "k": "linh",
     "el": "vo",
     "t": 0,
@@ -5457,7 +5457,7 @@
   },
   {
     "id": "pb_co_lenh_so_son",
-    "n": "Cờ Lệnh Sổ Sờn",
+    "n": "Cờ Lệnh Cựu Đồng",
     "k": "phien",
     "el": "vo",
     "t": 1,
@@ -5954,7 +5954,7 @@
   },
   {
     "id": "pb_dich_ao_toi",
-    "n": "Địch Áo Tơi",
+    "n": "Địch Phác Mộc",
     "k": "cam",
     "el": "vo",
     "t": 2,
@@ -6299,7 +6299,7 @@
   },
   {
     "id": "pb_huyet_ngoc_ao_toi",
-    "n": "Huyết Ngọc Áo Tơi",
+    "n": "Huyết Ngọc Phác Mộc",
     "k": "huyet",
     "el": "vo",
     "t": 2,
@@ -6453,7 +6453,7 @@
   },
   {
     "id": "pb_kiem_hap_dem_canh",
-    "n": "Kiếm Hạp Đêm Canh",
+    "n": "Kiếm Hạp Tàn Thiết",
     "k": "hap",
     "el": "kim",
     "t": 2,
@@ -7235,7 +7235,7 @@
   },
   {
     "id": "pb_giay_gio_ho_lo",
-    "n": "Giấy Gió Hồ Lô",
+    "n": "Thanh Đồng Hồ Lô",
     "k": "holo",
     "el": "vo",
     "t": 4,
@@ -7693,7 +7693,7 @@
   },
   {
     "id": "pb_co_lenh_anh_giap",
-    "n": "Cờ Lệnh Ảnh Giáp",
+    "n": "Cờ Lệnh Ảnh Văn",
     "k": "phien",
     "el": "am",
     "t": 5,
@@ -7712,7 +7712,7 @@
   },
   {
     "id": "pb_ao_toi_tinh_binh",
-    "n": "Áo Tơi Tịnh Bình",
+    "n": "Phác Mộc Tịnh Bình",
     "k": "holo",
     "el": "vo",
     "t": 5,
@@ -7902,7 +7902,7 @@
   },
   {
     "id": "pb_ben_can_tan",
-    "n": "Bến Cạn Tán",
+    "n": "Hoàng Thổ Tán",
     "k": "tan",
     "el": "vo",
     "t": 5,
@@ -8129,7 +8129,7 @@
   },
   {
     "id": "nhan_ban_chi_anh_giap",
-    "n": "Ban Chỉ Ảnh Giáp",
+    "n": "Ban Chỉ Ảnh Văn",
     "k": "nhan",
     "el": "am",
     "t": 0,
@@ -8220,7 +8220,7 @@
   },
   {
     "id": "nhan_ban_chi_khoi_bep",
-    "n": "Ban Chỉ Khói Bếp",
+    "n": "Ban Chỉ Cổ Đồng",
     "k": "nhan",
     "el": "vo",
     "t": 1,
@@ -8722,7 +8722,7 @@
   },
   {
     "id": "nhan_ban_chi_dem_canh",
-    "n": "Ban Chỉ Đêm Canh",
+    "n": "Ban Chỉ Tàn Thiết",
     "k": "nhan",
     "el": "vo",
     "t": 3,
@@ -9340,7 +9340,7 @@
   },
   {
     "id": "vk_phat_tran_muon_ao_toi",
-    "n": "Phất Trần Mượn Áo Tơi",
+    "n": "Phất Trần Mượn Phác Mộc",
     "k": "phap",
     "el": "thuy",
     "t": 1,
@@ -11430,7 +11430,7 @@
   },
   {
     "id": "ao_dao_bao_dem_canh",
-    "n": "Đạo Bào Đêm Canh",
+    "n": "Đạo Bào Tàn Thiết",
     "k": "bao",
     "el": "vo",
     "t": 1,
@@ -11743,7 +11743,7 @@
   },
   {
     "id": "ao_dao_bao_tam_manh",
-    "n": "Đạo Bào Tấm Mành",
+    "n": "Đạo Bào Lão Mộc",
     "k": "bao",
     "el": "vo",
     "t": 3,
@@ -12655,7 +12655,7 @@
   },
   {
     "id": "dai_ngoc_dai_ben_can",
-    "n": "Ngọc Đái Bến Cạn",
+    "n": "Ngọc Đái Hoàng Thổ",
     "k": "dai",
     "el": "vo",
     "t": 4,
@@ -13453,7 +13453,7 @@
   },
   {
     "id": "dinh_dan_lo_giay_gio",
-    "n": "Đan Lô Giấy Gió",
+    "n": "Đan Lô Thanh Đồng",
     "k": "dinh",
     "el": "vo",
     "t": 2,
@@ -13596,7 +13596,7 @@
   },
   {
     "id": "dinh_vet_son_lu_huong",
-    "n": "Vết Son Lư Hương",
+    "n": "Chu Sa Lư Hương",
     "k": "dinh",
     "el": "vo",
     "t": 4,
@@ -13881,7 +13881,7 @@
   },
   {
     "id": "tran_tran_do_so_son",
-    "n": "Trận Đồ Sổ Sờn",
+    "n": "Trận Đồ Cựu Đồng",
     "k": "tran",
     "el": "vo",
     "t": 2,
@@ -14107,7 +14107,7 @@
   },
   {
     "id": "tran_khoi_bep_tran_ky",
-    "n": "Khói Bếp Trận Kỳ",
+    "n": "Cổ Đồng Trận Kỳ",
     "k": "tran",
     "el": "vo",
     "t": 5,
