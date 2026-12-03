@@ -249,6 +249,7 @@ function TheTinhToa({ m }) {
       </div>
       <p className="hint">Hồi nhanh gấp {PS.TT_MUL} lần bình thường. Thời gian vẫn trôi.</p>
       {P.over && <p className="bad"><b>Vượt thọ nguyên:</b> sẽ tọa hóa trước khi xả toạ.</p>}
+      {v > PS.anDuThang() && <p className="bad" id="ttDoi"><b>Không đủ cái ăn:</b> đồ ăn chỉ đủ chừng {PS.anDuThang() < 1 ? 'dưới một tháng' : PS.durH(Math.floor(PS.anDuThang()) * PS.HM)}. Toạ lâu hơn sẽ bị đói, hồi phục chậm lại. Nên mua thêm đồ ăn trước.</p>}
       {!!why && <p className="bad">{why}</p>}
       <div className="mb-f"><button className="btn" data-act="modalX">Thôi</button><button className="btn pri" data-act="ttGo" data-arg={v} disabled={!!why}>{P.over ? 'Vẫn tĩnh toạ' : 'Tĩnh toạ'}</button></div>
     </KhungBeQuan>

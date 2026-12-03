@@ -61,7 +61,7 @@ export function ChuanBiTran({ sc }) {
   return (
     <Card title="Sắp giao chiến" sub={sc.en.n + (sc.boss ? ' · thủ lĩnh' : sc.elite ? ' · tinh anh' : '')} cls="tall cbprep"
       head={PS.crushAny(sc) ? <button className="btn sm cb-quick" data-act="cbQuick" {...tip('Bỏ qua trận đánh: hệ thống tự đánh thay ngươi và tính kết quả.\nKhí huyết, linh lực, đồ dùng, chiến lợi phẩm vẫn thay đổi như đánh thật.')}>Tốc chiến</button> : null}
-      foot={<><span className="grow"></span><button className="btn pri big" data-act="cbGo">Bắt đầu</button><span className="grow"></span></>}>
+      foot={<><span className="grow"></span><button className="btn sm" data-act="boCb" {...tip('Bắt đầu, và từ nay vào đánh luôn không qua màn này (trừ trận thủ lĩnh, thiên kiếp).\nBật lại trong Cấu hình > Lối chơi.')}>Lần sau vào luôn</button><button className="btn pri big" data-act="cbGo">Bắt đầu</button><span className="grow"></span></>}>
       <div className="pp-sides pp-cmp">
         <div><Head n="Phe ta" side="A" L={A} />{A.map(u => <DongNguoi key={u.id} u={u} me={u.isMain} />)}</div>
         <div><Head n="Phe địch" side="B" L={B} />{B.map(u => <DongNguoi key={u.id} u={u} me={false} />)}</div>

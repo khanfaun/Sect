@@ -442,6 +442,40 @@ const TESTS = {
     ok(await ev(p, () => !!document.querySelector('.pl-evm .choices button, .pl-evm [data-act="next"]')), 'hộp có nút chọn / tiếp tục');
     await ev(p, () => { G.run.scene = null; UI.modal = null; render(); });
   },
+  // sửa cách chơi sau lượt chơi thử: bớt hộp xác nhận, bớt màn chuẩn bị trận, nhãn độ khó, tự đánh uống đan, tải lại vẫn ở địa điểm
+  async cach_choi(p) {
+    await ev(p, () => { const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); G.run.at = n.id; G.run.region = n.r; arrive(n.id); UI.panel = null; openPlace(n.id); render(); }); await p.waitForTimeout(150);
+    const a = await ev(p, () => { const A = placeActs(nodeById(G.run.scene.id)).find(x => !x.dis && x.h > 0 && !['bq','laibuon','tram','nhansu','conghien','tinhthat','quyan','bt','board','cross','thuongcac','muusinh','truyen'].includes(x.a) && !VENUE_N[x.a]); return A && A.a; });
+    ok(!!a, 'có việc tốn thời gian để thử: ' + a);
+    await ev(p, (a) => { cfgSet('hoiViec', true); ACT.pact(a); render(); }, a); await p.waitForTimeout(150);
+    ok(await ev(p, () => UI.modal && UI.modal.k === 'pconf' && !!document.querySelector('#modal [data-act="boHoi"]')), 'hộp xác nhận có nút "Làm luôn, đừng hỏi nữa"');
+    await ev(p, () => { document.querySelector('#modal [data-act="boHoi"]').click(); }); await p.waitForTimeout(200);
+    ok(await ev(p, () => CFG.hoiViec === false && !(UI.modal && UI.modal.k === 'pconf')), 'bấm "đừng hỏi": làm luôn, tắt hỏi');
+    await ev(p, () => { const sc = G.run.scene; if (!sc || sc.type !== 'place') { G.run.scene = null; openPlace(G.run.at); } }, a);
+    await ev(p, (a) => { UI.modal = null; ACT.pact(a); render(); }, a); await p.waitForTimeout(150);
+    ok(await ev(p, () => !(UI.modal && UI.modal.k === 'pconf')), 'đã tắt hỏi: bấm việc là làm luôn');
+    await ev(p, () => { cfgSet('hoiViec', true); UI.modal = null; G.run.scene = null; UI.panel = 'more'; UI.tab.more = 'cfg'; UI.tab.cfg = 'play'; render(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => /Hỏi trước khi làm việc/.test(document.querySelector('#panel').innerText) && /Màn chuẩn bị trận/.test(document.querySelector('#panel').innerText)), 'Cấu hình có hai mục bật lại');
+    // màn chuẩn bị trận
+    await ev(p, () => { UI.panel = null; cfgSet('chuanBiTran', true); G.run.scene = null; startCombat(); render(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => G.run.scene.prep === 1 && !!document.querySelector('[data-act="boCb"]')), 'màn chuẩn bị có nút "Lần sau vào luôn"');
+    ok(await ev(p, () => /Ngang sức|Mạnh hơn|Rất mạnh|Không rõ/.test(document.body.innerText) && !/Vừa sức/.test(document.body.innerText)), 'nhãn độ khó mới (không còn "Vừa sức")');
+    await ev(p, () => { document.querySelector('[data-act="boCb"]').click(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => CFG.chuanBiTran === false && !G.run.scene.prep), 'bấm "Lần sau vào luôn": vào trận, tắt màn chuẩn bị');
+    await ev(p, () => { G.run.scene = null; startCombat(); render(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => G.run.scene.type === 'combat' && !G.run.scene.prep), 'đã tắt: trận sau vào đánh luôn');
+    // tự đánh: máu thấp thì uống đan hồi máu (cả loại Hồi Mạch Đan)
+    const u = await ev(p, () => { const sc = G.run.scene, me = mainUnit(sc); G.run.pills = [{ id: Object.keys(PILL).find(k => PILL[k].eff === 'hoixuan') || 'hoixuan', q: 0 }]; me.hp = Math.max(1, Math.round(me.max * 0.2)); G.run.hp = me.hp; NK.clear();
+      for (let i = 0; i < 4000 && !readyPlayer(sc) && !sc.done; i++) { if (sc.dodge) dodgeResolve('auto'); else if (sc.qte) qteResolve(1); else if (sc.critQ) critResolve(true); else combatStep(0.05); }
+      if (readyPlayer(sc)) { mainUnit(sc).hp = Math.max(1, Math.round(mainUnit(sc).max * 0.2)); autoPick(sc); }
+      return { uong: NK.count('cb.tuUong'), con: G.run.pills.length }; });
+    ok(u.uong >= 1 && u.con === 0, 'tự đánh: máu thấp thì uống đan hồi máu ' + JSON.stringify(u));
+    await ev(p, () => { cfgSet('chuanBiTran', true); G.run.scene = null; render(); });
+    // tải lại: vẫn ở địa điểm
+    await ev(p, () => { openPlace(G.run.at); ACT.resume(); render(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => G.run.scene && G.run.scene.type === 'place' && G.run.scene.id === G.run.at), 'tiếp tục chơi: vẫn ở trong địa điểm');
+    await ev(p, () => { G.run.scene = null; render(); });
+  },
   async hop_dia_diem(p) {
     await ev(p, () => { const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); G.run.at = n.id; G.run.region = n.r; arrive(n.id); UI.panel = null; openPlace(n.id); render(); }); await p.waitForTimeout(200);
     await ev(p, () => { ACT.pact('board'); render(); }); await p.waitForTimeout(200);

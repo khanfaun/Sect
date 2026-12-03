@@ -16,7 +16,7 @@ const UI={panel:null,tab:{},sel:null,cardMin:false,hudOpen:true,modal:null,confi
 const CFG_KEY='phusinh_cfg_v1';
 const CFG_DEF={tfStyle:'hang',gfx:'auto',fps:30,dpr:0,fx:true,clouds:true,daynight:true,anim:true,showFps:false,
   names:true,roads:true,grid:true,ents:true,ring:true,notes:true,terrain:true,
-  font:'m',theme:'light',cspeed:1,autoFight:false,autoBlk:false,autoDg:false,confirmDanger:true,clockIdle:true};
+  font:'m',theme:'light',cspeed:1,autoFight:false,autoBlk:false,autoDg:false,confirmDanger:true,clockIdle:true,hoiViec:true,chuanBiTran:true};
 let CFG=Object.assign({},CFG_DEF);
 function cfgLoad(){try{const o=JSON.parse(localStorage.getItem(CFG_KEY)||'null');if(o)CFG=Object.assign({},CFG_DEF,o);else{try{const t=localStorage.getItem('phusinh_theme');if(t)CFG.theme=t;}catch(e){}}}catch(e){}CFG.theme='light';CFG.autoFight=false;CFG.cspeed=1;cfgApply();}
 function cfgSave(){try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){}}

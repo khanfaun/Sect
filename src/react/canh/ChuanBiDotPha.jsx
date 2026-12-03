@@ -65,6 +65,7 @@ export function ChuanBiDotPha({ sc }) {
       <div className="rows">
         {L.length ? L.map(({ p, i }) => <DongDan key={i} p={p} i={i} taken={sc.slots.includes(i)} />) : <p className="hint">Không có vật phẩm nào dùng được.</p>}
       </div>
+      {!ph && !L.some(({ p }) => p.id === PS.btPill()) && <p className="hint" id="btGoiY">Muốn dễ thành hơn thì kiếm {PILL[PS.btPill()].n}: tiệm tạp hóa ở thành thường có bán (thôn quê không có), hoặc nhận nhiệm vụ khó ở trạm dịch để được thưởng.</p>}
     </Card>
   );
 }

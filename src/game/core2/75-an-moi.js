@@ -68,3 +68,10 @@ anTripRisk=function(id){const r=G.run;if(!r||!feat('an')||r.anFree)return null;c
   for(const id in AN.mon)items.push({k:'qi',id,bac:AN.mon[id].bac,p:0,qty:AN.monQty});};}
 // bản lưu cũ: thang ngày cũ → no căng
 {const _r=run2;run2=function(){const r=_r.apply(this,arguments);if(r&&!r._anV3){r._anV3=1;r.doi=0;r.no=100;r.anCov=0;r.anLk=0;r.anPart=0;r.anBao=0;}return r;};}
+// số tháng còn no (bụng còn trống + đồ ăn mang theo) trước khi cạn bụng; Infinity nếu không cần ăn. Dùng để báo trước khi tĩnh toạ lâu.
+function anDuThang(r){r=r||G.run;if(!r||!feat('an')||r.anFree||!needFood(r))return Infinity;const k=anRate(r);if(!(k>0))return Infinity;
+  const cap=Math.max(0,100-Math.min(100,r.doi||0))+anTuiV(r);return cap*AN.thangNo/100/k;}
+// lần đầu đủ một lượng bạc: báo rằng xu tự gộp thành bạc (người chơi thử tưởng mất tiền khi 1000 xu biến thành 1 lượng bạc)
+{const _ba=bacAdd;bacAdd=function(d,why){const r=G.run;const b0=r&&r.bac||0;const o=_ba.apply(this,arguments);
+  if(r&&r.flags&&!r.flags.tienGop&&b0<TIEN.luong&&(r.bac||0)>=TIEN.luong&&typeof note==='function'){r.flags.tienGop=1;note('Đủ '+TIEN.luong+' xu thì tự gộp thành 1 lượng bạc ('+TIEN.vang/TIEN.luong+' lượng bạc thành 1 lượng vàng). Tiền không mất đi.','');dbg('tien.gop',{b0,b:r.bac});}
+  return o;};}

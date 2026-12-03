@@ -110,7 +110,7 @@ const ACT={
   born:i=>{newRun(G.birth.cards[+i]);UI.sel=null;UI.panel=null;run2();},
   resume:()=>{G.screen='map';UI.modal=null;UI.panel=null;UI.menu=null;UI.pendSk=null;UI.confirm=null;
     const r=G.run,sc=r&&r.scene;
-    if(sc&&sc.type==='place')r.scene=null; // bảng chi tiết địa điểm: đóng, mở lại khi cần
+    if(sc&&sc.type==='place'){r.scene=null;if(!r.moving&&sc.id===r.at&&typeof openPlace==='function'){try{openPlace(r.at);dbg('ui.moLaiNoi',{id:r.at});}catch(e){r.scene=null;}}} // tải lại: mở lại nơi đang đứng (mới tinh), không đẩy ra bản đồ
     else if(sc&&sc.type==='combat'&&!sc.done)UI.modal={k:'cbResume'};}, // đang đánh: phải xác nhận mới đánh tiếp
   cbResumeGo:()=>{UI.modal=null;},
   screen:a=>{UI.panel=null;UI.modal=null;if(a==='map'){G.screen=G.run?'map':'title';}else if(a==='codex'){G.screen='meta';UI.tab.meta='lives';}else{G.screen=a;}if(a==='meta'||a==='title')G.over=null;if(a==='title')UI.narrSkip=true;},
@@ -121,12 +121,12 @@ const ACT={
   choose:i=>{UI.evMin=false;choose(+i);},
   next:()=>endScene(),
   pact:a=>{const sc=G.run&&G.run.scene;if(CONTENT_MEMBER_ACTIONS.includes(a)&&!contentOwnSect())return;if(VENUE_N[a]&&sc&&sc.type==='place'){sc.venue=a;UI.plTop=1;return;}
-    if(sc&&sc.type==='place'&&!['bq','laibuon','tram','nhansu','conghien','tinhthat','quyan','bt','board','cross'].includes(a)){const A=placeActs(nodeById(sc.id)).find(x=>x.a===a);if(A&&!A.dis&&A.h>0){UI.modal={k:'pconf',a};return;}}
+    if(sc&&sc.type==='place'&&!['bq','laibuon','tram','nhansu','conghien','tinhthat','quyan','bt','board','cross'].includes(a)){const A=placeActs(nodeById(sc.id)).find(x=>x.a===a);if(A&&!A.dis&&A.h>0&&CFG.hoiViec!==false){UI.modal={k:'pconf',a};return;}}
     if(a==='bq'){UI.modal={k:'bq'};return;}if(a==='laibuon'||a==='tram'||a==='nhansu'||a==='conghien'){UI.modal={k:a};return;}if(a==='tinhthat'){G.bqRoom=true;UI.bqOpened=false;UI.modal={k:'bq'};return;}if(a==='quyan'&&UI.confirm!=='quyan'){UI.confirm='quyan';return;}UI.confirm=null;placeAct(a);},
   leave:()=>{leavePlace();UI.sel=null;UI.cell=null;UI.pop=null;UI.hold=null;}, // đóng bảng chi tiết: không bật lại thẻ tóm tắt
   pass:a=>passAct(a),
   hud:()=>{if(G.run&&G.run.scene)UI.hudScene=!UI.hudScene;else UI.hudOpen=!UI.hudOpen;},
-  cbGo:()=>prepGo(),ppKn:()=>{const sc=G.run&&G.run.scene;const cmp=sc&&sc.units&&sc.units.length>2;UI.ppKn=!(UI.ppKn!=null?UI.ppKn:!cmp);},cbQuick:()=>quickFight(),ccOpen:k=>{const o=UI.ccOpen=UI.ccOpen||{};o[k]=o[k]===false;},cbOpen:()=>{UI.cbOpen=UI.cbOpen===false;},prepKn:()=>{UI.panel='char';UI.tab.char='kn';},prepBag:()=>{UI.panel='char';UI.tab.char='bag';},
+  cbGo:()=>prepGo(),boHoi:a=>{cfgSet('hoiViec',false);dbg('ui.boHoi',{a});ACT.pactGo(a);},boCb:()=>{cfgSet('chuanBiTran',false);dbg('ui.boCb');prepGo();},ppKn:()=>{const sc=G.run&&G.run.scene;const cmp=sc&&sc.units&&sc.units.length>2;UI.ppKn=!(UI.ppKn!=null?UI.ppKn:!cmp);},cbQuick:()=>quickFight(),ccOpen:k=>{const o=UI.ccOpen=UI.ccOpen||{};o[k]=o[k]===false;},cbOpen:()=>{UI.cbOpen=UI.cbOpen===false;},prepKn:()=>{UI.panel='char';UI.tab.char='kn';},prepBag:()=>{UI.panel='char';UI.tab.char='bag';},
   hudBq:()=>{G.bqRoom=false;openBq();},
   evMin:()=>{UI.evMin=true;},
   evBack:()=>{UI.evMin=false;},

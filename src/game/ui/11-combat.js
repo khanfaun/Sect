@@ -36,7 +36,12 @@ function autoPick(sc){
   const r=G.run,me=mainUnit(sc),s=S();
   if(me.dazed){playerAct('_wait');return;}
   if(!sc.kiep){if(!sc.pt&&(me.than||0)>=100)playerUlt();if(sc.pt&&sc.pt.sk&&(sc.pt.left===1||(sc.pt.left<0&&me.hp<me.max*0.5))){if(playerUlt())return;}}
-  if(me.hp<me.max*0.35){const i=r.pills.findIndex(p=>p.id==='hoixuan'||p.id==='baohuyet');if(i>=0){playerPillAct(i);return;}}
+  // máu thấp: uống đan hồi khí huyết (cả đan cùng tác dụng, ví dụ Hồi Mạch Đan), không có thì dùng phù hộ thể; sắp gục mà không còn gì thì bỏ chạy
+  if(me.hp<me.max*0.35){const pe=p=>{const P=PILL[p.id];return p.id==='baohuyet'?'hoixuan':(P&&P.eff)||p.id;};
+    for(const want of ['hoixuan','giaidoc','kimcang']){const i=r.pills.findIndex(p=>pe(p)===want);if(i>=0&&playerPillAct(i)){dbg('cb.tuUong',{id:r.pills[i]&&r.pills[i].id||want});return;}}
+    if(me.hp<me.max*0.2&&!sc.boss&&!sc.kiep&&!sc.noFlee&&!sc.spar){const foes=sc.units.filter(u=>u.side==='B'&&!u.immune&&u.hp>0);const fh=foes.reduce((a,u)=>a+u.hp/Math.max(1,u.max),0)/Math.max(1,foes.length);
+      if(fh>0.3&&playerFlee()){dbg('cb.tuChay',{hp:me.hp,fh:+fh.toFixed(2)});return;}}}
+  if(me.mp<me.maxMp*0.2){const i=r.pills.findIndex(p=>{const P=PILL[p.id];return p.id==='tukhi'||(P&&P.eff==='tukhi');});if(i>=0&&playerPillAct(i)){dbg('cb.tuUong',{id:'tukhi'});return;}}
   let best='_atk',bp=BASIC.fx.p;
   for(const id of atkSlots()){const sk=SK[id];if(skLocked(id))continue;if(skillCost(sk)<=me.mp&&(sk.fx.p||0)>bp){bp=sk.fx.p;best=id;}}
   if(me.mp<me.maxMp*0.15&&best==='_atk'&&Math.random()<0.3)best='_guard';
@@ -103,7 +108,7 @@ function prepUnitRow(u,me,cmp){const foe=u.side==='B';const kp=u.kind==='kiep';c
    <div class="pp-lc"${ta(foe?'Lực chiến của kẻ này, so với người ở cảnh giới của ngươi':'Lực chiến so với người cùng cảnh giới')}>${lc}</div></div></div></div>`;}
 // so sức hai đội theo tổng lực chiến
 function teamCmp(sc){const A=sc.units.filter(u=>u.side==='A'),B=sc.units.filter(u=>u.side==='B'&&u.kind!=='kiep');if(sc.units.some(u=>u.kind==='kiep'))return {side:'',t:'',c:''};const ta=A.reduce((s,u)=>s+pLc(u),0),tb=B.reduce((s,u)=>s+pLc(u),0);const q=tb/Math.max(1,ta);
-  return q>=1.35?{side:'B',t:'Mạnh hơn',c:'st'}:q<=0.75?{side:'A',t:'Mạnh hơn',c:'st'}:{side:'B',t:'Vừa sức',c:'ev'};}
+  return q>=1.6?{side:'B',t:'Rất mạnh',c:'st'}:q>=1.1?{side:'B',t:'Mạnh hơn',c:'st'}:q<=0.75?{side:'A',t:'Mạnh hơn',c:'st'}:{side:'B',t:'Ngang sức',c:'ev'};} // trước: tới 1,35 lần vẫn ghi "Vừa sức" nên người chơi tưởng dễ
 
 // tốc chiến: tự đánh tới hết trận, không hiện quá trình
 function quickFight(){const sc=G.run&&G.run.scene;if(!sc||sc.type!=='combat')return;prepGo();const o=G.meta.opt=G.meta.opt||{};const ad=o.autoDodge,aq=o.autoQte;o.autoDodge=true;o.autoQte=true;
@@ -119,3 +124,7 @@ function prepGo(){const sc=G.run&&G.run.scene;if(!sc||!sc.prep)return;const me=m
 // màn chuẩn bị: thần thức không đủ thì không thấy khí huyết, linh lực, lực chiến của đối phương
 {const _pur=prepUnitRow;prepUnitRow=function(u,me,cmp){if(u.side==='B'&&!canSee(u))return `<div class="pp-u foe"><span class="u-av"${ta('Thần thức không đủ để dò xét')}>${uAvatar(u)}</span><div class="pp-t"><div class="pp-nl"><span class="pp-n">${esc(u.name)}</span></div><small class="u-s nosee">Thần thức không dò thấu</small></div></div>`;return _pur(u,me,cmp);};}
 {const _tc=teamCmp;teamCmp=function(sc){if(sc.units.some(u=>u.side==='B'&&!canSee(u)))return {side:'B',t:'Không rõ',c:'ev'};return _tc(sc);};}
+
+// Cấu hình "Màn chuẩn bị trận" tắt: vào đánh luôn (trận thủ lĩnh, thiên kiếp vẫn hiện màn chuẩn bị)
+{const _sc=startCombat;startCombat=function(spec,after){const o=_sc.apply(this,arguments);const sc=G.run&&G.run.scene;
+  if(sc&&sc.type==='combat'&&sc.prep&&CFG.chuanBiTran===false&&!sc.boss&&!sc.kiep){prepGo();dbg('cb.boQuaCb',{en:sc.en&&sc.en.n});}return o;};}

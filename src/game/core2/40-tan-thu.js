@@ -27,9 +27,11 @@ function tutFill(){const r=G.run;if(!tutOn())return;const T=r.tut;
   T.open=T.open.filter(id=>tutById(id)&&!tutClosed(T,id));
   // mới vào chỉ có 1 việc; xong một việc thì mở thêm dần, tối đa TUT_MAX (4-5) việc cùng lúc
   const cap=Math.min(TUT_MAX,1+Object.keys(T.done).length+Object.keys(T.skip).length);
-  for(const t of TUT){if(T.open.length>=cap)break;if(tutClosed(T,t.id)||T.open.includes(t.id))continue;T.open.push(t.id);}
+  for(const t of TUT){if(T.open.length>=cap)break;if(tutClosed(T,t.id)||T.open.includes(t.id))continue;T.open.push(t.id);
+    // việc đã làm từ trước khi bước này hiện ra vẫn được tính (người chơi thử làm trước rồi mà hướng dẫn vẫn bắt làm lại)
+    const sn=T.seen&&t.tick&&T.seen[t.tick];if(sn){T.prog[t.id]=Math.min(t.need,Math.max(T.prog[t.id]||0,sn));if(T.prog[t.id]>=t.need)T.ready[t.id]=1;dbg('tut.daLam',{id:t.id,sn});}}
   tutEval();}
-function tutTick(kind,n){const r=G.run;if(!tutOn())return 0;const T=r.tut;n=n==null?1:n;let k=0;
+function tutTick(kind,n){const r=G.run;if(!tutOn())return 0;const T=r.tut;n=n==null?1:n;let k=0;T.seen=T.seen||{};T.seen[kind]=(T.seen[kind]||0)+n;
   for(const id of T.open){const t=tutById(id);if(!t||t.tick!==kind||T.ready[id])continue;
     T.prog[id]=Math.min(t.need,(T.prog[id]||0)+n);k++;if(T.prog[id]>=t.need){T.ready[id]=1;dbg('tut.ready',{id});}}
   if(k)dbg('tut.tick',{kind,n});return k;}

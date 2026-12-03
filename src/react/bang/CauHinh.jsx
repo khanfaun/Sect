@@ -54,6 +54,8 @@ function LoiChoi() {
     </SetRow>
     <SetRow n="Tự đánh" t="Máy tự chọn chiêu và tự né trong trận"><OnOff k="autoFight" /></SetRow>
     <SetRow n="Tốc độ trận"><Seg k="cspeed" opts={[[1, '×1'], [2, '×2'], [3, '×3']]} /></SetRow>
+    <SetRow n="Hỏi trước khi làm việc" t="Bật: bấm một việc ở địa điểm thì hiện hộp tốn gì / được gì rồi mới làm.\nTắt: bấm là làm luôn."><OnOff k="hoiViec" /></SetRow>
+    <SetRow n="Màn chuẩn bị trận" t="Bật: trước mỗi trận hiện màn xem phe địch, chỉnh chiêu.\nTắt: vào đánh luôn."><OnOff k="chuanBiTran" /></SetRow>
     <SetRow n="Hỏi lại khi vào tử địa"><OnOff k="confirmDanger" /></SetRow>
     <SetRow n="Đồng hồ tự chạy" t={'Bật: đứng ở bản đồ thì 1 giây = 1 giờ.\nTắt: thời gian chỉ trôi khi ngươi làm việc gì đó.'}><OnOff k="clockIdle" /></SetRow>
   </>;

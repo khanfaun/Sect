@@ -2,7 +2,7 @@
 // Trong trận, mỗi lượt người chơi: hồi theo % mức tối đa, tối thiểu 1 điểm.
 //   Nền: phàm nhân 0,5% (chỉ khí huyết), Luyện Khí 0,7%, mỗi đại cảnh giới sau +0,2%. Mỗi nguồn hồi phục (đồ, công pháp) +0,2%.
 // Ngoài trận, mỗi tháng: khí huyết và linh lực (linh lực chỉ khi đã tu luyện).
-//   Nền: phàm nhân 1,5%, mỗi đại cảnh giới đã đột phá +1%. Mỗi nguồn +0,2%.
+//   Nền: phàm nhân 6%, tu sĩ 7%, mỗi đại cảnh giới đã đột phá +1%. Mỗi nguồn +0,2%.
 //   Cộng dồn: mỗi tháng liên tiếp không bị thương, không mất khí huyết thì hồi thêm 0,2% so với tháng trước (không trần).
 //   Bị thương hoặc mất khí huyết thì cộng dồn về 0. Đầy thì không hồi thêm nhưng cộng dồn vẫn tăng.
 // Phần cộng thêm từ đồ, công pháp: lấy đúng chỉ số hồi phục ghi trên chúng (cộng dồn), nhân hệ số RG_K để hợp với thang % ở đây.
@@ -11,7 +11,8 @@ const BQ_MP_MUL=3; // bế quan là hấp thụ linh khí: linh lực hồi nhan
 const RG_K=0.13; // 1,5 (một dòng "hồi khí huyết" thường gặp) → +0,2%
 function rgSrc(fx){return {hp:(fx.regenHp||0)*RG_K/0.2,mp:(fx.regenMp||0)/2*RG_K/0.2};}
 function rgTurnRate(){const r=G.run;return isPham()?0.5:0.7+0.2*(r.realm||0);}
-function rgMonthRate(){const r=G.run;return isPham()?1.5:2.5+(r.realm||0);}
+function rgMonthRate(){const r=G.run;return isPham()?RG_THANG_PHAM:RG_THANG_TU+(r.realm||0);}
+const RG_THANG_PHAM=6,RG_THANG_TU=7; // 2026-12: trước 1,5% và 2,5% — người chơi thử thấy vết thương lành quá chậm (cả năm chưa hồi nổi nửa máu)
 function regenTurn(u,fx){const n=rgSrc(fx);const b=rgTurnRate();
   let hr=b+0.2*n.hp+(u.st.regen>0?6:0);if(u.st.regen>0)u.st.regen--;
   if(u.hp<u.max)u.hp=Math.min(u.max,u.hp+Math.max(1,Math.round(u.max*hr/100)));

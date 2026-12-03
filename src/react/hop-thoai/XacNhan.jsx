@@ -25,13 +25,13 @@ export function NhanDuoc({ g }) {
   );
 }
 
-function KhungXacNhan({ title, d, h, st, bac, g, act, arg }) {
+function KhungXacNhan({ title, d, h, st, bac, g, act, arg, boHoi }) {
   return (
     <div className="mbox pconf">
       <h3>{title}</h3><Ke t={d} />
       {(h || st || bac) ? <div className="pc-row"><small>Tốn</small><span className="cost"><Cost h={h} st={st} bac={bac} /></span></div> : null}
       {g && <div className="pc-row"><small>Nhận được</small><NhanDuoc g={g} /></div>}
-      <div className="mb-f"><button className="btn" data-act="modalX">Thôi</button><button className="btn pri" data-act={act} data-arg={arg}>Đồng ý</button></div>
+      <div className="mb-f"><button className="btn" data-act="modalX">Thôi</button>{boHoi && <button className="btn" data-act="boHoi" data-arg={arg} {...tip('Từ nay bấm việc là làm luôn. Bật lại trong Cấu hình > Lối chơi.')}>Làm luôn, đừng hỏi nữa</button>}<button className="btn pri" data-act={act} data-arg={arg}>Đồng ý</button></div>
     </div>
   );
 }
@@ -48,7 +48,7 @@ export function XacNhanViec({ m }) {
   const n = PS.nodeById(r.scene.id), a = PS.placeActs(n).find(x => x.a === m.a);
   if (!a) return null;
   const I = PS.PA_INFO[m.a] || { d: a.tip || '' }, g = typeof I.g === 'function' ? I.g() : I.g;
-  return <KhungXacNhan title={PS.PL_N[m.a] || a.l} d={I.d} h={a.h} st={0} g={g} act="pactGo" arg={m.a} />;
+  return <KhungXacNhan title={PS.PL_N[m.a] || a.l} d={I.d} h={a.h} st={0} g={g} act="pactGo" arg={m.a} boHoi />;
 }
 
 export function XacNhanNoiChon({ m }) {
