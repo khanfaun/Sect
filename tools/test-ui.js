@@ -552,7 +552,7 @@ const TESTS = {
   },
   async nen_dia_diem(p) {
     const r = await ev(p, () => { const T = ['tran', 'thanh', 'tutran', 'tuthanh', 'tong', 'cho', 'ancu', 'song', 'bien', 'dam', 'rung', 'nui', 'hoang', 'duoc', 'khoang', 'linhdia', 'dong', 'dongthien', 'bicanh', 'phe', 'ditich', 'como', 'ma', 'sao', 'yeusao', 'thien'];
-      return { n: T.length, ok: T.filter(t => /^data:image/.test(ASSET.place[t] || '')).length, khac: new Set(T.map(t => ASSET.place[t])).size }; });
+      return { n: T.length, ok: T.filter(t => /^data:image|\.webp/.test(ASSET.place[t] || '')).length, khac: new Set(T.map(t => ASSET.place[t])).size }; });
     ok(r.ok === r.n && r.khac === r.n, 'nền địa điểm: ' + r.ok + '/' + r.n + ' loại có nền, ' + r.khac + ' ảnh khác nhau');
     // mỗi loại nơi mở trên một trang mới (trận đánh trong cùng trang giữ lại khung cũ nên không so được)
     const bg = async t => { const q = await boot(p.context().browser());
@@ -574,7 +574,7 @@ const TESTS = {
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
   async giao_dien_moi(p) {
-    const nav = await ev(p, () => [...document.querySelectorAll('#nav .nv')].map(b => [b.textContent, !!b.querySelector('img[src^="data:image"]')]));
+    const nav = await ev(p, () => [...document.querySelectorAll('#nav .nv')].map(b => [b.textContent, !!b.querySelector('img:is([src^="data:image"],[src*=".webp"])')]));
     ok(nav.length === 7 && nav.every(x => x[1]), 'thanh dưới 7 ô, ô nào cũng có ảnh: ' + nav.map(x => x[0]).join(', '));
     ok(await ev(p, () => document.querySelector('#nav .nv.c.on') && document.querySelector('#nav .nv.c').textContent === 'Bản đồ'), 'ô giữa là Bản đồ, đang sáng khi không mở bảng');
     const clk = s => ev(p, s => { document.querySelector(s).click(); return 1; }, s);
@@ -590,7 +590,7 @@ const TESTS = {
     ok(await ev(p, () => !document.querySelector('#nav .nv.c.on') && getComputedStyle(document.querySelector('#nav .nv.c .nv-i')).boxShadow === 'none'), 'mở bảng khác: ô Bản đồ thôi sáng, không còn vòng nổi');
     await clk('#nav .nv-map'); await p.waitForTimeout(150);
     ok(await ev(p, () => UI.panel === null), 'ô Bản đồ đóng bảng');
-    ok(await ev(p, () => { const B = [...document.querySelectorAll('#mapui .mbl .mb')]; return B.length === 2 && B.every(b => b.querySelector('img.mb-img[src^="data:image"]') && !b.querySelector('svg')) && !document.querySelector('#mapui [data-act="cgOpen"]') && !document.querySelector('#mapui .mbl [data-act="bagOpen"]'); }), 'cụm nút góc trái dưới: 2 nút ảnh 2D (Luyện chế, Bế quan), bỏ Túi đồ trùng thanh dưới, không còn nút Cảnh giới');
+    ok(await ev(p, () => { const B = [...document.querySelectorAll('#mapui .mbl .mb')]; return B.length === 2 && B.every(b => b.querySelector('img.mb-img:is([src^="data:image"],[src*=".webp"])') && !b.querySelector('svg')) && !document.querySelector('#mapui [data-act="cgOpen"]') && !document.querySelector('#mapui .mbl [data-act="bagOpen"]'); }), 'cụm nút góc trái dưới: 2 nút ảnh 2D (Luyện chế, Bế quan), bỏ Túi đồ trùng thanh dưới, không còn nút Cảnh giới');
     // 2026-12 soát UX điện thoại
     { const ux = await ev(p, () => { const r = G.run, mv0 = r.moving; r.moving = { path: [r.at, r.at], seg: 0 }; G.toasts = []; render(); const b = document.querySelector('#mapui .mbl [data-act="mbKhoa"],#mapui .mbl [data-act="hudBq"]'); const khoa = b && b.dataset.act === 'mbKhoa'; const arg = b && b.dataset.arg; r.moving = mv0; render(); G.toasts = []; if (khoa) ACT.mbKhoa(arg); const n = (G.toasts || []).filter(t => t.t && t.t.length > 3).length; G.toasts = []; render();
         UI.panel = 'journal'; render(); const T = [...document.querySelectorAll('.tabs button')].filter(e => e.offsetWidth); const cat = T.some(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth); UI.panel = null; render();
@@ -605,8 +605,8 @@ const TESTS = {
       ok(u2.n > 0 && u2.nhan === u2.n, 'nút tròn bên phải bản đồ đều có chữ dưới ' + JSON.stringify(u2));
       ok(u2.vao == null || u2.vao >= 31, 'nút Vào dưới tên nơi đủ cao để bấm: ' + u2.vao + 'px'); }
     ok(await ev(p, () => !document.querySelector('#hud .hrow .hn') && [...document.querySelectorAll('.hrow .hn')].every(e => getComputedStyle(e).borderTopStyle === 'none')), 'nhãn hàng tiến độ không bị kiểu khung thông báo nổi');
-    ok(await ev(p, () => /^data:image\/webp/.test(ASSET.item.kiem) && /^data:image\/webp/.test(ASSET.item['pill:hoixuan']) && /^data:image\/webp/.test(ASSET.hero.me)), 'pháp bảo, đan dược, chân dung dùng ảnh mới');
-    ok(await ev(p, () => getComputedStyle(document.querySelector('.btn') || document.body).borderImageSource.includes('data:image') || !document.querySelector('.btn')), 'nút dùng khung ảnh vàng');
+    ok(await ev(p, () => /^data:image\/webp|\.webp$/.test(ASSET.item.kiem) && /^data:image\/webp|\.webp$/.test(ASSET.item['pill:hoixuan']) && /^data:image\/webp|\.webp$/.test(ASSET.hero.me)), 'pháp bảo, đan dược, chân dung dùng ảnh mới');
+    ok(await ev(p, () => getComputedStyle(document.querySelector('.btn') || document.body).borderImageSource.match(/data:image|\.webp/) || !document.querySelector('.btn')), 'nút dùng khung ảnh vàng');
     await ev(p, () => { const dp = regionOf(0).nodes.find(n => n.dp); G.run.at = dp.id; arrive(dp.id); openPlace(dp.id); UI.modal = { k: 'bq' }; render(); }); await p.waitForTimeout(300);
     ok(await ev(p, () => !!document.querySelector('.bq-home .bq-stage .doll3') && !!document.querySelector('.bq-sky .bq-nen')), 'bế quan: phong cảnh và nhân vật ngồi thiền');
     ok(await ev(p, () => !!document.querySelector('.bq-home .orbb.l') && !!document.querySelector('.bq-home .orbb.r') && document.querySelectorAll('.bq-home .bq-cult .hb').length === 2), 'bế quan toàn màn hình: hai hạt cầu Đột phá / Tâm ma, thẻ cảnh giới có thanh tu vi và lịch luyện');
@@ -643,7 +643,7 @@ const TESTS = {
     await ev(p, () => { nhDoTuoiSet('young'); }); // trả về tuổi trẻ: để lão giả rồi cho thời gian trôi thì nhân vật có lúc chết già, G.run thành null (lỗi chập chờn cũ)
     // địa điểm: chuyển cảnh, công trình bấm được, bấm trà lâu hiện lựa chọn trà lâu
     await ev(p, () => { UI.modal = null; const r = G.run; r.st = 1e4; const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); r.at = n.id; r.region = n.r; arrive(n.id); openPlace(n.id); W().t += ((9 - tHour(W().t) + 24) % 24); render(); }); await p.waitForTimeout(300);
-    ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .cn-ct img[src^="data:image"]').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
+    ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .cn-ct img:is([src^="data:image"],[src*=".webp"])').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
     ok(await ev(p, () => document.querySelectorAll('.cn-ct').length > 0 && [...document.querySelectorAll('.cn-ct')].some(b => parseFloat(b.style.left) === 50 && parseFloat(b.style.width) === 20 && b.dataset.arg === 'shop') && [...document.querySelectorAll('.pl-home .ct-b.nho .ct-i')].every(e => getComputedStyle(e).boxShadow === 'none')), 'công trình chủ chốt (phường thị) đứng ở bệ lớn giữa cảnh; vật nhỏ không còn vòng tròn');
     await p.locator('.pl-home .cn-ct[data-arg="tea"]').click(); await p.waitForTimeout(200);
     ok(await ev(p, () => G.run.scene.venue === 'tea' && !!document.querySelector('.pl-pan .venue .vn-o') && !!document.querySelector('.cn-ct.on[data-arg="tea"]')), 'bấm công trình Trà lâu: hiện lựa chọn của trà lâu');

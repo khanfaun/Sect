@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "node tools/build.js",
     "build:thu": "node tools/build-thu.js",
+    "build:web": "node tools/build-web.js",
     "bot": "node bot.js",
     "content:check": "node tools/kiem-tra-tuyen.js && node tools/kiem-tra-noi-dung-2.js && node tools/kiem-tra-dai-mong.js && node tools/kiem-tra-nghe-tu.js && node tools/kiem-tra-content.js --report",
     "content:stories": "node tools/kiem-tra-cot-truyen.js",

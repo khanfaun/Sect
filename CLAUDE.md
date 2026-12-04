@@ -6,6 +6,8 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 
 **Cảnh bên trong địa điểm (2026-11-30): ảnh đã vẽ xong và vào game (111 công trình, 12 nền, `cn-*.webp`). Muốn vẽ lại hình hoặc làm tiếp (giao diện từng công trình thành trấn, cảnh thế lực, danh sách NPC) thì đọc `docs/thiet-ke/canh-dia-diem.md` trước. Hình rời bản đồ: docs/thiet-ke/quy-trinh-asset-dia-diem.md.**
 
+**Phát hành web (Netlify)**: `npm run build:web` ra `dist-web/` (ảnh tệp rời), xem docs/phat-hanh-netlify.md. Bài giao diện chấp nhận cả ảnh nhúng lẫn ảnh rời.
+
 **Mọi ảnh đưa vào dự án phải là `.webp`** (người dùng yêu cầu 2026-11-30). Ảnh trong game nén cho nhẹ; ảnh đầu vào của công cụ vẽ lưu webp không mất nét. Đổi ảnh lỡ lưu png/jpg trong git: `python tools/anh-webp.py doi`.
 
 ## Cách kiểm tra (ưu tiên chữ, rất ít khi chụp ảnh)

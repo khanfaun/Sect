@@ -18042,7 +18042,7 @@ const Map2=(()=>{
   // ----- ảnh bản đồ: mức Tiết kiệm dùng ảnh nén (src/assets), mức khác dùng ảnh gốc (src/assets-goc) -----
   const MIMG={};
   function mapImg(key){const q=gfxLv()===0?'assets':'assets-goc';const f={hid:'Hidden-map.webp',bk:'Hidden-map - Backup.webp',tr:'Transition-map.webp',lon:'ban-do-lon.webp'}[key];const id=q+'/'+key;
-    let o=MIMG[id];if(!o){const im=new Image();o=MIMG[id]={im,ok:false,i:0};const B=['src/'+q+'/ban-do/',q+'/ban-do/'];const go=()=>{im.src=B[o.i]+encodeURIComponent(f);};
+    let o=MIMG[id];if(!o){const im=new Image();o=MIMG[id]={im,ok:false,i:0};const B=/phu-sinh[^/]*\.html$/.test(location.pathname)?['src/'+q+'/ban-do/',q+'/ban-do/']:[q+'/ban-do/','src/'+q+'/ban-do/'];const go=()=>{im.src=B[o.i]+encodeURIComponent(f);};
       im.onload=()=>{o.ok=true;invalidate();};im.onerror=()=>{o.i++;if(o.i<B.length)go();};go();}
     return o.ok?o.im:null;}
   let O_N=0; // (ô ảnh ghép O_ANH đã bỏ 2026-11-29: bản đồ là một ảnh lớn)

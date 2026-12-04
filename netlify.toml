@@ -1,0 +1,27 @@
+# Netlify: đóng gói bản web (ảnh để tệp rời) rồi đưa thư mục dist-web lên.
+[build]
+  command = "npm run build:web"
+  publish = "dist-web"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Tệp trong h/ có mã băm trong tên: đổi nội dung là đổi tên, nên trình duyệt giữ mãi.
+[[headers]]
+  for = "/h/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Ảnh nhân vật và bản đồ không có mã băm: giữ một ngày, sau đó hỏi lại máy chủ.
+[[headers]]
+  for = "/anh-nv/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/assets-goc/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

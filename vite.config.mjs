@@ -20,9 +20,13 @@ function phuSinh() {
   };
 }
 
+// PS_WEB=1 (npm run build:web, cho Netlify): ảnh để thành tệp rời trong dist/h/ (tên có mã băm, trình duyệt giữ lâu),
+// không gộp một tệp. Mặc định vẫn ra một tệp duy nhất để xem thử.
+const WEB = !!process.env.PS_WEB;
 export default defineConfig({
   root: 'src',
-  plugins: [phuSinh(), react(), viteSingleFile()],
+  base: WEB ? './' : '/',
+  plugins: [phuSinh(), react(), ...(WEB ? [] : [viteSingleFile()])],
   server: { port: 5173, host: true },
-  build: { outDir: '../dist', emptyOutDir: true },
+  build: { outDir: WEB ? '../dist-web' : '../dist', emptyOutDir: true, assetsDir: 'h', ...(WEB ? { assetsInlineLimit: 2048 } : {}) },
 });
