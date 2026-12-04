@@ -587,6 +587,10 @@ const TESTS = {
       ok(!ux.cat, 'Sổ tay: thẻ không bị cắt / tràn khỏi màn');
       ok(!ux.de, 'hướng dẫn tân thủ không đè lên cụm tiền');
       ok(ux.nav >= 9.5, 'chữ thanh dưới đủ to: ' + ux.nav + 'px'); }
+    { const u2 = await ev(p, () => { UI.panel = null; render(); const L = [...document.querySelectorAll('#mapui .mright .mb')].filter(e => e.offsetWidth); const nhan = L.filter(e => { const l = e.querySelector('.mb-l'); return l && getComputedStyle(l).display !== 'none' && l.textContent.trim(); }).length;
+        const v = document.querySelector('#mapui .mp-b'); return { n: L.length, nhan, vao: v ? Math.round(v.getBoundingClientRect().height) : null }; });
+      ok(u2.n > 0 && u2.nhan === u2.n, 'nút tròn bên phải bản đồ đều có chữ dưới ' + JSON.stringify(u2));
+      ok(u2.vao == null || u2.vao >= 31, 'nút Vào dưới tên nơi đủ cao để bấm: ' + u2.vao + 'px'); }
     ok(await ev(p, () => !document.querySelector('#hud .hrow .hn') && [...document.querySelectorAll('.hrow .hn')].every(e => getComputedStyle(e).borderTopStyle === 'none')), 'nhãn hàng tiến độ không bị kiểu khung thông báo nổi');
     ok(await ev(p, () => /^data:image\/webp/.test(ASSET.item.kiem) && /^data:image\/webp/.test(ASSET.item['pill:hoixuan']) && /^data:image\/webp/.test(ASSET.hero.me)), 'pháp bảo, đan dược, chân dung dùng ảnh mới');
     ok(await ev(p, () => getComputedStyle(document.querySelector('.btn') || document.body).borderImageSource.includes('data:image') || !document.querySelector('.btn')), 'nút dùng khung ảnh vàng');
@@ -623,6 +627,7 @@ const TESTS = {
     ok(await ev(p, () => G.run.realm === 4 && !G.run.pham && document.querySelectorAll('select[data-nh="devNhAo"] option').length === 8), 'Dev test/Nhân vật: chọn cảnh giới Hóa Thần ngay trong thẻ, danh sách áo đổi theo');
     await p.selectOption('select[data-nh="devNhChau"]', 'gold'); await p.waitForTimeout(150);
     ok(await ev(p, () => document.querySelector('.dev-nv .doll3').dataset.chau === 'gold'), 'đổi hạt châu sang kim hoả');
+    await ev(p, () => { nhDoTuoiSet('young'); }); // trả về tuổi trẻ: để lão giả rồi cho thời gian trôi thì nhân vật có lúc chết già, G.run thành null (lỗi chập chờn cũ)
     // địa điểm: chuyển cảnh, công trình bấm được, bấm trà lâu hiện lựa chọn trà lâu
     await ev(p, () => { UI.modal = null; const r = G.run; r.st = 1e4; const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); r.at = n.id; r.region = n.r; arrive(n.id); openPlace(n.id); W().t += ((9 - tHour(W().t) + 24) % 24); render(); }); await p.waitForTimeout(300);
     ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .cn-ct img[src^="data:image"]').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
@@ -641,8 +646,8 @@ const TESTS = {
     ok(await ev(p, () => document.querySelectorAll('#panel .tb-doll .tb-o .eqc').length === 8 && !!document.querySelector('#panel .tb-giua .doll3') && /Bộ trang bị/.test(document.querySelector('#panel').innerText) && /Chỉ số từ trang bị/.test(document.querySelector('#panel').innerText)), 'thẻ Trang bị: 8 ô hai bên (không còn áo choàng), nhân vật giữa, bộ trang bị, chỉ số bằng chữ');
     await ev(p, () => { UI.tab.char = 'bag'; render(); }); await p.waitForTimeout(150);
     ok(await ev(p, () => !document.querySelector('#panel .eqwrap') && document.querySelectorAll('#panel .bst-tien .tc').length === 8 && !!document.querySelector('#panel .bst-tien .tc.t-ch')), 'Túi đồ: không còn ô trang bị, tiền 2 hàng × 4 ô có cống hiến');
-    ok(await ev(p, () => { UI.panel = null; render(); const L = document.querySelectorAll('.tien-cum.tc44 .tc'); return L.length === 8 && !!document.querySelector('.tien-cum .t-ch') && [...L].every(e => getComputedStyle(e).display !== 'none'); }), 'bản đồ: tiền 2 hàng × 4 ô (có cống hiến), ô bằng 0 không ẩn');
-    await ev(p, () => { const r = G.run; r.pham = 0; r.realm = 1; UI.tab.char = 'hoc'; render(); }); await p.waitForTimeout(150);
+    ok(await ev(p, () => { UI.panel = null; G.run.scene = null; render(); const L = document.querySelectorAll('.tien-cum.tc44 .tc'); return L.length === 8 && !!document.querySelector('.tien-cum .t-ch') && [...L].every(e => getComputedStyle(e).display !== 'none'); }), 'bản đồ: tiền 2 hàng × 4 ô (có cống hiến), ô bằng 0 không ẩn');
+    await ev(p, () => { const r = G.run; r.pham = 0; r.realm = 1; nhDoTuoiSet('young'); UI.tab.char = 'hoc'; render(); }); // hạ cảnh giới thì thọ nguyên ngắn lại: đặt lại tuổi trẻ, kẻo chết già (lỗi chập chờn cũ) await p.waitForTimeout(150);
     ok(await ev(p, () => [...document.querySelectorAll('#panel .acell.lb:not(.emp):not(.lockc)')].every(c => !!c.querySelector('.lb-d') && !/\d/.test(c.querySelector('.lb-d').textContent))), 'Sở học: công pháp dạng lá bài, mô tả không có số');
     await ev(p, () => { UI.panel = null; render(); });
     await ev(p, () => { G.run.scene = null; render(); });

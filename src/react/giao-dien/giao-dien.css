@@ -762,3 +762,20 @@ body{font-family:var(--font);letter-spacing:0}
 #app .place .grp.now,#app .grp.now{font-size:12.5px!important;letter-spacing:.06em;font-weight:700}
 /* trận: lời dạy né đòn có nền riêng, không đè lên chữ nhật ký trận */
 #app .dodge-ov small{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:10px;background:rgba(14,42,36,.82);color:#f2f7ee;position:relative;z-index:2}
+
+/* ===== 2026-12 soát UX điện thoại (đợt 2) ===== */
+/* nút "Vào thôn trấn" dưới tên nơi: đủ cao cho ngón tay */
+:root:not([data-pc]) #app .mp-b{min-height:32px;padding:6px 16px}
+/* tốc độ trận ×1 ×2 ×3: to hơn */
+:root:not([data-pc]) #app .cspd button{min-width:36px;height:32px;font-size:12px}
+/* dải việc lẻ ở đáy địa điểm: chữ to hơn, cao đủ bấm, mờ dần mép phải để biết còn kéo được */
+:root:not([data-pc]) #app .pl-home .cn-le .ct-b{min-height:36px}
+:root:not([data-pc]) #app .pl-home .cn-le .ct-b .ct-n{font-size:.8em;padding:2px 8px}
+:root:not([data-pc]) #app .pl-home .cn-le .ct-s{font-size:.72em}
+:root:not([data-pc]) #app .cn-le{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:28px}
+/* nút tròn bên phải bản đồ: có chữ nhỏ bên dưới cho người mới */
+:root:not([data-pc]) #app .mright{gap:16px!important}
+:root:not([data-pc]) #app .mright .mb{position:relative;overflow:visible}
+:root:not([data-pc]) #app .mright .mb .mb-l{display:block!important;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-size:9.5px;line-height:1.1;white-space:nowrap;pointer-events:none}
+/* hàng nút phụ cuối trận (Huyết thuật, Thoát thân, Nhận thua, Tự động): đủ cao để bấm */
+:root:not([data-pc]) #app [data-act="flee"].btn.sm,:root:not([data-pc]) #app [data-act="burnOpen"].btn.sm,:root:not([data-pc]) #app [data-act="autoOpen"].btn.sm,:root:not([data-pc]) #app [data-act="surr"].btn.sm,:root:not([data-pc]) #app [data-act="yield"].btn.sm{min-height:36px}
