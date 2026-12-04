@@ -117,6 +117,19 @@ const TESTS = {
     ok(h.nthieu === 0, 'nơi đã vẽ ở vùng đã mở đều đã biết (' + h.mo + ' nơi; chưa biết: ' + h.thieu.join(',') + ')');
     console.log('   z', h.z);
   },
+  // tên nơi trên bản đồ né mép màn và cột nút nổi (không bị cắt / che)
+  async ten_ne_nut(p) {
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
+    await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); Map2.invalidate(); return 1; });
+    await p.waitForTimeout(800);
+    const h = await ev(p, () => { const cv = document.querySelector('#mapcv'), cr = cv.getBoundingClientRect(), W0 = Map2.W0;
+      const trai = Map2.tenNe(5, 300, 120, 20) - 60, phai = Map2.tenNe(W0 - 5, 300, 120, 20) + 60;
+      const nut = [...document.querySelectorAll('.mright .mb')].map(e => e.getBoundingClientRect()).filter(b => b.width)[0];
+      let che = null; if (nut) { const y = nut.top - cr.top + 2, x = nut.left - cr.left + nut.width / 2; const c = Map2.tenNe(x, y, 100, 18); che = (c + 50 <= nut.left - cr.left) || (c - 50 >= nut.right - cr.left); }
+      return { trai, phai, W0, che }; });
+    ok(h.trai >= 0 && h.phai <= h.W0, 'tên sát mép không bị cắt (trái ' + Math.round(h.trai) + ', phải ' + Math.round(h.phai) + ' / ' + h.W0 + ')');
+    ok(h.che !== false, 'tên trùng nút bên phải được đẩy ra ngoài nút (' + h.che + ')');
+  },
   // sửa 2026-11-29: nút định vị phóng to hết cỡ về người chơi; hiệu ứng máu thấp không đọng khi rời bản đồ; khung Bình phàm; icon người chơi = chân dung
   async sua_1129(p) {
     await p.setViewportSize({ width: 400, height: 800 }); await p.waitForTimeout(300);

@@ -260,8 +260,18 @@ const Map2=(()=>{
   // tên trên bản đồ chỉ cho tông môn / thế lực, thành, trấn (người dùng 2026-11-28); nơi khác xem tên ở thẻ khi bấm
   const TEN_T={tong:1,thanh:1,tuthanh:1,tran:1,tutran:1};
   // nhãn tên kiểu bảng gỗ: chữ vàng be trên nền nâu sẫm mờ mép, không viền chữ
+  // né mép màn và các nút nổi trên bản đồ (cột nút phải/trái, cụm nút dưới, tiền tệ) để tên nơi không bị che hay cắt
+  let TEN_CH=null,TEN_CT=0;
+  function tenChan(){const n=performance.now();if(TEN_CH&&n-TEN_CT<400)return TEN_CH;TEN_CT=n;TEN_CH=[];if(!cv)return TEN_CH;const cr=cv.getBoundingClientRect();
+    document.querySelectorAll('.mright .mb,.mleft .mb,.mbl .mb,.tien-cum').forEach(e=>{const b=e.getBoundingClientRect();if(!b.width||!b.height)return;if(b.right<cr.left||b.left>cr.right)return;
+      TEN_CH.push([(b.left-cr.left)/uz-3,(b.top-cr.top)/uz-3,(b.right-cr.left)/uz+3,(b.bottom-cr.top)/uz+3]);});return TEN_CH;}
+  function tenNe(x,y0,w,h){const M=4;let x0=clamp(x-w/2,M,Math.max(M,W0-M-w));
+    for(let k=0;k<3;k++){let doi=false;for(const o of tenChan()){if(y0+h<=o[1]||y0>=o[3]||x0+w<=o[0]||x0>=o[2])continue;
+      const sangTrai=o[0]-w,sangPhai=o[2];const tr=sangTrai>=M,ph=sangPhai+w<=W0-M;
+      x0=tr&&(!ph||Math.abs(sangTrai-x0)<=Math.abs(sangPhai-x0))?sangTrai:(ph?sangPhai:x0);doi=true;}if(!doi)break;}
+    return x0+w/2;}
   function bangTen(t,x,y,o){o=o||{};const fs=o.s||13;ctx.save();ctx.font=`600 ${fs}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='top';
-    const w=ctx.measureText(t).width+fs*1.1,h=fs*1.55,x0=x-w/2,y0=y-fs*0.22;const rr=(dx,a)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-dx,y0-dx,w+dx*2,h+dx*2,h*0.42+dx);else ctx.rect(x0-dx,y0-dx,w+dx*2,h+dx*2);ctx.fillStyle=a;ctx.fill();};
+    const w=ctx.measureText(t).width+fs*1.1,h=fs*1.55,y0=y-fs*0.22;x=tenNe(x,y0,w,h);const x0=x-w/2;const rr=(dx,a)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0-dx,y0-dx,w+dx*2,h+dx*2,h*0.42+dx);else ctx.rect(x0-dx,y0-dx,w+dx*2,h+dx*2);ctx.fillStyle=a;ctx.fill();};
     rr(2,'rgba(25,14,6,0.22)');rr(0,o.mo?'rgba(52,34,20,0.62)':'rgba(48,30,16,0.84)'); // mép mờ bằng một lớp rộng hơn, không dùng shadowBlur (rất tốn khi nhiều nhãn)
     ctx.fillStyle=o.mo?'#cdb990':'#f1dcaa';ctx.fillText(t,x,y+fs*0.05);ctx.restore();}
   // khoảng dọc tranh của một nơi (toạ độ thế giới): [đỉnh, chân] — khớp vùng tranh core2/33 vungVe
@@ -525,5 +535,5 @@ const Map2=(()=>{
     cv.addEventListener('pointerleave',()=>{hovN=null;if(hov!=null){hov=null;dirty=true;}hideTip();});
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,(e.offsetX/uz),(e.offsetY/uz));},{passive:false});
   }
-  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get vcy(){return VCY;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;}};
+  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get vcy(){return VCY;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;},tenNe(x,y0,w,h){TEN_CT=0;return tenNe(x,y0,w,h);},get W0(){return W0;}};
 })();
