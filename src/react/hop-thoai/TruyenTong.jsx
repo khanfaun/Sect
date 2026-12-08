@@ -1,6 +1,7 @@
 // Truyền tống trận (core2/94): bản đồ nhỏ các nơi có trận; chọn nơi đến -> nút ghi rõ linh thạch + thời gian.
 import { PS } from '../html';
-import { tip } from '../chung';
+import { tip, Stone } from '../chung';
+import { KhungCT } from './KhungCT';
 import { I } from '../giao-dien/anh';
 
 const LOAI = { thanh: 'Thành', tong: 'Tông môn', ma: 'Thế lực' };
@@ -11,9 +12,7 @@ export function TruyenTong({ m }) {
   const du = (r.st || 0) >= p;
   const pos = n => ({ left: (n.x / PS.WORLD_W * 100) + '%', top: (n.y / PS.WORLD_H * 100) + '%' });
   return (
-    <div className="mbox truyen">
-      <h3>Truyền tống trận · {a.name}</h3>
-      <p className="hint">Chọn nơi đến trên bản đồ. Chỉ thấy những nơi có trận mà ngươi đã biết tới.</p>
+    <KhungCT ten="Truyền tống trận" sub={a.name} ke="Chọn nơi đến trên bản đồ. Chỉ thấy những nơi có trận mà ngươi đã biết tới." b="truyen" cls="truyen" tui={<>Trong túi: <Stone v={r.st || 0} /></>}>
       <div className="tt-map" style={{ backgroundImage: `url(${I('map-nho')})` }}>
         <span className="tt-d tt-me" style={pos(a)} {...tip('Ngươi đang ở đây: ' + a.name)} />
         {L.map(n => (
@@ -28,8 +27,7 @@ export function TruyenTong({ m }) {
             Truyền tống<span className="tt-c"><img src={I('it-linh-thach')} alt="" />{PS.fmtN ? PS.fmtN(p) : p}</span><span className="tt-c">{PS.durH(h)}</span>
           </button>
         </> : <p className="hint">Chưa chọn nơi đến ({L.length} nơi có trận).</p>}
-        <small className="tt-co">Đang có {(r.st || 0)} linh thạch hạ phẩm</small>
       </div>
-    </div>
+    </KhungCT>
   );
 }

@@ -1,6 +1,7 @@
 // Chiến lợi phẩm (chọn một món), phường thị (mua, trị thương), lĩnh ngộ công pháp mới (quên bớt môn cũ).
 import { Html, PS } from '../html';
-import { Chips, Stone, Tabs, pcs, tip, Ke } from '../chung';
+import { Chips, Stone, Tabs, pcs, tip, Ke, GiaTien, Ic } from '../chung';
+import { KhungCT, TienTui } from '../hop-thoai/KhungCT';
 import { Card, ChoiceBtn, GoBtn } from './Khung';
 
 export function ChienLoiPham({ sc }) {
@@ -28,40 +29,55 @@ export function ChienLoiPham({ sc }) {
   );
 }
 
+// thân hộp tiệm: thẻ Mua (lưới hàng) / Việc khác (trị thương)
+function TiemThan({ sc }) {
+  const r = PS.G.run, tab = PS.UI.tab.shop || 'buy';
+  return <>
+    <Tabs k="shop" list={[['buy', 'Mua'], ['svc', 'Việc khác']]} cur={tab} />
+    {tab === 'buy' ? <>
+      <div className="grid">
+        {sc.items.map((it, i) => {
+          const v = PS.itemView(it), no = it.sold || (it.bac ? !PS.bacCan(it.bac) : r.st < it.p);
+          return (
+            <button key={i} className={'cell qc' + (it.sold ? ' sold' : '')} data-act="buy" data-arg={i} disabled={!!no} style={v.t != null ? pcs(v.t) : undefined} {...tip(v.tip || v.n)}>
+              <Html className="c-i" h={v.ic} />
+              <span className={'c-n' + (v.t != null ? ' qt' : '')}>{v.n}</span>
+              <span className="c-p">{it.sold ? 'hết hàng' : it.bac ? <GiaTien v={it.bac} /> : <Stone v={it.p} />}</span>
+              {!it.sold && it.qty != null && <span className="c-q">còn {it.qty}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <p className="hint">Chạm giữ một món để xem công dụng. Chạm để mua. Hàng mới sau {PS.durH(PS.shopResetIn())}.</p>
+    </> : (
+      <div className="rows">
+        <button className="row" data-act="heal" disabled={!!(sc.healed || (sc.healBac ? !PS.bacCan(sc.healBac) : r.st < sc.heal))} {...tip('Hồi đầy khí huyết và linh lực')}>
+          <span className="r-i">🩹</span>
+          <span className="r-t"><b>Mời y sư trị thương</b><small>Hồi đầy khí huyết, linh lực</small></span>
+          <span className="r-x">{sc.healed ? 'xong' : sc.healBac ? <GiaTien v={sc.healBac} /> : <Stone v={sc.heal} />}</span>
+        </button>
+      </div>
+    )}
+  </>;
+}
+const tenTiem = r => ['tran', 'tutran'].includes(r.place && r.place.t) ? 'Tiệm tạp hóa' : 'Phường thị';
+
+// tiệm là cả một cảnh (mở từ nơi không phải thành trấn): X / Rời đi về lại cảnh trước
 export function PhuongThi({ sc }) {
-  const { G, UI } = PS;
-  const r = G.run, tab = UI.tab.shop || 'buy';
+  const r = PS.G.run;
   return (
-    <Card title={['tran', 'tutran'].includes(r.place && r.place.t) ? 'Tiệm tạp hóa' : 'Phường thị'} sub={r.place.n} cls="tall" x
-      foot={<><span className="grow">Trong túi: {(r.st > 0 || !PS.isPham()) && <Stone v={r.st} />} <span className="cost-b">🪙{PS.fmtBac(r.bac || 0)}</span></span><GoBtn act="next" label="Rời đi" arg="" cls="pri" /></>}>
-      <Ke className="shop-top" t={sc.text} />
-      <Tabs k="shop" list={[['buy', 'Mua'], ['svc', 'Việc khác']]} cur={tab} />
-      {tab === 'buy' ? <>
-        <div className="grid">
-          {sc.items.map((it, i) => {
-            const v = PS.itemView(it), no = it.sold || (it.bac ? !PS.bacCan(it.bac) : r.st < it.p);
-            return (
-              <button key={i} className={'cell qc' + (it.sold ? ' sold' : '')} data-act="buy" data-arg={i} disabled={!!no} style={v.t != null ? pcs(v.t) : undefined} {...tip(v.tip || v.n)}>
-                <Html className="c-i" h={v.ic} />
-                <span className={'c-n' + (v.t != null ? ' qt' : '')}>{v.n}</span>
-                <span className="c-p">{it.sold ? 'hết hàng' : it.bac ? <span className="cost-b">🪙{PS.fmtBac(it.bac)}</span> : <Stone v={it.p} />}</span>
-                {!it.sold && it.qty != null && <span className="c-q">còn {it.qty}</span>}
-              </button>
-            );
-          })}
-        </div>
-        <p className="hint">Chạm giữ một món để xem công dụng. Chạm để mua. Hàng mới sau {PS.durH(PS.shopResetIn())}.</p>
-      </> : (
-        <div className="rows">
-          <button className="row" data-act="heal" disabled={!!(sc.healed || (sc.healBac ? !PS.bacCan(sc.healBac) : r.st < sc.heal))} {...tip('Hồi đầy khí huyết và linh lực')}>
-            <span className="r-i">🩹</span>
-            <span className="r-t"><b>Mời y sư trị thương</b><small>Hồi đầy khí huyết, linh lực</small></span>
-            <span className="r-x">{sc.healed ? 'xong' : sc.healBac ? <span className="cost-b">🪙{PS.fmtBac(sc.healBac)}</span> : <Stone v={sc.heal} />}</span>
-          </button>
-        </div>
-      )}
-    </Card>
+    <section className="scard tall">
+      <header className="sc-h"><h2>{tenTiem(r)}</h2><small>{r.place.n}</small><button className="xb sc-x" data-act="next" aria-label="Đóng" {...tip('Rời tiệm')}><Ic n="close" /></button></header>
+      <div className="sc-b"><Ke className="hct-ke" t={sc.text} /><TiemThan sc={sc} /></div>
+      <footer className="sc-f"><span className="grow hct-tui">Trong túi: <TienTui /></span><GoBtn act="next" label="Rời đi" arg="" cls="pri" /></footer>
+    </section>
   );
+}
+// tiệm mở trong cảnh thành / trấn: hộp nổi (ui/45, cảnh tiệm ở sc.shopSc)
+export function TiemHop() {
+  const r = PS.G.run, p = r && r.scene, sc = p && p.shopSc;
+  if (!sc) return null;
+  return <KhungCT ten={tenTiem(r)} ke={sc.text} b={PS.UI.ctMo || 'shop'} cls="tiem"><TiemThan sc={sc} /></KhungCT>;
 }
 
 export function LinhNgo({ sc }) {

@@ -96,7 +96,8 @@ export function DiaDiem({ sc }) {
   const ents = PS.entsHere(r.region).filter(e => e.to == null && e.at === n.id);
   const qs = r.quests.filter(q => q.state === 'open' && q.node === n.id);
   const big = PNOW.map(by).filter(Boolean);
-  const evs = laCanhNoi(n) ? [] : PS.nodeEvs(n);   // thành trấn, tông môn: sự kiện trước mắt hiện ở công trình (dấu chấm than đỏ)
+  const liền = laCanhNoi(n);
+  const evs = liền ? [] : PS.nodeEvs(n);   // thành trấn, tông môn: sự kiện trước mắt hiện ở công trình (dấu chấm than đỏ)
   const groups = PGROUP.map(([name, ks]) => [name, ks.map(by).filter(Boolean)]).filter(([, L]) => L.length);
   const M = PS.placeMeta(n), dg = PS.dangerTag(n);
   // đánh số theo đúng thứ tự hiện trên màn hình (giống bản cũ)
@@ -149,7 +150,9 @@ export function DiaDiem({ sc }) {
       {laCanhNoi(n) && <div className="pl-tgw">{/* điện thoại: nút thu gọn / mở rộng nằm trên đường phân cách cảnh và bảng; thu gọn = ẩn cả bảng, giữ Thăm dò / Rời đi */}
         <button className="pl-tg3" data-act="descTg" {...tip(PS.UI.descHide ? 'Mở bảng lời kể' : 'Thu gọn bảng lời kể')} aria-label={PS.UI.descHide ? 'Mở rộng' : 'Thu gọn'}><Ic n={PS.UI.descHide ? 'up' : 'down'} /></button>
       </div>}
-      <div className={'pl-pan' + (sc.venue ? ' vn' : '')}>
+      {liền ? <div className="pl-pan">{/* cảnh liền: bảng dưới chỉ còn lời kể; việc, nhiệm vụ, người đang ở đây nằm trong hộp công trình */}
+        <LoiKe sc={sc} />
+      </div> : <div className={'pl-pan' + (sc.venue ? ' vn' : '')}>
         {sc.venue && VENUE_N[sc.venue] && <NoiChonViec n={n} v={sc.venue} />}
         <LoiKe sc={sc} />
         {qs.length > 0 && <>
@@ -172,7 +175,7 @@ export function DiaDiem({ sc }) {
           <div className="choices">{evBtns}</div>
         </>}
         {!sc.venue && !specials && <p className="hint pl-goi">Chạm vào một công trình để vào.</p>}
-      </div>
+      </div>}
       <footer className="sc-f">
         {n.type !== 'ai' && <button className="btn" data-act="exStat" {...tip('Xem nơi này có gì: yêu ma, vật liệu, tỉ lệ')}>Thăm dò</button>}
         <span className="grow"></span><button className="btn" data-act="leave">Rời đi</button>

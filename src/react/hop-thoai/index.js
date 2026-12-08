@@ -16,12 +16,14 @@ import { MuuSinh } from './MuuSinh';
 import { HopThu } from './HopThu';
 import { TruyenTong } from './TruyenTong';
 import { CongTrinhTong, CongTrinhThanh } from './CongTrinhTong';
+import { TiemHop } from '../canh/ChienLoiPham';
 import { BoQuaTanThu, NguyenVong } from '../chung/TanThu';
 
 export const HOP_THOAI = {
   truyen: TruyenTong,
   tmct: CongTrinhTong,
   cnct: CongTrinhThanh,
+  shop: TiemHop,
   danger: TuDia,
   note: GhiChu,
   res: KetQua,

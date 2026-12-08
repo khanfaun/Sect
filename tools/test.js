@@ -1802,8 +1802,8 @@ const TESTS = {
   tien_bac() {
     fresh();
     // Sửa-A (người dùng chốt câu 9): xu / lượng bạc / lượng vàng, bỏ quan và đồng
-    ok(run("fmtBac(3200)")==='3 lượng bạc 200 xu'&&run("fmtBac(200)")==='200 xu'&&run("fmtBac(5000)")==='5 lượng bạc'&&run("fmtBac(25030)")==='2 lượng vàng 5 lượng bạc 30 xu', 'fmtBac: '+run("fmtBac(25030)"));
-    ok(run("fmtBacS(3200)")==='3,2 lượng'&&run("fmtBacS(25000)")==='2,5 vàng'&&run("fmtBacS(12)")==='12 xu', 'fmtBacS: '+run("fmtBacS(3200)")+' / '+run("fmtBacS(25000)"));
+    ok(run("fmtBac(3200)")==='3 bạc 200 xu'&&run("fmtBac(200)")==='200 xu'&&run("fmtBac(5000)")==='5 bạc'&&run("fmtBac(25030)")==='2 vàng 5 bạc 30 xu', 'fmtBac: '+run("fmtBac(25030)"));
+    ok(run("fmtBacS(3200)")==='3,2 bạc'&&run("fmtBacS(25000)")==='2,5 vàng'&&run("fmtBacS(12)")==='12 xu', 'fmtBacS: '+run("fmtBacS(3200)")+' / '+run("fmtBacS(25000)"));
     const st=o=>run(`(()=>{genBirth();const k=Object.assign({},G.birth.cards[0],{origin:'${o}',hc:null});newRun(k);return JSON.stringify({st:G.run.st,bac:G.run.bac})})()`);
     run("G.meta.upg={}");
     let a=JSON.parse(st('nong'));ok(a.st===0&&a.bac>=225&&a.bac<=875, 'con nhà nông (Sửa-B: thường 300–700 xu × hoàn cảnh 0,75–1,25): 0 linh thạch '+JSON.stringify(a));
@@ -3529,7 +3529,7 @@ const TESTS = {
     ok(run("(()=>{const r=G.run,p=r.pham;r.pham=1;const a=rgMonthRate();r.pham=p;return a})()") >= 5, 'phàm nhân hồi máu mỗi tháng nhanh hơn (≥5%)');
     const du = run("(()=>{const r=G.run;FEAT.an=1;const p=r.pham;r.pham=1;r.doi=50;r.qitems=[];const a=anDuThang(r);r.qitems.push('com_nam');const b=anDuThang(r);r.pham=p;FEAT.an=0;r.doi=0;r.qitems=[];return [a,b]})()");
     ok(du[0] > 2 && du[0] < 4 && du[1] > du[0], 'ước số tháng còn đồ ăn: ' + du.map(x=>x.toFixed(1)).join(' → '));
-    ok(run("(()=>{const r=G.run;r.bac=TIEN.luong-10;delete r.flags.tienGop;G.toasts=[];bacAdd(20,'thu');return !!r.flags.tienGop&&G.toasts.some(t=>/lượng bạc/.test(t.t))})()"), 'lần đầu đủ 1 lượng bạc: báo xu tự gộp');
+    ok(run("(()=>{const r=G.run;r.bac=TIEN.luong-10;delete r.flags.tienGop;G.toasts=[];bacAdd(20,'thu');return !!r.flags.tienGop&&G.toasts.some(t=>/gộp thành 1 bạc/.test(t.t))})()"), 'lần đầu đủ 1 lượng bạc: báo xu tự gộp');
     const tt = run("(()=>{const r=G.run,f0=FEAT.tut,t0=r.tut;r.tut=tutNew(r);FEAT.tut=1;const t=TUT.find(x=>x.tick==='hunt');tutTick('hunt',2);r.tut.open=[];for(const x of TUT)if(x!==t)r.tut.skip[x.id]=1;tutFill();const v=r.tut.prog[t.id]||0;FEAT.tut=f0;r.tut=t0;return v})()");
     ok(tt === 2, 'hướng dẫn tính cả việc đã làm trước khi bước đó hiện ra (săn 2 lần): ' + tt);
   },

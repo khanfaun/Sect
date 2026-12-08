@@ -1,6 +1,7 @@
 // Thưởng Các: đổi Thưởng Lệnh lấy hàng (Đ3.5). Dữ liệu: content/venues/thuong-cac.js
 import { PS } from '../html';
 import { tip } from '../chung';
+import { KhungCT } from './KhungCT';
 
 export function ThuongCac() {
   const r = PS.G.run;
@@ -8,8 +9,7 @@ export function ThuongCac() {
   const n = PS.nodeById(r.scene.id), L = PS.tcList(n), b = PS.tcBac(r), B = PS.TC_BAC;
   const nx = B[b + 1];
   return (
-    <div className="mbox tcac">
-      <h3>Thưởng Các</h3>
+    <KhungCT ten="Thưởng Các" b="thuongcac" cls="tcac" tui={<>Thưởng Lệnh <b>{r.thuongLenh || 0}</b></>}>
       <p className="hint">Đang có <b>{r.thuongLenh || 0}</b> Thưởng Lệnh · bậc <b>{B[b].n}</b>{nx ? ' (tới ' + nx.n + ' còn ' + Math.max(0, nx.v - (r.thuongTong || 0)) + ' thẻ)' : ''}</p>
       <div className="rows">
         {L.map(x => (
@@ -20,7 +20,6 @@ export function ThuongCac() {
           </button>
         ))}
       </div>
-      <div className="mb-f"><button className="btn pri" data-act="modalX">Xong</button></div>
-    </div>
+    </KhungCT>
   );
 }

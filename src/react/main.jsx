@@ -34,7 +34,8 @@ const VIEWS = {
 // Các cảnh: 'Canh:<loại>' vẽ cảnh đang mở (G.run.scene)
 // Hộp thoại: 'HopThoai:<loại>' vẽ hộp thoại đang mở (UI.modal)
 // hộp nổi mở từ địa điểm: thêm nút X ở góc trên để đóng (chỉ đóng hộp, vẫn ở địa điểm)
-const CO_X = new Set(['nhansu', 'conghien', 'laibuon', 'tram', 'vehi', 'explore', 'pconf', 'board', 'thuongcac', 'muusinh', 'vconf', 'vreq', 'hopthu', 'truyen', 'tmct', 'cnct']);
+// hộp công trình (laibuon, tram, board, thuongcac, muusinh, truyen, tmct, cnct, shop, conghien) dựng bằng KhungCT, đã có nút X riêng
+const CO_X = new Set(['nhansu', 'explore', 'pconf', 'vconf', 'vreq', 'hopthu']);
 function CoX({ C }) {
   const ref = useRef(null);
   useLayoutEffect(() => {

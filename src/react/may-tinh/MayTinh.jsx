@@ -28,7 +28,7 @@ function TienPC({ r }) {
   const T = PS.TIEN, d = Math.round(r.bac || 0), no = d < 0, a = Math.abs(d);
   const vang = Math.floor(a / T.vang), bac = Math.floor((a % T.vang) / T.luong), xu = a % T.luong;
   const noT = no && PS.noTip ? '\n' + PS.noTip(r) : '';
-  const phàm = [['xu', xu, 'Xu', 'Tiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Lượng bạc', 'Bằng ' + T.luong + ' xu.'], ['vang', vang, 'Lượng vàng', 'Bằng ' + T.vang / T.luong + ' lượng bạc.']];
+  const phàm = [['xu', xu, 'Xu', 'Tiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Bạc', 'Bằng ' + T.luong + ' xu.'], ['vang', vang, 'Vàng', 'Bằng ' + T.vang / T.luong + ' bạc.']];
   const lt = [['Hạ phẩm', 'Linh thạch thường, dùng hằng ngày.'], ['Trung phẩm', 'Gấp 100 lần hạ phẩm.'], ['Thượng phẩm', 'Gấp 100 lần trung phẩm.'], ['Cực phẩm', 'Quý nhất, gấp 100 lần thượng phẩm.']];
   return (
     <div className={'pc-tien' + (no ? ' no' : '')}>

@@ -1,5 +1,6 @@
 // Các mảnh giao diện dùng chung: biểu tượng, thanh, chú thích khi chạm/rê chuột.
 import { PS } from '../html';
+import { TienIco } from './TienIco';
 export { Tabs, Tranh } from '../html';
 
 // Lời kể: mọi đoạn chữ truyện đi qua đây để tự gạch chân từ trong từ điển và tên riêng (rê/chạm xem chú thích)
@@ -32,6 +33,14 @@ export function Rt({ k, v, kind }) {
 export const pcs = t => ({ '--pc': PS.PCOL[PS.clamp(t || 0, 0, 6)] });
 
 // Linh thạch kèm biểu tượng
+// Giá tiền phàm (người dùng 2026-12-08): mỗi loại một biểu tượng + số, ví dụ [bạc]5 [xu]366 (không ghi "lượng bạc … xu")
+export function GiaTien({ v }) {
+  const T = PS.TIEN, d = Math.max(0, Math.round(Math.abs(v || 0))), am = (v || 0) < 0;
+  const vg = Math.floor(d / T.vang), b = Math.floor((d % T.vang) / T.luong), x = d % T.luong;
+  const P = [['vang', vg], ['bac', b], ['xu', x]].filter(([k, n]) => n || (k === 'xu' && !vg && !b));
+  return <span className={'gia-t' + (am ? ' am' : '')}>{am && '−'}{P.map(([k, n]) => <span key={k} className={'gt gt-' + k}><TienIco k={k} />{PS.fmtN ? PS.fmtN(n) : n}</span>)}</span>;
+}
+
 export function Stone({ v }) {
   return <span className="stone"><i className="rh"></i>{v}</span>;
 }
@@ -55,7 +64,7 @@ export function Cost({ h, st, bac }) {
   return <>
     {!!h && <span className="cost-t"><Ic n="hour" />{PS.durH(h)}</span>}
     {!!st && <span className="cost-s"><i className="rh"></i>{st}</span>}
-    {!!bac && <span className="cost-b">🪙{PS.fmtBac(bac)}</span>}
+    {!!bac && <GiaTien v={bac} />}
   </>;
 }
 

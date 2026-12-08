@@ -41,20 +41,8 @@ export function DaiVetThuong() {
   ));
 }
 
-// Biểu tượng tiền: SVG nhỏ, phẩm linh thạch càng cao càng nhiều mặt và chi tiết
-const TIEN_ICO = {
-  xu: <><circle cx="8" cy="8" r="7" fill="#b56f35" stroke="#6b3d17" strokeWidth="1" /><circle cx="8" cy="8" r="5.3" fill="none" stroke="#e0a468" strokeWidth=".8" /><rect x="6" y="6" width="4" height="4" fill="#fbf3e2" stroke="#6b3d17" strokeWidth=".9" /></>,
-  bac: <><path d="M1 5.5Q3 4 4.5 5.2H11.5Q13 4 15 5.5L12.8 12H3.2Z" fill="#cfd5de" stroke="#6c7480" strokeWidth="1" strokeLinejoin="round" /><path d="M4.5 5.2H11.5L10.8 8H5.2Z" fill="#f4f7fb" /><path d="M3.2 12H12.8L12.2 10H3.8Z" fill="#9aa3af" /></>,
-  vang: <><path d="M2 12.5L3.6 6H12.4L14 12.5Z" fill="#e8b92f" stroke="#8a6410" strokeWidth="1" strokeLinejoin="round" /><path d="M3.6 6H12.4L11.8 8.2H4.2Z" fill="#fff0a8" /><path d="M2 12.5H14L13.6 10.6H2.4Z" fill="#c4901a" /></>,
-  ch: <><rect x="3.5" y="1.5" width="9" height="13" rx="2" fill="#5aa58f" stroke="#22584b" strokeWidth="1" /><rect x="5.2" y="3.4" width="5.6" height="9.2" rx="1" fill="none" stroke="#c9efe0" strokeWidth=".8" /><path d="M6.4 6.2H9.6M8 5V11M6.6 9H9.4" stroke="#f2fff8" strokeWidth=".9" strokeLinecap="round" /></>,
-  0: <><polygon points="8,2 12.5,6 11,13.5 5,13.5 3.5,6" fill="#9fb0a6" stroke="#5f6f66" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,2 12.5,6 8,7.5" fill="#c8d4cc" /></>,
-  1: <><polygon points="8,1.5 13,5.5 12,12.5 8,14.5 4,12.5 3,5.5" fill="#3f9a5a" stroke="#1f5c33" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,1.5 13,5.5 8,7" fill="#79d08f" /><polygon points="3,5.5 8,7 8,14.5 4,12.5" fill="#2c7a45" /><polygon points="8,7 13,5.5 12,12.5 8,14.5" fill="#4fb36e" /></>,
-  2: <><polygon points="8,1 12.5,3.5 14,8 11.5,13.5 8,15 4.5,13.5 2,8 3.5,3.5" fill="#3a78c8" stroke="#1d4a8a" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,1 12.5,3.5 8,6 3.5,3.5" fill="#8cc0ff" /><polygon points="12.5,3.5 14,8 8,6" fill="#5b9aee" /><polygon points="3.5,3.5 8,6 2,8" fill="#4a88de" /><polygon points="8,6 14,8 11.5,13.5 8,15" fill="#2f66b0" /><polygon points="8,6 2,8 4.5,13.5 8,15" fill="#3a78c8" /><path d="M5 3.8L6.6 3 6 5Z" fill="#fff" opacity=".85" /></>,
-  3: <><polygon points="8,.5 12,2.2 15,6 13.5,11.5 10.5,14.8 8,15.5 5.5,14.8 2.5,11.5 1,6 4,2.2" fill="#9a4ac8" stroke="#ffd45a" strokeWidth="1" strokeLinejoin="round" /><polygon points="8,.5 12,2.2 8,5 4,2.2" fill="#e0b3ff" /><polygon points="12,2.2 15,6 8,5" fill="#c37cf0" /><polygon points="4,2.2 8,5 1,6" fill="#b25fe0" /><polygon points="8,5 15,6 13.5,11.5 8,10" fill="#7a2fa8" /><polygon points="8,5 1,6 2.5,11.5 8,10" fill="#8a3cb8" /><polygon points="8,10 13.5,11.5 10.5,14.8 8,15.5" fill="#5e1f88" /><polygon points="8,10 2.5,11.5 5.5,14.8 8,15.5" fill="#6d2a98" /><path d="M8 5.6L8.6 7.4L10.4 8L8.6 8.6L8 10.4L7.4 8.6L5.6 8L7.4 7.4Z" fill="#fff6c0" className="spk" /></>,
-};
-export function TienIco({ k }) {
-  return <svg className={'ti ti-' + k} viewBox="0 0 16 16" aria-hidden="true">{TIEN_ICO[k]}</svg>;
-}
+import { TienIco } from '../chung/TienIco';
+export { TienIco };
 
 // Cụm tiền tệ: 2 hàng × 4 ô — trên: xu, lượng bạc, lượng vàng, cống hiến; dưới: 4 phẩm linh thạch. Ô bằng 0 làm mờ (không ẩn) cho đều 4:4
 export function chHien(r) {
@@ -66,7 +54,7 @@ export function CumTien({ r, ten }) {
   const vang = Math.floor(d / T.vang), bac = Math.floor((d % T.vang) / T.luong), xu = d % T.luong;
   const noT = (r.bac || 0) < 0 ? (PS.noTip ? PS.noTip(r) : '') : '';
   const ch = chHien(r);
-  const C = [['xu', xu, 'Xu', 'Xu: ' + xu + '\nTiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Lượng bạc', 'Lượng bạc: ' + bac + '\nBằng ' + T.luong + ' xu.'], ['vang', vang, 'Lượng vàng', 'Lượng vàng: ' + vang + '\nBằng ' + T.vang / T.luong + ' lượng bạc.'], ['ch', ch.v, 'Cống hiến', ch.tip]];
+  const C = [['xu', xu, 'Xu', 'Xu: ' + xu + '\nTiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Bạc', 'Bạc: ' + bac + '\nBằng ' + T.luong + ' xu.'], ['vang', vang, 'Vàng', 'Vàng: ' + vang + '\nBằng ' + T.vang / T.luong + ' bạc.'], ['ch', ch.v, 'Cống hiến', ch.tip]];
   const tp = ['Hạ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm'], tpd = ['Linh thạch thường, dùng hằng ngày.', 'Gấp 100 lần hạ phẩm.', 'Gấp 100 lần trung phẩm.', 'Quý nhất, gấp 100 lần thượng phẩm.'];
   return (
     <div className={'tien-cum tc44' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '')}>

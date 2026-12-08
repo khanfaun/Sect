@@ -11,8 +11,8 @@ function Thuong({ x }) {
   const rw = (x.t && x.t.rw) || {}, T = PS.TIEN, C = [];
   if (rw.bac) {
     const d = Math.round(rw.bac), vang = Math.floor(d / T.vang), bac = Math.floor((d % T.vang) / T.luong), xu = d % T.luong;
-    if (vang) C.push(<ThuongChip key="v" k="vang" v={vang} ten="lượng vàng" d={'Bằng ' + T.vang / T.luong + ' lượng bạc.'} />);
-    if (bac) C.push(<ThuongChip key="b" k="bac" v={bac} ten="lượng bạc" d={'Bằng ' + T.luong + ' xu.'} />);
+    if (vang) C.push(<ThuongChip key="v" k="vang" v={vang} ten="vàng" d={'Bằng ' + T.vang / T.luong + ' bạc.'} />);
+    if (bac) C.push(<ThuongChip key="b" k="bac" v={bac} ten="bạc" d={'Bằng ' + T.luong + ' xu.'} />);
     if (xu || (!vang && !bac)) C.push(<ThuongChip key="x" k="xu" v={xu} ten="xu" d="Tiền lẻ của phàm nhân, dùng mua đồ rẻ." />);
   }
   if (rw.st) C.push(<ThuongChip key="st" k={0} v={rw.st} ten="linh thạch hạ phẩm" d="Linh thạch thường, dùng hằng ngày." />);

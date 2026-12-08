@@ -2,7 +2,7 @@
 // Bấm vào nền mờ của #modal (ngoài .mbox) → đóng hộp; trên máy tính bấm vào bản đồ khi đang mở bảng → đóng bảng.
 // Cú bấm đó bị nuốt luôn (UI.suppress) để bản đồ không chọn nhầm ô / địa điểm.
 function dongNgoaiDuoc(md){const box=md&&md.querySelector('.mbox');if(!box||!UI.modal)return false;
-  return !!box.querySelector(':scope > .mb-x')||UI.modal.k==='bq'||/^(cg|tt)/.test(UI.modal.k||'');}
+  return !!box.querySelector(':scope > .mb-x')||box.classList.contains('hct')||UI.modal.k==='bq'||/^(cg|tt)/.test(UI.modal.k||'');}
 if(typeof document!=='undefined')document.addEventListener('pointerdown',e=>{
   if(!G.run||e.button>0)return;const t=e.target;if(!t||!t.closest)return;
   const md=document.getElementById('modal');

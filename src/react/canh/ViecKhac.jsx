@@ -3,6 +3,7 @@ import { Html, PS } from '../html';
 import { Chips, Ic, pcs, tip } from '../chung';
 import { Card, ChoiceBtn, GoBtn } from './Khung';
 import { TheNhiemVu } from '../chung/TheNhiemVu';
+import { KhungCT } from '../hop-thoai/KhungCT';
 
 export function QuanAi({ sc }) {
   const r = PS.G.run;
@@ -90,11 +91,9 @@ export function BangTreoThuongHop() {
   const n = PS.nodeById(r.scene.id);
   if (!n || !n.board) return null;
   return (
-    <div className="mbox bang-tt">
-      <h3>Bảng treo thưởng</h3>
+    <KhungCT ten="Bảng treo thưởng" b="board" cls="bang-tt" them={<button className="btn" data-act="openJournal"><Ic n="book" /> Sổ tay</button>}>
       <NoiDungBang n={n} />
-      <div className="mb-f"><button className="btn" data-act="openJournal"><Ic n="book" /> Sổ tay</button><span className="grow"></span><button className="btn pri" data-act="modalX">Xong</button></div>
-    </div>
+    </KhungCT>
   );
 }
 

@@ -162,3 +162,10 @@ Người dùng nói thêm sau đó:
 - `com_ao`: khoảng cách nới từ 15–80 lên 15–200 ngày.
 
 **Ảnh webp:** mọi ảnh lưu git đều là webp (`python tools/anh-webp.py` liệt kê ảnh chưa đổi, thêm `doi` để đổi). Ảnh đầu vào để vẽ phải lưu không mất nét. ComfyUI đã chạy được với ảnh đầu vào webp.
+
+## Hộp công trình chung (2026-12-08)
+- Mọi công trình ở thành / trấn / tông môn bấm vào đều mở **một kiểu hộp**: `KhungCT` (src/react/hop-thoai/KhungCT.jsx), giống hộp Tiệm tạp hoá: tên + tên nơi, lời giới thiệu, thân, chân "Trong túi" + nút Rời đi. Nút X và Rời đi chỉ tắt hộp, vẫn ở lại nơi đó.
+- Luồng ở `src/game/ui/45-cong-trinh-thanh.js`: `ACT.cnCt(k)` (nơi chọn việc → danh sách trong hộp `cnct` + `sc.venue`; tiệm → hộp nổi `shop`, cảnh tiệm cất ở `sc.shopSc`; tram, laibuon, board, thuongcac, muusinh, truyen… → hộp riêng, cũng dựng bằng KhungCT; việc làm thẳng → một dòng). Chọn một mục ở nơi chọn việc mở hộp xác nhận, bấm Thôi thì quay lại hộp công trình (`UI.modal.ve`). Làm xong thì hộp tắt, chuyện vừa xảy ra kể ở bảng lời kể.
+- Bảng lời kể ở cảnh liền **chỉ còn lời kể**. Nhiệm vụ cần làm ở đây, người đang dừng chân, chuyện lớn gửi vào công trình (`viecThem` ở CanhNoi.jsx, dấu chấm than vàng); việc lẻ vẫn theo `nha-chu.js` (hàng "Còn có" cuối hộp).
+- Giá tiền phàm: `GiaTien` (src/react/chung/index.jsx) = biểu tượng + số cho từng loại ([bạc]5 [xu]366); biểu tượng ở src/react/chung/TienIco.jsx. Chữ tiền rút gọn: "5 vàng 3 bạc 20 xu" (content/text/tien-te.json). Lời văn trong truyện ("nhận hai lượng bạc") để nguyên.
+- Bài giao diện: `hop_chung`.

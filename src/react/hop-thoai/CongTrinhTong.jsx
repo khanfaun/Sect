@@ -1,22 +1,11 @@
-// Hộp một công trình trong tông môn (core2/95): khung mái nhà + bảng hiệu, việc bên trái, người tiếp chuyện bên phải.
+// Hộp một công trình trong tông môn (core2/95) và ở thành / trấn.
+// Hộp chung KhungCT (người dùng 2026-12-08), không còn khung mái nhà + người tiếp chuyện.
 import { PS } from '../html';
-import { tip } from '../chung';
 import { I } from '../giao-dien/anh';
-import { viecCua, viecGui, congTrinhCo } from '../canh/CanhNoi';
+import { KhungCT, DongCT as Dong, TienTui, tenViec } from './KhungCT';
+import { DsNoiChon, loiVao } from '../canh/NoiChonViec';
 
-const hsh = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
-const AI = ['cd-dt0', 'cd-dt1', 'cd-dt2', 'cd-dt3', 'cd-dt4', 'cd-dt6'];
 const Ls = ({ ch }) => <span className="ctt-gia">{ch} cống hiến</span>;
-
-// một dòng việc: tên, mô tả, giá / lý do không làm được
-function Dong({ t, d, gia, why, act, arg }) {
-  return (
-    <button className={'ctt-v' + (why ? ' no' : '')} data-act={act} data-arg={arg} disabled={!!why} {...tip(why || d || '')}>
-      <span className="ctt-t">{t}</span>{d && <small>{d}</small>}
-      <span className="ctt-r">{why ? <em>{why}</em> : gia}</span>
-    </button>
-  );
-}
 // việc cũ (placeActs) gom vào công trình
 function ViecCu({ n, ks }) {
   const L = PS.placeActs(n).filter(a => ks.includes(a.a));
@@ -61,30 +50,16 @@ function NoiDung({ b, n }) {
   return null;
 }
 
-// việc lẻ gửi vào công trình này (đổi linh thạch, tìm việc làm thuê, đất đai…): bấm là đóng hộp rồi làm
-function ViecGui({ n, b }) {
-  const all = viecCua(n), [co, chinh] = congTrinhCo(n, all), L = viecGui(n, all, co, chinh)[b] || [];
-  return L.map(([a]) => <Dong key={a.a} t={PS.PL_N[a.a] || PS.VENUE_N[a.a] || a.l} d={a.tip} why={a.dis ? (a.cho ? 'chờ ' + a.cho : 'chưa làm được') : ''} gia={a.h ? PS.durH(a.h) : ''} act="cnPact" arg={a.a} />);
-}
-// hộp một công trình ở thành / trấn có việc gửi thêm: việc chính của công trình + các việc gửi
+// hộp một công trình ở thành / trấn: nơi chọn việc thì danh sách lựa chọn, việc làm thẳng thì một dòng; việc gửi thêm ở cuối (KhungCT)
 export function CongTrinhThanh({ m }) {
   const r = PS.G.run, n = PS.nodeById(r.at); if (!n) return null;
-  const a = PS.placeActs(n).find(x => x.a === m.b); if (!a) return null;
-  const ten = PS.PL_N[a.a] || PS.VENUE_N[a.a] || a.l;
+  const a = PS.placeActs(n).find(x => x.a === m.b);
+  if (!a) return <KhungCT ten={PS.PL_N[m.b] || PS.VENUE_N[m.b] || m.b} b={m.b}><p className="hint">Nơi này đang đóng cửa.</p></KhungCT>;
+  const ten = tenViec(a), ve = !!PS.VENUE_N[a.a] && !a.dis;
   return (
-    <div className="mbox ctt cnct">
-      <div className="ctt-mai"><span className="ctt-bien">{ten}</span></div>
-      <div className="ctt-than">
-        <div className="ctt-ds">
-          <Dong t={ten} d={a.tip} why={a.dis ? (a.cho ? 'chờ ' + a.cho : 'đang đóng cửa') : ''} gia={a.h ? PS.durH(a.h) : ''} act="cnPact" arg={a.a} />
-          <ViecGui n={n} b={m.b} />
-        </div>
-        <div className="ctt-ai">
-          <span className="ctt-noi">Khách quan cần gì?</span>
-          <img src={I(AI[hsh(m.b + n.id) % AI.length])} alt="" />
-        </div>
-      </div>
-    </div>
+    <KhungCT ten={ten} ke={ve ? loiVao(n, a.a) : a.tip} b={a.a} cls="cnct">
+      {ve ? <DsNoiChon n={n} v={a.a} /> : <div className="rows"><Dong t={ten} d={a.tip} why={a.dis ? (a.cho ? 'chờ ' + a.cho : 'đang đóng cửa') : ''} gia={a.h ? PS.durH(a.h) : ''} act="cnPact" arg={a.a} /></div>}
+    </KhungCT>
   );
 }
 
@@ -92,22 +67,11 @@ export function CongTrinhTong({ m }) {
   const r = PS.G.run, n = PS.nodeById(r.at), c = PS.TM_CT.find(x => x.k === m.b);
   if (!n || !c) return null;
   const ma = PS.tmMa(PS.tmSect(n)), ta = PS.tmLaTa(n);
-  const loi = ta ? 'Sư ' + (r.g === 'nu' ? 'muội' : 'đệ') + ' cần gì?' : 'Ngươi là người ngoài, tới có việc gì?';
+  const loi = c.ai + ': “' + (ta ? 'Sư ' + (r.g === 'nu' ? 'muội' : 'đệ') + ' cần gì?' : 'Ngươi là người ngoài, tới có việc gì?') + '”';
+  const tui = <>{ta && <span className="hct-ch">Cống hiến <b>{PS.chGet('sect:' + PS.tmS().k)}</b></span>}Trong túi: <TienTui /></>;
   return (
-    <div className={'mbox ctt' + (ma ? ' ma' : '')}>
-      <div className="ctt-mai"><span className="ctt-bien">{c.ten}</span></div>
-      <div className="ctt-than">
-        <div className="ctt-ds">
-          {ta && <p className="ctt-ch">Cống hiến: <b>{PS.chGet('sect:' + PS.tmS().k)}</b></p>}
-          <NoiDung b={c.k} n={n} />
-          <ViecGui n={n} b={c.k} />
-        </div>
-        <div className="ctt-ai">
-          <span className="ctt-noi">{loi}</span>
-          <img src={I(AI[hsh(c.k + n.id) % AI.length])} alt="" />
-          <span className="ctt-ten">{c.ai}</span>
-        </div>
-      </div>
-    </div>
+    <KhungCT ten={c.ten} ke={loi} b={c.k} tui={tui} cls={'tmct' + (ma ? ' ma' : '')}>
+      <div className="rows"><NoiDung b={c.k} n={n} /></div>
+    </KhungCT>
   );
 }

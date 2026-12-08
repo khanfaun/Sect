@@ -1,13 +1,12 @@
 // Hộp thoại mua bán: điện cống hiến tông môn, lái buôn thu mua, trạm dịch (xe, thú cưỡi, xe chuyến).
 import { Html, PS } from '../html';
-import { Ic, Stone, pcs, tip } from '../chung';
+import { Ic, Stone, pcs, tip, GiaTien } from '../chung';
+import { KhungCT } from './KhungCT';
 
 export function DienCongHien() {
   const r = PS.run2(), { CH_GIVE, MAT } = PS;
   return (
-    <div className="mbox">
-      <h3>Điện cống hiến</h3>
-      <p className="hint">Đang có <b>{PS.chGet(PS.chKey())}</b> cống hiến.</p>
+    <KhungCT ten="Điện cống hiến" b="conghien" tui={<>Cống hiến <b>{PS.chGet(PS.chKey())}</b></>}>
       <h4 className="sgrp">Nộp vật liệu</h4>
       <div className="rows">
         {Object.keys(CH_GIVE).map(k => (
@@ -24,17 +23,14 @@ export function DienCongHien() {
           <span className="r-t"><b>Một viên đan trung phẩm</b><small>ngẫu nhiên</small></span><span className="r-x">15 cống hiến</span>
         </button>
       </div>
-      <div className="mb-f"><button className="btn pri" data-act="modalX">Xong</button></div>
-    </div>
+    </KhungCT>
   );
 }
 
 export function LaiBuon() {
   const L = PS.sellList();
   return (
-    <div className="mbox">
-      <h3>Lái buôn thu mua</h3>
-      <p className="hint">Giá bằng chừng nửa giá mua. Trong túi: <Stone v={PS.G.run.st} /></p>
+    <KhungCT ten="Lái buôn thu mua" ke="Giá bằng chừng nửa giá mua." b="laibuon">
       <div className="rows">
         {L.length ? L.map((x, i) => (
           <button key={i} className="row" data-act="sell" data-arg={x.k + ':' + x.i}>
@@ -44,8 +40,7 @@ export function LaiBuon() {
           </button>
         )) : <p className="empty">Không có gì để bán.</p>}
       </div>
-      <div className="mb-f"><button className="btn pri" data-act="modalX">Xong</button></div>
-    </div>
+    </KhungCT>
   );
 }
 
@@ -60,7 +55,7 @@ function MotXe({ m, L }) {
   if (!v) return null;
   const lock = r.realm < v.realm, cb = PS.vehBuy(v), cr = PS.vehRent(v);
   return (
-    <div className="mbox veh">
+    <KhungCT ten="Trạm dịch" cls="veh" them={<button className="btn" data-act="tramBack">Quay lại</button>}>
       <div className="vh-top">
         <span className="vslot big" style={pcs(v.tier)}><AnhXe v={v} /></span>
         <div><h3 className="qt" style={pcs(v.tier)}>{v.n}</h3><small>{PS.GRADE[v.tier]} · còn {v.qty}</small></div>
@@ -74,8 +69,7 @@ function MotXe({ m, L }) {
         <button className="btn" data-act="vehGo" data-arg={m.i + ':rent'} disabled={lock || v.qty <= 0 || r.st < cr}><span>Thuê 1 tháng</span><span className="cost-s"><i className="rh"></i>{cr}</span></button>
         <button className="btn pri" data-act="vehGo" data-arg={m.i + ':buy'} disabled={lock || v.qty <= 0 || r.st < cb}><span>Mua</span><span className="cost-s"><i className="rh"></i>{PS.fmtN(cb)}</span></button>
       </div>
-      <div className="mb-f"><span className="grow">Trong túi: <Stone v={r.st} /></span><button className="btn" data-act="tramBack">Quay lại</button></div>
-    </div>
+    </KhungCT>
   );
 }
 
@@ -85,8 +79,7 @@ export function TramDich({ m }) {
   const cur = PS.mountOf(), now = PS.W().t;
   const S0 = PS.stageList(n), rl = r.rent && r.rent.until > now ? r.rent : null;
   return (
-    <div className="mbox tram">
-      <h3>Trạm dịch</h3>
+    <KhungCT ten="Trạm dịch" b="tram" cls="tram">
       <div className="vh-cur">
         <span className={'vslot' + (cur ? '' : ' empty')} style={cur ? pcs(cur.tier || 0) : undefined}>{cur ? <AnhXe v={cur} icon={cur.ic || 'run'} /> : <Ic n="walk" />}</span>
         <div><b>{cur ? cur.n : 'Đi bộ'}</b><small>{cur ? 'Tốc độ ×' + PS.numVN(cur.m) + (cur.rented && rl ? ' · thuê, còn ' + PS.durH(rl.until - now) : '') : 'Chưa có phương tiện'}</small></div>
@@ -105,11 +98,10 @@ export function TramDich({ m }) {
         {S0.length ? S0.map(x => (
           <button key={x.id} className="row" data-act="stage" data-arg={x.id} disabled={x.bac != null ? (r.bac || 0) < x.bac : r.st < x.c}>
             <span className="r-t"><b>{x.n}</b><small>{PS.durH(x.h)} đường · nhanh gấp ba, không bị chặn</small></span>
-            <span className="r-x">{x.bac != null ? <span className="cost-b">🪙{PS.fmtBac(x.bac)}</span> : <Stone v={x.c} />}</span>
+            <span className="r-x">{x.bac != null ? <GiaTien v={x.bac} /> : <Stone v={x.c} />}</span>
           </button>
         )) : <p className="empty">Chưa tới thôn trấn nào khác trong vùng.</p>}
       </div>
-      <div className="mb-f"><span className="grow">Trong túi: {(r.st > 0 || !PS.isPham()) && <Stone v={r.st} />}{PS.isPham() && <>{r.st > 0 ? ' · ' : ''}🪙{PS.fmtBac(r.bac || 0)}</>}</span><button className="btn" data-act="modalX">Đóng</button></div>
-    </div>
+    </KhungCT>
   );
 }

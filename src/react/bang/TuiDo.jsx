@@ -113,7 +113,7 @@ export function TuiDo() {
   const r = PS.run2(), items = PS.bagItems();
   return <>
     <div className="bagtop">
-      <div className="bst bst-tien" {...tip('Hầu bao: tiền phàm (xu, lượng bạc, lượng vàng) và linh thạch bốn phẩm' + (r.thuongLenh ? '\nThưởng Lệnh: ' + r.thuongLenh : ''))}><small>Tiền tệ</small><CumTien r={r} ten />{!!r.thuongLenh && <small className="tl">Thưởng Lệnh {r.thuongLenh}</small>}</div>
+      <div className="bst bst-tien" {...tip('Hầu bao: tiền phàm (xu, bạc, vàng) và linh thạch bốn phẩm' + (r.thuongLenh ? '\nThưởng Lệnh: ' + r.thuongLenh : ''))}><small>Tiền tệ</small><CumTien r={r} ten />{!!r.thuongLenh && <small className="tl">Thưởng Lệnh {r.thuongLenh}</small>}</div>
     </div>
     <div className="bagwrap bag-only">
       <div className="bagR"><CotPhai items={items} /><p className="hint">Chạm món đồ để xem cách dùng. Mặc, tháo trang bị ở thẻ Trang bị.</p><TamGiu /></div>
