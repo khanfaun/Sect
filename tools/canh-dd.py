@@ -4,7 +4,7 @@
 #   - Công trình vẽ trên nền xanh, tách nền trước, khử xanh sau (tools/hinh-roi.py), cùng góc nhìn chính diện hơi từ trên.
 #   - Bộ theo đại khu vực (BO: tc Trung Châu, dh Đông Hoang, nt Nam Trạch, tl Tây Lĩnh, bn Bắc Nhạc); tông môn: chinh / ma.
 #   python tools/canh-dd.py nen <bộ> <bố cục: tran|thanh|tong>   -> work/canh-dd/nen-<bộ>-<bố cục>.png (+ -phac.png)
-#   LIEN=1 python tools/canh-dd.py nen ...   kiểu mới: phong cảnh liền mạch theo ảnh mẫu mau-lien-tong.webp (sương, thác, cầu, người; tông môn có ánh ngọc)
+#   LIEN=1 python tools/canh-dd.py nen ...   kiểu mới: phong cảnh liền mạch theo ảnh mẫu mau-lien-tong.webp (sương, thác, cầu, không người; tông môn có ánh ngọc)
 #   python tools/canh-dd.py ct <bộ> [khoá…]                        -> work/canh-dd/ct-<bộ>-<khoá>.png
 #   python tools/canh-dd.py xuat                                   -> src/assets/ui/cn-*.webp
 import sys, os, json, math, importlib.util, random
@@ -20,6 +20,15 @@ SLOT = {
   'thanh': [(.50, .44, .20), (.22, .50, .15), (.78, .48, .15), (.10, .70, .14), (.34, .68, .15), (.62, .70, .15), (.88, .68, .14), (.20, .90, .14), (.44, .92, .15), (.68, .92, .14), (.90, .92, .12), (.36, .36, .12), (.64, .34, .12)],
   'tong':  [(.50, .34, .20), (.24, .42, .15), (.76, .40, .15), (.10, .62, .13), (.34, .60, .14), (.62, .62, .14), (.88, .58, .13), (.18, .86, .14), (.42, .88, .14), (.66, .90, .14), (.88, .86, .12), (.08, .32, .10), (.92, .28, .10)],
 }
+# bố cục DỌC cho điện thoại (người dùng 2026-12-08), khung 2:3; cùng thứ tự chỗ như SLOT (khớp CN_SLOT_DOC trong src/react/canh/CanhNoi.jsx)
+SLOT_DOC = {
+  'tran':  [(.50, .30, .42), (.22, .47, .34), (.78, .47, .34), (.17, .66, .30), (.50, .68, .30), (.83, .66, .30), (.50, .88, .32), (.17, .24, .26), (.83, .24, .26)],
+  'thanh': [(.50, .27, .40), (.20, .41, .32), (.80, .41, .32), (.17, .57, .30), (.50, .56, .30), (.83, .57, .30), (.17, .73, .30), (.50, .74, .30), (.83, .73, .30), (.28, .91, .30), (.72, .91, .30), (.15, .21, .24), (.85, .21, .24)],
+  'tong':  [(.50, .25, .40), (.22, .39, .32), (.78, .39, .32), (.17, .56, .30), (.50, .55, .30), (.83, .56, .30), (.83, .90, .26), (.17, .73, .28), (.50, .90, .30), (.83, .73, .28), (.17, .90, .26), (.14, .19, .24), (.86, .19, .24)],
+}
+DOC = os.environ.get('DOC') == '1'   # vẽ bản dọc: nen-<bộ>-<bố cục>-doc.png
+if DOC: W, H = 1024, 1536; SLOT = SLOT_DOC
+TREN = .10 if DOC else .17   # dải trời trống trên cùng (chừa danh sách NPC)
 CANH = {
   'tc': 'Trung Chau, the central plains: gentle green-free sepia hills, terraced fields, a calm river, willows, distant blue-grey mountains',
   'dh': 'Dong Hoang, the wild eastern frontier: rugged rocky ridges, old pine forests, wooden palisades, wind-bent trees',
@@ -138,7 +147,7 @@ def phac_tong(bo):
     da, da2, mat = ((52, 38, 40), (74, 54, 52), (136, 104, 88)) if ma else ((132, 102, 68), (160, 126, 86), (224, 193, 146))
     COT = {2}   # chỗ là núi cột (đứng từ biển mây), còn lại là đảo bay
     for n, (sx, sy, sw) in sorted(enumerate(SLOT['tong']), key=lambda q: q[1][1]):
-        x0, x1, y, w = (sx - sw / 2) * W, (sx + sw / 2) * W, sy * H, sw * W
+        x0, x1, y, w = (sx - sw * .62) * W, (sx + sw * .62) * W, sy * H, sw * W * 1.24   # bệ rộng hơn chỗ đặt ~24% (người dùng 2026-12-08: nền cũ không đủ chỗ)
         if n in COT:
             day = H * .74; pts = [(x0, y), (x1, y), (x1 - w * .10, y + 50), (x1 - w * .18, y + 120), (x1 - w * .12, day), (x0 + w * .12, day), (x0 + w * .2, y + 130), (x0 + w * .08, y + 60)]
         else:
@@ -146,15 +155,50 @@ def phac_tong(bo):
             for i in range(7): f = (i + .5) / 7; pts.append((x1 - w * .06 - f * w * .88, y + s * (.25 + .75 * math.sin(math.pi * f)) * (.72 if i % 2 else 1)))
             pts.append((x0 + w * .04, y + s * .22))
         d.polygon(pts, fill=da); d.polygon([(x0 + w * .12, y + 4), (x0 + w * .45, y + 4), (x0 + w * .4, y + w * .2), (x0 + w * .2, y + w * .14)], fill=da2)
-        d.rounded_rectangle((x0 - 4, y - 7, x1 + 4, y + 7), 6, fill=mat)
+        dd_ = max(10, w * .07); d.ellipse((x0 - 6, y - dd_ * 1.6, x1 + 6, y + dd_ * .5), fill=mat)   # mặt bằng nhìn hơi từ trên: dày, rõ là sân rộng
     for n in COT: sx, sy, sw = SLOT['tong'][n]; cum(sx * W, H * .73, sw * W * 1.15, may)
     for x, y, w in ((.39, .50, 150), (.50, .74, 190), (.02, .47, 150), (.75, .76, 170), (.99, .72, 150)): cum(x * W, y * H, w, may)
-    d.rectangle((0, 0, W, int(H * .17)), fill=sky)
+    d.rectangle((0, 0, W, int(H * TREN)), fill=sky)
     return im.filter(ImageFilter.GaussianBlur(1.2))
+
+def phac_lien(bo, bc):
+    """Kiểu liền cho thành trấn (người dùng 2026-12-08): đất bằng của phàm nhân, mỗi SLOT là một nền đất tự nhiên (sân đất nện, viền kè đá thấp),
+    nối bằng đường đất; chỉ đồi thấp ở xa, không biển mây, không núi trùng điệp, không bệ thanh gỗ."""
+    rnd = random.Random(bo + bc + 'lien'); im = Image.new('RGB', (W, H), (215, 181, 135)); d = ImageDraw.Draw(im)
+    for y in range(H): d.line([(0, y), (W, y)], fill=tuple(int(s + (g - s) * y / H) for s, g in zip((232, 210, 172), (214, 186, 140))))
+    for k, (y0, amp, col) in enumerate([(0.26, 0.05, (214, 192, 156)), (0.31, 0.035, (200, 174, 132))]):   # hai lớp đồi thấp ở xa
+        pts = [(0, H)]; x = 0
+        while x <= W: pts.append((x, H * (y0 - amp * (0.5 + 0.5 * math.sin(x / W * 6.3 * (1.3 + k) + rnd.random()))))); x += 40
+        pts += [(W, H)]; d.polygon(pts, fill=col)
+    d.rectangle((0, int(H * 0.33), W, H), fill=(196, 166, 120))   # mặt đất
+    ys = sorted(t[1] for t in SLOT[bc]); rows = [[ys[0]]]
+    for y in ys[1:]:
+        (rows[-1].append(y) if y - rows[-1][-1] < 0.07 else rows.append([y]))
+    def song(y, a):   # đường mép lượn nhẹ
+        ph = rnd.random() * 6; return [(x, y + a * math.sin(x / W * 9 + ph) + rnd.uniform(-2, 2)) for x in range(-20, W + 41, 40)]
+    for r in rows:   # tầng ruộng bậc thang trên sườn đồi thoải: sau -> trước; mặt tầng sáng, kè đá phía trước
+        y0, y1 = min(r) * H, max(r) * H; top = song(y0 - H * 0.06, 6); front = song(y1 + H * 0.012, 5)
+        wall = [(x, y + H * 0.045) for x, y in front]
+        d.polygon(front + wall[::-1], fill=(132, 108, 78))
+        d.polygon(top + front[::-1], fill=(226, 198, 154))
+        for _ in range(int(W / 140)):   # bậc đá xuống tầng dưới, ở chỗ không có bệ
+            x = rnd.uniform(0.05, 0.95)
+            if any(abs(x - sx) < sw * 0.7 for sx, sy, sw in SLOT[bc] if abs(sy * H - y1) < H * 0.06): continue
+            yy = y1 * 1 + H * 0.012; d.rectangle((x * W - 10, yy, x * W + 10, yy + H * 0.05), fill=(208, 180, 136))
+        for _ in range(14):   # cây giữa các bệ trên tầng, sát mép sau
+            x = rnd.uniform(0, W)
+            if any(abs(x / W - sx) < sw * 0.62 for sx, sy, sw in SLOT[bc] if abs(sy - r[0]) < 0.09): continue
+            y = y0 - H * 0.03; rr = rnd.uniform(14, 26); d.ellipse((x - rr, y - rr * 1.5, x + rr, y + rr * 0.4), fill=(112, 90, 62))
+    for (x0, x1) in [(0, W * 0.09), (W * 0.91, W)]:   # tiền cảnh hai góc dưới: cây đá tối như cảnh tông môn
+        for _ in range(8):
+            x = rnd.uniform(x0, x1); y = H * rnd.uniform(0.66, 1.0); rr = rnd.uniform(30, 60); d.ellipse((x - rr, y - rr * 1.5, x + rr, y + rr), fill=(92, 72, 50))
+    d.rectangle((0, 0, W, int(H * TREN)), fill=(232, 210, 172))
+    return im.filter(ImageFilter.GaussianBlur(2.0))
 
 def phac(bo, bc):
     """Bản phác: trời nhạt, núi xa, các bệ đất bằng sáng ở đúng SLOT (để Qwen vẽ lại giữ nguyên chỗ)."""
     if bc == 'tong': return phac_tong(bo)
+    if os.environ.get('LIEN') == '1' and bo != 'ma': return phac_lien(bo, bc)
     rnd = random.Random(bo + bc); im = Image.new('RGB', (W, H), (215, 181, 135)); d = ImageDraw.Draw(im)
     ma = bo == 'ma'
     sky = (86, 66, 52) if ma else (224, 193, 152)
@@ -170,7 +214,7 @@ def phac(bo, bc):
         top = (224, 193, 152) if not ma else (129, 103, 71); side = (108, 84, 57) if not ma else (61, 44, 29)
         d.polygon([(x0 - th, y), (x1 + th, y), (x1 + th * 0.6, y + th * 3), (x0 - th * 0.6, y + th * 3)], fill=side)
         d.rectangle((x0 - th, y - th * 0.35, x1 + th, y), fill=top)
-    d.rectangle((0, 0, W, int(H * 0.17)), fill=sky)   # dải trên cùng: trời trống (chừa danh sách NPC)
+    d.rectangle((0, 0, W, int(H * TREN)), fill=sky)   # dải trên cùng: trời trống (chừa danh sách NPC)
     return im.filter(ImageFilter.GaussianBlur(1.2))
 
 def nan_mod():   # nan_mau của tools/dia-diem-roi.py (chặn xanh lá, chặn độ sáng tới màu giấy)
@@ -182,13 +226,15 @@ def be_hoa(im):   # trắng, xám trắng, xám nhạt (ít sắc) -> vàng be t
     be = np.array([215, 181, 135], np.float32) * (L / 190.0)[..., None]
     a[..., :3] = rgb * (1 - w * 0.85) + np.clip(be, 0, 224) * (w * 0.85)
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+def vang_nhe(im, k=float(os.environ.get('VANG', 0.45))):   # nền kiểu liền: ngả vàng be nhẹ (người dùng 2026-12-08: vàng như bản đồ nhưng nhạt hơn, chỉ tăng chút xíu)
+    return Image.blend(im.convert('RGB'), be_hoa(im).convert('RGB'), k)
 def khu_la(im):   # công trình: chỉ khử xanh lá (kênh xanh <= đỏ, lam), giữ độ sáng và độ rực
     a = np.asarray(im.convert('RGBA')).astype(np.float32); a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]) * 0.98)
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 A = sys.argv[1:]
 if A[0] == 'nen':
     bo, bc = A[1], A[2]; m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py'); dd = nan_mod()
-    p = OD + f'nen-{bo}-{bc}-phac.png'; phac(bo, bc).save(p); lo.up(p)
+    p = OD + f'nen-{bo}-{bc}' + ('-doc' if DOC else '') + '-phac.png'; phac(bo, bc).save(p); lo.up(p)
     for f in MAU_NEN: lo.up(f)
     P = ('Image 1 is a rough layout sketch. Repaint it into ONE finished background painting for a Chinese fantasy (xianxia) game location screen, '
          'wide landscape, in EXACTLY the hand-drawn style and colors of images 2 to 4 (crops of the same game world map: brown-black ink outlines, ink hatching on mountains and trees, sepia wash on aged cream paper): ' + CANH[bo] + '. ' + (MAUSAC_MA if bo == 'ma' else MAUSAC) + ' '
@@ -203,15 +249,27 @@ if A[0] == 'nen':
          'NO buildings, NO houses, NO people, NO text, NO frame. Soft depth: far mountains pale, near rocks darker.')
     LIEN = os.environ.get('LIEN') == '1'   # kiểu mới 2026-12-08 (người dùng gửi ảnh mẫu mau-lien-tong.webp): phong cảnh liền mạch, có sương, tông môn có điểm sáng
     if LIEN:
-        MAU_NEN = [MAU_LIEN] + MAU_NEN[:1]
+        MAU_NEN = MAU_NEN[:1] + [MAU_LIEN]   # ảnh mẫu người dùng để sau (ảnh 3, chỉ lấy màu): để đầu thì chép cả rồng, vòng phù văn
         P = ('Image 1 is a rough layout sketch. Repaint it into ONE finished, richly detailed background painting for a Chinese fantasy (xianxia) game location screen, '
-             'with the SAME MOOD, brushwork and colors as image 2 (Chinese ink-wash painting: fine brown-black ink lines, layered pale mist, cream paper tone, muted sepia and grey-green washes); image 3 only shows the ink line style of the game map. '
-             'IGNORE the camera angle of image 2: VIEW is a FRONT VIEW like a 2D game backdrop, horizon high. Setting: ' + CANH[bo] + '. '
-             'ONE CONNECTED PLACE, not separate pedestals: every light flat ledge in the sketch stays a level, EMPTY flat ground at the same place and width (buildings are added later on top), '
+             'Image 2 shows the ink line style of the game. Image 3 is ONLY a palette reference (Chinese ink-wash painting: fine brown-black ink lines, pale mist, cream paper tone, muted sepia and grey-green washes). '
+             'Do NOT copy image 3: not its composition, not its mountain shapes, not its waterfalls, bridges, creatures or any object in it; the picture must look like a DIFFERENT place. '
+             'The layout comes ONLY from the sketch (image 1) and the setting below. NO dragon, NO creatures, NO animals except tiny far birds, NO glowing circles or rune rings on the ground. '
+             'VIEW is a FRONT VIEW like a 2D game backdrop, horizon high' + (', TALL PORTRAIT picture for a phone screen: the place rises in levels from bottom to top' if DOC else '') + '. Setting: ' + CANH[bo] + '. '
+             + (('ONE CONNECTED PLACE, not separate pedestals: every light flat ledge in the sketch stays a WIDE, level, EMPTY plateau at the same place and AT LEAST the same width, its flat top clearly visible from slightly above (big buildings are added later on top), '
              'and the ledges are LINKED to each other by the landscape itself: cliffs and rock shelves, stone stairways, winding paths, small arched stone bridges over ravines, waterfalls pouring between levels, streams, pines and old twisted trees on the cliff sides. '
-             'Depth: many layers of tall peaks fading into soft mist in the distance, mist and clouds drifting between the levels, darker detailed rocks and trees in the foreground corners. '
-             'Life: a few tiny people walking on the paths and stairs (never standing on the empty ledges), birds far away. '
-             + ('MAGIC ACCENTS (only a few, like image 2): one or two cliffs with faint glowing jade-green veins, a soft jade-green aura and swirling luminous mist ribbons around one peak, a faint golden rune circle on the ground of one lower ledge, a small ink-drawn spirit dragon or crane perched on a rock. '
+             'Depth: many layers of tall peaks fading into soft mist in the distance, mist and clouds drifting between the levels, darker detailed rocks and trees in the foreground corners. ')
+             if bc == 'tong' else
+             ('A MORTAL ' + ('walled city' if bc == 'thanh' else 'small town') + ' site, ONE CONNECTED PLACE seen from the front and slightly above, built on a GENTLE HILLSIDE of broad earthen TERRACES like a Chinese hill village: '
+             'each light band in the sketch is one wide, level terrace of packed earth and worn flagstones (EMPTY: buildings are added later on top), held up in front by a rough stone retaining wall; '
+             'the terraces are linked by stone stairways and ramps, dirt lanes, a small stream with a stone bridge, wells, low walls and fences, vegetable plots, haystacks, willows, elms and bamboo groves; '
+             'farmland and a few low hills only in the far distance. Richly detailed everyday ground. '
+             'Same ink-wash PAINTING STYLE and richness as a xianxia sect scene: fine brown-black ink outlines on everything, layered depth, darker detailed trees and rocks in the bottom corners. '
+             'NO circles, NO rings, NO fenced round yards, NO pens. Sepia, ochre and warm beige ground, muted olive trees, no bright green grass. '
+             'NO sea of clouds, NO floating rocks, NO tall cliffs, NO pillar mountains, NO layers of steep peaks, NO waterfalls; only a thin light haze far away. '))
+             + 'NO people, NO human figures anywhere (user request 2026-12-08); only a few birds far away. '
+             + ('MAGIC ACCENTS (only two, small): ' + ', '.join(random.Random(bo + bc).sample(['faint glowing jade-green veins in one cliff', 'a ribbon of luminous mist winding around one peak',
+                'a few floating rocks with tiny trees', 
+                'an ancient stone stele with a faint golden glow', 'a waterfall that flows upward into the clouds'], 2)) + '. '
                 'The sect floats high above the world: some ledges are summits of tall pillar mountains or floating rock masses rising from a sea of clouds, joined by bridges and stairs. '
                 if bc == 'tong' else 'No magic glow here, it is a mortal place: farmland, trees, river, rocks. ')
              + ('Overall darker and gloomy: black rock, dead trees, purple-grey fog, blood-red glow instead of jade. ' if bo == 'ma' else '')
@@ -223,7 +281,7 @@ if A[0] == 'nen':
     for i, f in enumerate(MAU_NEN[1:nm]):
         kk = str(40 + i); w[kk] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {i + 3}'}}
         w['8']['inputs'][f'images.image_{i + 3}'] = [kk, 0]
-    ra = OD + f'nen-{bo}-{bc}.png'; lo.chay(w, ra)
+    ra = OD + f'nen-{bo}-{bc}' + ('-doc' if DOC else '') + '.png'; lo.chay(w, ra)
     if LIEN: open(ra[:-4] + '.lien', 'w').close()   # kiểu liền: giữ sương nhạt và ánh ngọc, không ép màu (xuat cũng bỏ be_hoa)
     else: dd.nan_mau(Image.open(ra).convert('RGB')).save(ra)
     print('nền', bo, bc, 'xong', flush=True)
@@ -268,8 +326,8 @@ elif A[0] == 'xuat':   # -> src/assets/ui/cn-nen-<bộ>-<bố cục>.webp, cn-<b
     import glob
     for f in glob.glob(OD + 'nen-*.png'):
         if f.endswith('-phac.png'): continue
-        b = os.path.basename(f)[4:-4]; im = Image.open(f).convert('RGB'); im = im if b.startswith('ma-') or os.path.exists(f[:-4] + '.lien') else be_hoa(im).convert('RGB')   # trời, mây xám -> vàng be
-        im.resize((1536, 864), Image.LANCZOS).save(f'src/assets/ui/cn-nen-{b}.webp', 'WEBP', quality=80)
+        b = os.path.basename(f)[4:-4]; im = Image.open(f).convert('RGB'); im = im if b.startswith('ma-') else vang_nhe(im) if os.path.exists(f[:-4] + '.lien') else be_hoa(im).convert('RGB')   # trời, mây xám -> vàng be
+        im.resize((864, 1296) if b.endswith('-doc') else (1536, 864), Image.LANCZOS).save(f'src/assets/ui/cn-nen-{b}.webp', 'WEBP', quality=80)
     n = 0
     for f in glob.glob(OD + 'ct-*.png'):
         if f.endswith('-xanh.png'): continue

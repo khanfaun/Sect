@@ -104,7 +104,13 @@ Người dùng nói thêm sau đó:
 - Công trình vẫn là ảnh rời đặt lên bệ (người dùng chọn), bệ vẫn ở đúng `SLOT`.
 - **Cho phép sương mềm và tông kem nhạt như ảnh mẫu** (bỏ quy tắc "không sương cọ mềm, không trắng / xám trắng" cho NỀN).
 - **Tông môn có điểm sáng huyền ảo** (vân ngọc phát sáng, dải sương sáng, vòng phù văn vàng); thành trấn phàm nhân không có.
-- Lệnh: `LIEN=1 [RES=1280 SO_MAU=2] python tools/canh-dd.py nen <bộ> <tran|thanh|tong>` (bỏ `nan_mau`; tạo tệp `.lien` để `xuat` không ép vàng be). Chưa vẽ: cần ComfyUI trên máy người dùng.
+- Lệnh: `LIEN=1 RES=1280 SO_MAU=3 python tools/canh-dd.py nen <bộ> <tran|thanh|tong>` (thành trấn thêm `MANH=0.9`). Tệp `.lien` báo `xuat` chỉ ngả vàng nhẹ (`vang_nhe`, `VANG`=0.45) thay vì ép vàng be.
+- **Đã vẽ xong (2026-12-08), người dùng chỉnh thêm:** không vẽ người; không rồng, không vòng sáng dưới đất; ảnh mẫu chỉ là ảnh 3 để lấy màu (để đầu thì bị chép cả rồng, vòng phù văn); màu ngả vàng be nhẹ.
+- Thành trấn: sườn đồi thoải của phàm nhân, tầng đất kè đá nối bậc đá (`phac_lien`); không biển mây, không núi trùng điệp. Bệ kiểu thanh gỗ (phác cũ) và sân tròn có rào đều bị chê.
+- Tông môn: bệ rộng hơn chỗ đặt ~24%, mặt bằng dày (nền cũ không đủ chỗ cho công trình).
+- Tên công trình chữ ngang dưới chân ảnh, cả tông môn (bỏ chữ dọc).
+- **Điện thoại: nền dọc 2:3** `cn-nen-<bộ>-<bố cục>-doc.webp` (`DOC=1`), bố cục `SLOT_DOC` = `CN_SLOT_DOC` (CanhNoi.jsx), vuốt dọc. Nền dọc thành tc, nt có một tòa nhà xa do máy tự vẽ thêm.
+- Nền cũ trước kiểu liền: `work/canh-dd/cu-truoc-lien/`.
 
 **Yêu cầu của người dùng (bắt buộc giữ):**
 - Tông vàng be làm chủ đạo, đúng bảng màu bản đồ. Không trắng, không xám trắng.

@@ -641,11 +641,9 @@ body{font-family:var(--font);letter-spacing:0}
 #app .cn-ct img { display: block; height: auto; object-fit: contain; object-position: bottom; pointer-events: none; filter: none; }
 #app .cn-ct:hover, #app .cn-ct.on { transform: translate(-50%, -100%) scale(1.06); filter: brightness(1.1) drop-shadow(0 0 4px rgba(240, 184, 28, .9)); z-index: 3; }
 #app .cn-ct.dis, #app .cn-ct:disabled { opacity: 1; filter: grayscale(.45) brightness(.72); cursor: default; }
-#app .cn-ten { order: -1; margin-bottom: 2px; padding: 1px 12px 2px; font-size: clamp(10px, 1.05vw, 14px); line-height: 1.3; color: #f4e6c8; white-space: nowrap;
+/* tên công trình: dưới chân ảnh, chữ ngang (người dùng 2026-12-08, cả tông môn) — nằm ngoài khung nút nên chân ảnh vẫn đứng đúng bệ */
+#app .cn-ten { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 1px; padding: 1px 12px 2px; font-size: clamp(10px, 1.05vw, 14px); line-height: 1.3; color: #f4e6c8; white-space: nowrap; pointer-events: none;
   background: linear-gradient(90deg, rgba(30, 20, 14, 0) 0, rgba(30, 20, 14, .88) 14%, rgba(30, 20, 14, .88) 86%, rgba(30, 20, 14, 0) 100%); }
-#app .cn-ct.doc { flex-direction: row; align-items: flex-end; }
-#app .cn-ct.doc .cn-ten { order: -1; writing-mode: vertical-rl; letter-spacing: 2px; padding: 10px 2px; margin: 0 4px 18% 0;
-  background: linear-gradient(180deg, rgba(30, 20, 14, 0) 0, rgba(30, 20, 14, .9) 12%, rgba(30, 20, 14, .9) 88%, rgba(30, 20, 14, 0) 100%); font-family: "Noto Serif", serif; }
 #app .cn-le { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; justify-content: center; }
 #app .cn-le .ct-b { width: auto; min-width: 0; }
 @media (max-width: 999px) { #app .cn-wrap { justify-content: flex-start; min-height: 46vh; container-type: normal; } #app .cn-canh { width: auto; height: 100%; } }
@@ -675,12 +673,6 @@ body{font-family:var(--font);letter-spacing:0}
 @media (max-width: 640px) { #app .ctt-than { grid-template-columns: 1fr; } #app .ctt-ai { display: none; } }
 #app .ctt-v { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
 #app .ctt-v .ctt-t { font-weight: 600; }
-#app .cn-ct.doc .cn-ten { font-size: clamp(9px, .9vw, 13px); letter-spacing: 1px; padding: 6px 1px; }
-/* tên dọc: đặt sát mép trái, không chiếm chỗ (công trình đứng giữa đảo), không cao lấn lên hàng trên */
-#app .cn-ct.doc { flex-direction: column; align-items: center; }
-#app .cn-ct.doc .cn-ten { position: absolute; left: -.9em; bottom: -3cqh; margin: 0; padding: 4px 3px; display: flex; flex-direction: column; align-items: center; writing-mode: horizontal-tb; letter-spacing: 0;
-  line-height: 1.14; font-weight: 700; font-size: min(13px, 1.3cqw, calc(27cqh / var(--n) / 1.14)); }
-#app .cn-ct.doc .cn-ten i { display: block; font-style: normal; } #app .cn-ct.doc .cn-ten i.dau { margin-top: .45em; }
 /* việc lẻ dưới cảnh: hàng nút gọn; máy tính chừa chỗ cho chân dung, điện thoại không đè lời kể */
 :root[data-pc] #app .pl-home .cn-khu { padding-bottom: 64px; }
 #app .pl-home .cn-le .ct-b { flex-direction: row; gap: 2px; } #app .pl-home .cn-le .ct-b .ct-n { margin: 0; }
@@ -693,6 +685,12 @@ body{font-family:var(--font);letter-spacing:0}
   #app .pl-home.cn-co .sc-f { flex: none; }
   #app .cn-le { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } #app .cn-le .ct-b { flex: none; }
 }
+/* điện thoại: cảnh DỌC 2:3 (nền cn-nen-*-doc, bố cục CN_SLOT_DOC), vuốt dọc để xem (người dùng 2026-12-08) */
+#app .cn-wrap.cn-doc { overflow-x: hidden; overflow-y: auto; display: block; container-type: normal; }
+#app .cn-wrap.cn-doc .cn-canh { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+#app .cn-doc .cn-npc { height: 10%; }
+#app .cn-doc .cn-ten { font-size: 11px; padding: 0 8px 1px; }
+
 /* 2026-12: hàng nút dưới trận trên điện thoại bị cắt chữ ("Huyết thuậ", "Nhận thu"): chia đều, viền mảnh hơn, chữ không giãn */
 :root:not([data-pc]) #app .cb-bot.cb-ext{display:flex;gap:3px}
 :root:not([data-pc]) #app .cb-ext>.btn,:root:not([data-pc]) #app .cb-ext>.burnw,:root:not([data-pc]) #app .cb-ext>.autow{flex:1 1 0;min-width:0}

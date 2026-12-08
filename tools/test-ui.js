@@ -226,15 +226,16 @@ const TESTS = {
     await shot(p, 'truyen-tong');
     await ev(p, () => { UI.modal = null; const n = W().regions.flatMap(R => R.nodes).find(n => n.type === 'tong'); G.run.at = n.id; G.run.flags.tongmon = 1; G.run.sectName = n.owner || n.name; openPlace(n.id); render(); });
     await p.waitForTimeout(400);
-    const t = await ev(p, () => ({ ct: document.querySelectorAll('.cn-canh .cn-ct.doc').length }));
-    ok(t.ct >= 12, 'tông môn: đủ công trình, tên viết dọc (' + t.ct + ')');
+    const t = await ev(p, () => ({ ct: document.querySelectorAll('.cn-canh .cn-ct').length, doc: document.querySelectorAll('.cn-ct.doc').length }));
+    ok(t.ct >= 12 && !t.doc, 'tông môn: đủ công trình, tên chữ ngang (' + t.ct + ')');
     await shot(p, 'canh-tong');
-    ok(await ev(p, () => { const L = [...document.querySelector('.cn-ct[data-arg="sonmon"] .cn-ten').children].map(e => [e.textContent, e.getBoundingClientRect()]); return L.map(x => x[0]).join('') === 'SƠNMÔN' && L.every((x, i) => !i || (x[1].top >= L[i - 1][1].bottom - 1 && Math.abs(x[1].left + x[1].width / 2 - L[0][1].left - L[0][1].width / 2) < 1)) && getComputedStyle(document.querySelector('.cn-ct.doc .cn-ten')).writingMode === 'horizontal-tb'; }), 'tên dọc: từng chữ cái đứng thẳng, xếp một cột');
+    ok(await ev(p, () => [...document.querySelectorAll('.cn-ct')].every(b => { const i = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('.cn-ten').getBoundingClientRect(); return t.top >= i.bottom - 2 && Math.abs(t.left + t.width / 2 - i.left - i.width / 2) < 2 && getComputedStyle(b.querySelector('.cn-ten')).writingMode === 'horizontal-tb'; })), 'tên công trình: chữ ngang, nằm dưới chân ảnh, canh giữa');
     ok(await ev(p, () => [...document.querySelectorAll('.cn-ct:not(:hover) img')].every(i => getComputedStyle(i).filter === 'none')), 'công trình không có bóng');
-    const lan = () => ev(p, () => { const r = document.querySelector('.cn-canh').getBoundingClientRect(); return { cao: Math.round(r.height), ti: r.width / r.height, n: document.querySelectorAll('.cn-ct img').length, hong: [...document.querySelectorAll('.cn-ct')].filter(b => { const i = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('.cn-ten').getBoundingClientRect(); return i.top < r.top + r.height * .15 - 1 || i.height < 8 || t.top < r.top || t.bottom > r.bottom; }).map(b => b.dataset.arg) }; });
+    const lan = () => ev(p, () => { const r = document.querySelector('.cn-canh').getBoundingClientRect(); return { cao: Math.round(r.height), ti: r.width / r.height, n: document.querySelectorAll('.cn-ct img').length, hong: [...document.querySelectorAll('.cn-ct')].filter(b => { const i = b.querySelector('img').getBoundingClientRect(), t = b.querySelector('.cn-ten').getBoundingClientRect(); return i.top < r.top + r.height * (document.querySelector('.cn-doc') ? .10 : .15) - 1 || i.height < 8 || t.top < r.top || t.bottom > r.bottom; }).map(b => b.dataset.arg) }; });
     let lc = await lan(); ok(lc.n >= 12 && !lc.hong.length && Math.abs(lc.ti - 16 / 9) < .03, 'máy tính: công trình không lấn dải NPC (' + lc.hong + '), cảnh 16:9');
     await p.setViewportSize({ width: 400, height: 860 }); await p.waitForTimeout(500);
-    lc = await lan(); ok(lc.cao > 200 && lc.n >= 12 && !lc.hong.length && Math.abs(lc.ti - 16 / 9) < .03, 'điện thoại: cảnh 16:9 cao ' + lc.cao + ', không lấn dải NPC (' + lc.hong + ')');
+    lc = await lan(); ok(lc.cao > 400 && lc.n >= 12 && !lc.hong.length && Math.abs(lc.ti - 2 / 3) < .03, 'điện thoại: cảnh dọc 2:3 cao ' + lc.cao + ', không lấn dải NPC (' + lc.hong + ')');
+    ok(await ev(p, () => !!document.querySelector('.cn-wrap.cn-doc')), 'điện thoại: dùng bố cục dọc');
     ok(await ev(p, () => { const k = document.querySelector('.cn-le'), l = document.querySelector('.pl-pan'); return !k || !l || k.getBoundingClientRect().bottom <= l.getBoundingClientRect().top + 1; }), 'điện thoại: nút việc lẻ không đè lời kể');
     ok(await ev(p, () => { const b = document.querySelector('.pl-home .sc-f'), h = document.querySelector('.pl-home').getBoundingClientRect(), r = b && b.getBoundingClientRect(); return r && r.height > 20 && r.bottom <= h.bottom + 1; }), 'điện thoại: thấy đủ hàng nút Thăm dò / Rời đi');
     await shot(p, 'canh-tong-dt'); await p.setViewportSize({ width: 1440, height: 860 }); await p.waitForTimeout(500);
@@ -257,8 +258,8 @@ const TESTS = {
     }
     // điện thoại: cảnh giữ tỉ lệ, vuốt ngang được
     await ev(p, () => { UI.modal = null; render(); }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600);
-    const m = await ev(p, () => { const w = document.querySelector('.cn-wrap'); return w ? [w.scrollWidth, w.clientWidth] : [0, 0]; });
-    ok(m[0] > m[1], 'điện thoại: cảnh rộng hơn màn, vuốt ngang được (' + m.join('/') + ')');
+    const m = await ev(p, () => { const w = document.querySelector('.cn-wrap'); return w ? [w.scrollHeight, w.clientHeight, w.scrollWidth, w.clientWidth] : [0, 0, 1, 0]; });
+    ok(m[0] > m[1] && m[2] <= m[3] + 1, 'điện thoại: cảnh dọc cao hơn khung, vuốt dọc được, không tràn ngang (' + m.join('/') + ')');
     await shot(p, 'canh-dt');
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
