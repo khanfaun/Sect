@@ -99,6 +99,13 @@ Người dùng nói thêm sau đó:
 - Bài `canh_noi` kiểm: chữ dọc đứng thẳng, công trình không có bóng, cảnh 16:9 và dải NPC (máy tính, điện thoại), nút Thăm dò / Rời đi, đúng bộ ảnh ở 5 vùng, trấn Bắc Nhạc và tông ma đạo.
 - Nền `ma` nửa trên còn sáng, có mây và thác nhạt. Đã hỏi, người dùng chưa yêu cầu đổi.
 
+**Đổi kiểu nền (người dùng 2026-12-08, thay một phần quy tắc bên dưới):** ảnh mẫu `src/assets-goc/canh-dd/mau-lien-tong.webp` (không tính góc máy, vẫn nhìn chính diện).
+- Nền là MỘT phong cảnh liền mạch: vách, bậc thang, đường mòn, cầu đá, thác nối các bệ với nhau; có người nhỏ đi lại; nhiều lớp núi xa trong sương. Không còn bệ rời xếp như bàn cờ.
+- Công trình vẫn là ảnh rời đặt lên bệ (người dùng chọn), bệ vẫn ở đúng `SLOT`.
+- **Cho phép sương mềm và tông kem nhạt như ảnh mẫu** (bỏ quy tắc "không sương cọ mềm, không trắng / xám trắng" cho NỀN).
+- **Tông môn có điểm sáng huyền ảo** (vân ngọc phát sáng, dải sương sáng, vòng phù văn vàng); thành trấn phàm nhân không có.
+- Lệnh: `LIEN=1 [RES=1280 SO_MAU=2] python tools/canh-dd.py nen <bộ> <tran|thanh|tong>` (bỏ `nan_mau`; tạo tệp `.lien` để `xuat` không ép vàng be). Chưa vẽ: cần ComfyUI trên máy người dùng.
+
 **Yêu cầu của người dùng (bắt buộc giữ):**
 - Tông vàng be làm chủ đạo, đúng bảng màu bản đồ. Không trắng, không xám trắng.
 - Vẽ 2D phẳng bằng nét mực như bản đồ, không 3D bóng bẩy, không sương cọ mềm.

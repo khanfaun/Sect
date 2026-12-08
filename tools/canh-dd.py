@@ -4,6 +4,7 @@
 #   - Công trình vẽ trên nền xanh, tách nền trước, khử xanh sau (tools/hinh-roi.py), cùng góc nhìn chính diện hơi từ trên.
 #   - Bộ theo đại khu vực (BO: tc Trung Châu, dh Đông Hoang, nt Nam Trạch, tl Tây Lĩnh, bn Bắc Nhạc); tông môn: chinh / ma.
 #   python tools/canh-dd.py nen <bộ> <bố cục: tran|thanh|tong>   -> work/canh-dd/nen-<bộ>-<bố cục>.png (+ -phac.png)
+#   LIEN=1 python tools/canh-dd.py nen ...   kiểu mới: phong cảnh liền mạch theo ảnh mẫu mau-lien-tong.webp (sương, thác, cầu, người; tông môn có ánh ngọc)
 #   python tools/canh-dd.py ct <bộ> [khoá…]                        -> work/canh-dd/ct-<bộ>-<khoá>.png
 #   python tools/canh-dd.py xuat                                   -> src/assets/ui/cn-*.webp
 import sys, os, json, math, importlib.util, random
@@ -104,6 +105,7 @@ TU = {'shop', 'doilt', 'ghost', 'amhoi', 'loidai', 'thuongcac', 'truyen', 'sonmo
       'lieuthuong', 'tinhthat', 'dienvo', 'linhdien', 'linhthu', 'huyettri', 'luyenhon'}
 THEM = ' Every gap inside and around the building shows the same flat green background; NO scenery, NO ground, NO base, NO text.'
 MAU_NEN = ['src/assets-goc/dia-diem-roi/mau/canh-mau-0.webp', 'src/assets-goc/dia-diem-roi/mau/canh-mau-1.webp', 'src/assets-goc/dia-diem-roi/mau/canh-mau-2.webp']
+MAU_LIEN = 'src/assets-goc/canh-dd/mau-lien-tong.webp'   # ảnh mẫu người dùng gửi 2026-12-08 (không tính góc máy)
 MAU = ['src/assets-goc/dia-diem-roi/mau/thanh-0.webp', 'src/assets-goc/dia-diem-roi/mau/tutran-3.webp', 'src/assets-goc/dia-diem-roi/mau/tong-0.webp']
 
 MA_DOI = [('golden-bronze', 'blackened dark bronze'), ('golden-brown cast BRONZE', 'blackened dark BRONZE'), ('golden-brown', 'black'), ('golden-ochre', 'dark brown'), ('warm ochre', 'dark brown'),
@@ -199,13 +201,32 @@ if A[0] == 'nen':
          '(buildings will be placed on them later); connect ledges with small paths and stairways. ')
          + 'The top band of the picture is open sky and mist only, nothing tall there. '
          'NO buildings, NO houses, NO people, NO text, NO frame. Soft depth: far mountains pale, near rocks darker.')
+    LIEN = os.environ.get('LIEN') == '1'   # kiểu mới 2026-12-08 (người dùng gửi ảnh mẫu mau-lien-tong.webp): phong cảnh liền mạch, có sương, tông môn có điểm sáng
+    if LIEN:
+        MAU_NEN = [MAU_LIEN] + MAU_NEN[:1]
+        P = ('Image 1 is a rough layout sketch. Repaint it into ONE finished, richly detailed background painting for a Chinese fantasy (xianxia) game location screen, '
+             'with the SAME MOOD, brushwork and colors as image 2 (Chinese ink-wash painting: fine brown-black ink lines, layered pale mist, cream paper tone, muted sepia and grey-green washes); image 3 only shows the ink line style of the game map. '
+             'IGNORE the camera angle of image 2: VIEW is a FRONT VIEW like a 2D game backdrop, horizon high. Setting: ' + CANH[bo] + '. '
+             'ONE CONNECTED PLACE, not separate pedestals: every light flat ledge in the sketch stays a level, EMPTY flat ground at the same place and width (buildings are added later on top), '
+             'and the ledges are LINKED to each other by the landscape itself: cliffs and rock shelves, stone stairways, winding paths, small arched stone bridges over ravines, waterfalls pouring between levels, streams, pines and old twisted trees on the cliff sides. '
+             'Depth: many layers of tall peaks fading into soft mist in the distance, mist and clouds drifting between the levels, darker detailed rocks and trees in the foreground corners. '
+             'Life: a few tiny people walking on the paths and stairs (never standing on the empty ledges), birds far away. '
+             + ('MAGIC ACCENTS (only a few, like image 2): one or two cliffs with faint glowing jade-green veins, a soft jade-green aura and swirling luminous mist ribbons around one peak, a faint golden rune circle on the ground of one lower ledge, a small ink-drawn spirit dragon or crane perched on a rock. '
+                'The sect floats high above the world: some ledges are summits of tall pillar mountains or floating rock masses rising from a sea of clouds, joined by bridges and stairs. '
+                if bc == 'tong' else 'No magic glow here, it is a mortal place: farmland, trees, river, rocks. ')
+             + ('Overall darker and gloomy: black rock, dead trees, purple-grey fog, blood-red glow instead of jade. ' if bo == 'ma' else '')
+             + 'The top band of the picture is open sky and pale mist only, nothing tall there. NO buildings, NO houses, NO walls, NO text, NO frame, NO seal stamps.')
     mk = OD + 'mask-nen.png'; Image.new('L', (W, H), int(255 * float(os.environ.get('MANH', 0.86)))).save(mk); lo.up(mk)   # vẽ lại ~86%: giữ chắc vị trí các gờ trong phác
+    if LIEN: lo.up(MAU_LIEN)
     rs = int(os.environ.get('RES', W)); nm = int(os.environ.get('SO_MAU', 3))   # tông môn từng làm ComfyUI tắt ở khổ 1536: thử khổ nhỏ hơn, ít mẫu hơn
     w = m.wf(os.path.basename(p), P, 7 + len(bo + bc) + int(os.environ.get('SEED', 0)), f'canh-{bo}-{bc}', img2=os.path.basename(MAU_NEN[0]), res=rs)
     for i, f in enumerate(MAU_NEN[1:nm]):
         kk = str(40 + i); w[kk] = {'class_type': 'LoadImage', 'inputs': {'image': os.path.basename(f)}, '_meta': {'title': f'Mẫu {i + 3}'}}
         w['8']['inputs'][f'images.image_{i + 3}'] = [kk, 0]
-    ra = OD + f'nen-{bo}-{bc}.png'; lo.chay(w, ra); dd.nan_mau(Image.open(ra).convert('RGB')).save(ra); print('nền', bo, bc, 'xong', flush=True)
+    ra = OD + f'nen-{bo}-{bc}.png'; lo.chay(w, ra)
+    if LIEN: open(ra[:-4] + '.lien', 'w').close()   # kiểu liền: giữ sương nhạt và ánh ngọc, không ép màu (xuat cũng bỏ be_hoa)
+    else: dd.nan_mau(Image.open(ra).convert('RGB')).save(ra)
+    print('nền', bo, bc, 'xong', flush=True)
 elif A[0] == 'ct':
     bo = A[1]; ks = A[2:] or list(CT); m = nap('m', 'tools/quan-ve.py'); lo = nap('lo', 'tools/quan-ve-lo.py'); hr = nap('hr', 'tools/hinh-roi.py')
     xanh = OD + 'xanh.png'; Image.new('RGB', (1024, 1024), (0, 255, 0)).save(xanh); lo.up(xanh)
@@ -247,7 +268,7 @@ elif A[0] == 'xuat':   # -> src/assets/ui/cn-nen-<bộ>-<bố cục>.webp, cn-<b
     import glob
     for f in glob.glob(OD + 'nen-*.png'):
         if f.endswith('-phac.png'): continue
-        b = os.path.basename(f)[4:-4]; im = Image.open(f).convert('RGB'); im = im if b.startswith('ma-') else be_hoa(im).convert('RGB')   # trời, mây xám -> vàng be
+        b = os.path.basename(f)[4:-4]; im = Image.open(f).convert('RGB'); im = im if b.startswith('ma-') or os.path.exists(f[:-4] + '.lien') else be_hoa(im).convert('RGB')   # trời, mây xám -> vàng be
         im.resize((1536, 864), Image.LANCZOS).save(f'src/assets/ui/cn-nen-{b}.webp', 'WEBP', quality=80)
     n = 0
     for f in glob.glob(OD + 'ct-*.png'):
