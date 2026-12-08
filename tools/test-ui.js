@@ -211,6 +211,70 @@ const TESTS = {
     await ev(p, () => { Map2.zoomOutAll(); Map2.invalidate(); }); await p.waitForTimeout(500); await shot(p, 'roi-xa');
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
+  async loi_ke_dai(p) {
+    // điện thoại: lời kể dài ở thành trấn -> bảng dưới cảnh không cao quá 30% màn, cuộn bên trong, tự cuộn tới dòng mới nhất
+    await p.setViewportSize({ width: 1440, height: 860 });
+    await ev(p, () => { const n = W().regions.flatMap(R => R.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); G.run.at = n.id; G.run.region = idReg(n.id); G.run.st = 99999;
+      for (const R0 of W().regions) for (const x of R0.nodes) x.fog = Math.max(x.fog, 1); openPlace(n.id); UI.panel = null; UI.modal = null; render(); });
+    await p.waitForTimeout(400); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500);
+    const mau = ['Ngươi bước vào trà lâu, tiểu nhị vội vàng lau bàn mời ngồi.', 'Bàn bên cạnh có hai lão nhân đang bàn chuyện yêu thú xuất hiện ở rừng phía tây, nói đã có ba tiều phu mất tích.',
+      'Một gã thư sinh gầy gò ngồi ở góc, chốc chốc lại liếc nhìn túi tiền của ngươi.', 'Ngươi gọi một ấm trà Long Tỉnh, vị chát đầu lưỡi rồi ngọt dần nơi cuống họng.'];
+    await ev(p, mau => { const sc = G.run.scene; sc.hist = []; for (let i = 0; i < 4; i++) sc.hist.push({ q: ['Nghe ngóng tin tức', 'Hỏi chuyện tiểu nhị', 'Mời lão nhân chén trà', 'Ngồi yên uống trà'][i], m: mau.slice(0, 2 + (i % 3)), c: [] }); sc.histK = 'gia'; render(); }, mau);
+    await p.waitForTimeout(400);
+    const k = await ev(p, () => { const a = document.querySelector('.pl-pan'), t = document.querySelector('#plTalk'), w = document.querySelector('.cn-wrap');
+      return { cao: Math.round(a.getBoundingClientRect().height), vh: innerHeight, cuon: a.scrollHeight > a.clientHeight + 2 || (t && t.scrollHeight > t.clientHeight + 2), canh: Math.round(w.getBoundingClientRect().height) }; });
+    ok(k.cao <= k.vh * 0.31 && k.cuon, 'lời kể dài: bảng cao ' + k.cao + 'px (≤ 30% của ' + k.vh + '), cuộn được bên trong');
+    ok(k.canh >= 300, 'cảnh vẫn rộng chỗ (' + k.canh + 'px)');
+    await shot(p, 'loi-ke-dai');
+    const nut = await ev(p, () => { const b = document.querySelector('.pl-tg3').getBoundingClientRect(), a = document.querySelector('.pl-pan').getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - a.top) < 3 && b.height > 20; });
+    ok(nut, 'nút thu gọn nằm trên đường phân cách cảnh / bảng');
+    await p.click('.pl-tg3'); await p.waitForTimeout(300);
+    const thu = await ev(p, () => ({ pan: !!document.querySelector('.pl-pan') && getComputedStyle(document.querySelector('.pl-pan')).display !== 'none', f: [...document.querySelectorAll('.sc-f .btn')].filter(b => b.getBoundingClientRect().height > 20).length, nut: document.querySelector('.pl-tg3').getBoundingClientRect().height > 20 }));
+    ok(!thu.pan && thu.f === 2 && thu.nut, 'thu gọn: ẩn cả bảng lời kể, còn hai nút Thăm dò / Rời đi và nút mở lại');
+    ok(await ev(p, () => { const b = document.querySelector('.pl-tg3').getBoundingClientRect(); return [...document.querySelectorAll('.sc-f .btn')].every(x => { const r = x.getBoundingClientRect(); return r.right < b.left - 4 || r.left > b.right + 4; }); }), 'thu gọn: nút mở lại không dính nút Thăm dò / Rời đi');
+    await shot(p, 'loi-ke-thu');
+    await p.click('.pl-tg3'); await p.waitForTimeout(300);
+    ok(await ev(p, () => getComputedStyle(document.querySelector('.pl-pan')).display !== 'none'), 'bấm lại: mở bảng lời kể');
+    await p.setViewportSize({ width: 1440, height: 860 });
+  },
+  async cong_trinh_viec(p) {
+    // việc lẻ gửi vào công trình (nha-chu.js), sự kiện trước mắt hiện ở công trình (dấu chấm than đỏ, core2/96), hộp đầu bo góc trên điện thoại
+    await p.setViewportSize({ width: 1440, height: 860 }); await p.waitForTimeout(300);
+    const vao = (loai) => ev(p, loai => { UI.modal = null; const n = W().regions.flatMap(R => R.nodes).find(n => n.type === loai && n.state !== 'ruin'); G.run.at = n.id; G.run.region = idReg(n.id); G.run.st = 99999; for (const R0 of W().regions) for (const x of R0.nodes) x.fog = Math.max(x.fog, 1);
+      if (loai === 'tong') { G.run.flags.tongmon = 1; G.run.sectName = n.owner || n.name; } openPlace(n.id); render(); return n.id; }, loai);
+    let id = await vao('thanh'); await p.waitForTimeout(400); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(600);
+    const t = await ev(p, () => ({ le: document.querySelectorAll('.cn-le').length, gui: [...document.querySelectorAll('.cn-ct[data-act="cnCt"]')].map(b => b.dataset.arg), tt: !!document.querySelector('.grp.now'),
+      bo: (document.querySelector('.pl-top') ? getComputedStyle(document.querySelector('.pl-top')).borderTopLeftRadius : 'không thấy ' + document.documentElement.dataset.view + ' ' + G.screen + ' ' + document.body.innerText.slice(0, 200) + ' ' + (G.run.scene && G.run.scene.type) + ' ' + [...document.querySelectorAll('section')].map(x => x.className).join('/')) }));
+    ok(!t.le && t.gui.length > 0, 'thành: không còn hàng việc lẻ, ' + t.gui.length + ' công trình nhận thêm việc (' + t.gui.join(',') + ')');
+    ok(!t.tt, 'thành: không còn mục Trước mắt ở bảng dưới');
+    ok(parseFloat(t.bo) >= 10, 'điện thoại: hộp đầu bo góc (' + t.bo + ')');
+    const kh = await ev(p, () => { const q = s => { const e = document.querySelector(s); if (!e) return s + ':-'; const r = e.getBoundingClientRect(); return s + ':' + Math.round(r.top) + '-' + Math.round(r.bottom) + '/' + getComputedStyle(e).flex; };
+      return { ds: ['.pl-home', '.pl-top', '.cn-khu', '.cn-wrap', '.cn-canh', '.pl-pan', '.sc-f'].map(q).join(' | '), ho: Math.round(document.querySelector('.pl-pan').getBoundingClientRect().bottom - [...document.querySelectorAll('.pl-pan > *')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0)) }; });
+    ok(kh.ho <= 16, 'điện thoại: bảng lời kể không thừa chỗ trống (hở ' + kh.ho + 'px) ' + (kh.ho > 16 ? kh.ds : ''));
+    await p.click('.cn-ct[data-act="cnCt"]'); await p.waitForTimeout(300);
+    const h = await ev(p, () => ({ m: !!document.querySelector('.mbox.cnct'), n: document.querySelectorAll('.mbox.cnct .ctt-v[data-act="cnPact"]').length, x: !!document.querySelector('.mbox.cnct .xb, .mbox.cnct [data-act="closeM"], .mbox.cnct .mx') }));
+    ok(h.m && h.n >= 2, 'bấm công trình có việc gửi: mở hộp liệt kê ' + h.n + ' việc');
+    await shot(p, 'hop-cong-trinh');
+    // sự kiện: ép một chuyện vào danh sách rồi xem dấu chấm than
+    await ev(p, id => { UI.modal = null; const n = nodeById(id), w = W(); nodeEvs(n); const L = Object.keys(EVMAP).filter(k => contentPoolOk(EVMAP[k], tAs(n.type), 'explore', !!EVMAP[k].spec));
+      n.evs.L = L.slice(0, 1); n.evs.until = w.t + HM; render(); }, id);
+    await p.waitForTimeout(300);
+    const e = await ev(p, () => document.querySelectorAll('.cn-ct .cn-ex').length);
+    ok(e === 1, 'sự kiện trước mắt: một công trình có dấu chấm than (' + e + ')');
+    await shot(p, 'cham-than');
+    await p.click('.cn-ex'); await p.waitForTimeout(400);
+    ok(await ev(p, () => !!document.querySelector('.pl-evm') || (G.run.scene && G.run.scene.type !== 'place')), 'bấm dấu chấm than: hiện hộp sự kiện');
+    // tông môn: việc lẻ vào hộp công trình
+    await vao('tong'); await p.waitForTimeout(800);
+    ok(await ev(p, () => !document.querySelector('.cn-le')), 'tông môn: không còn hàng việc lẻ');
+    const kt = await ev(p, () => { const q = s => { const e = document.querySelector(s); if (!e) return s + ':-'; const r = e.getBoundingClientRect(); return s + ':' + Math.round(r.top) + '-' + Math.round(r.bottom) + '/' + getComputedStyle(e).flex + '/' + getComputedStyle(e).height; };
+      return { ds: ['.pl-home', '.cn-khu', '.cn-wrap', '.cn-canh', '.pl-pan', '.sc-f'].map(q).join(' | '), ho: Math.round(document.querySelector('.pl-pan').getBoundingClientRect().bottom - [...document.querySelectorAll('.pl-pan > *')].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0)), w: innerWidth }; });
+    ok(kt.ho <= 16, 'tông môn điện thoại (' + kt.w + 'px): không thừa chỗ trống (hở ' + kt.ho + 'px) ' + (kt.ho > 16 ? kt.ds : ''));
+    const g = await ev(p, () => { const n = nodeById(G.run.at); const ks = ['nghisu', 'nhiemvu', 'tubao']; let c = 0; for (const k of ks) { UI.modal = { k: 'tmct', b: k }; render(); c += document.querySelectorAll('.mbox.ctt .ctt-v[data-act="cnPact"]').length; } UI.modal = null; render(); return c; });
+    ok(g > 0, 'tông môn: việc gửi hiện trong hộp công trình (' + g + ' việc)');
+    await p.setViewportSize({ width: 1440, height: 860 });
+    ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
+  },
   async canh_noi(p) {
     // cảnh bên trong thành trấn / tông môn (canh/CanhNoi.jsx): nền + công trình trên bệ; hộp công trình tông môn; truyền tống trận
     await p.setViewportSize({ width: 1440, height: 860 });

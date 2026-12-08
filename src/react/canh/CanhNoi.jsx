@@ -8,6 +8,7 @@ import { PS } from '../html';
 import { tip } from '../chung';
 import { I } from '../giao-dien/anh';
 import { anhCongTrinh } from '../giao-dien/cong-trinh';
+import { nhaChu, evTheoNha } from './nha-chu';
 
 export const CN_SLOT = {
   tran: [[.50, .52, .20], [.24, .60, .16], [.76, .58, .16], [.12, .82, .15], [.38, .80, .15], [.62, .82, .15], [.88, .80, .14], [.30, .40, .13], [.70, .40, .13]],
@@ -34,13 +35,32 @@ function boOf(n) { if (n.type === 'tong') { const s = PS.tmSect(n); return PS.tm
 const anh = (k, alt) => I(k) || (alt ? I(alt) : '');
 
 // một công trình: ảnh đứng trên bệ, tên chữ ngang dưới chân
-function CT({ st, src, ten, sub, act, arg, dis, on, w, cao }) {
+// ev: chỉ số sự kiện trước mắt đang ở công trình này -> dấu chấm than đỏ trên mái, bấm vào là vào sự kiện (evGo)
+function CT({ st, src, ten, sub, act, arg, dis, on, w, cao, ev, evTen }) {
+  const co = ev != null;
   return (
-    <button className={'cn-ct' + (dis ? ' dis' : '') + (on ? ' on' : '')} style={st} data-act={act} data-arg={arg} disabled={!!dis} {...tip(ten + (sub ? '\n' + sub : ''))}>
+    <button className={'cn-ct' + (dis && !co ? ' dis' : '') + (on ? ' on' : '') + (co ? ' co-ev' : '')} style={st} data-act={act} data-arg={arg} disabled={!!dis && !co} {...tip(ten + (sub ? '\n' + sub : ''))}>
+      {co && <span className="cn-ex" data-act="evGo" data-arg={ev} {...tip(evTen || 'Có chuyện đang xảy ra')}>!</span>}
       <img src={src} alt="" draggable="false" style={{ width: w, maxHeight: cao }} />
       <span className="cn-ten">{ten}</span>
     </button>
   );
+}
+const LOAI = ['bq1', 'bq3', 'explore', 'xk', 'bt'];
+// mọi việc của nơi này theo nhóm (giống DiaDiem): [[việc, tên nhóm]]
+export function viecCua(n) {
+  const acts = PS.placeActs(n).filter(a => !LOAI.includes(a.a)), by = k => acts.find(a => a.a === k);
+  return PS.PGROUP.flatMap(([name, ks]) => ks.map(by).filter(Boolean).map(a => [a, name]));
+}
+// việc lẻ gửi vào công trình nào: { khoá công trình: [[việc, nhóm]] }
+export function viecGui(n, all, co, chinh) {
+  const out = {}; for (const x of chiaViec(n, all)[1]) { const h = nhaChu(n, x[0].a, co, chinh); (out[h] || (out[h] = [])).push(x); } return out;
+}
+// công trình đang hiện trên cảnh (khoá) và công trình chính
+export function congTrinhCo(n, all) {
+  const co = n.type === 'tong' ? PS.tmCongTrinh(n).map(c => c.k) : chiaViec(n, all)[0].map(([a]) => a.a);
+  if (n.type !== 'tong') { const ck = CHINH.find(k => co.includes(k)); if (ck) co.sort((x, y) => (y === ck) - (x === ck)); }
+  return [co, n.type === 'tong' ? (co.includes('nghisu') ? 'nghisu' : co[0]) : co[0]];
 }
 
 export function CanhNoi({ n, all, sc }) {
@@ -55,6 +75,9 @@ export function CanhNoi({ n, all, sc }) {
     L.sort((x, y) => (y.a.a === ck) - (x.a.a === ck));
     ds = L.slice(0, S.length).map((x, i) => ({ ...x, i }));
   }
+  // công trình đang có -> nhận việc lẻ và sự kiện trước mắt
+  const [co, chinh] = congTrinhCo(n, all), gui = viecGui(n, all, co, chinh), evs = evTheoNha(n, co), evL = PS.nodeEvs(n) || [];
+  const evOf = k => evs[k] ? { ev: evs[k][0], evTen: (PS.EVMAP[evL[evs[k][0]]] || {}).n } : {};
   // vừa vào: về đầu cảnh (công trình chính ở trên)
   useLayoutEffect(() => { const el = ref.current; if (el) el.scrollTop = 0; }, [n.id]);
   return (
@@ -65,10 +88,12 @@ export function CanhNoi({ n, all, sc }) {
           const [x, y, w] = S[i] || S[S.length - 1];
           const st = { left: (x * 100) + '%', top: (y * 100) + '%', width: (w * 100) + '%' };
           const cao = 'calc(' + Math.round((doc ? Math.min(.14, y - .11) : Math.min(bc === 'tran' && (i === 1 || i === 2) ? .19 : .28, y - .19)) * 1000) / 10 + ' * 1cqh)';   // không cao quá dải NPC, không che hàng trên (chừa chỗ tên dưới chân hàng trên)
-          if (c) return <CT key={c.k} cao={cao} st={st} src={anh('cn-' + bo + '-' + c.k, 'bd-chinh-dien')} ten={c.ten} sub={c.ai} act="tmCt" arg={c.k} on={PS.UI.modal && PS.UI.modal.b === c.k} w="88%" />;
+          if (c) return <CT key={c.k} cao={cao} st={st} src={anh('cn-' + bo + '-' + c.k, 'bd-chinh-dien')} ten={c.ten} sub={c.ai} act="tmCt" arg={c.k} on={PS.UI.modal && PS.UI.modal.b === c.k} w="88%" {...evOf(c.k)} />;
           const src = CT_ANH.has(a.a) ? anh('cn-' + bo + '-' + a.a, anhCongTrinh(a.a, nhom).ten) : anhCongTrinh(a.a, nhom).src;
           const ten = PS.PL_N[a.a] || PS.VENUE_N[a.a] || a.l;
-          return <CT key={a.a} cao={cao} st={st} src={src} ten={ten} sub={a.tip} act="pact" arg={a.a} dis={a.dis} on={sc.venue === a.a} w={CT_ANH.has(a.a) ? '88%' : '45%'} />;
+          const them = gui[a.a];   // có việc gửi thêm: bấm mở hộp công trình (cnct) liệt kê các việc
+          return <CT key={a.a} cao={cao} st={st} src={src} ten={ten} sub={them ? 'Còn có: ' + them.map(([v]) => PS.PL_N[v.a] || PS.VENUE_N[v.a] || v.l).join(', ') : a.tip} act={them ? 'cnCt' : 'pact'} arg={a.a} dis={a.dis && !them}
+            on={sc.venue === a.a || (PS.UI.modal && PS.UI.modal.k === 'cnct' && PS.UI.modal.b === a.a)} w={CT_ANH.has(a.a) ? '88%' : '45%'} {...evOf(a.a)} />;
         })}
       </div>
     </div>

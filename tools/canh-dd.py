@@ -130,7 +130,7 @@ def ta(bo, k):   # lời tả công trình; bộ ma đạo đổi sang chất li
 def phac_tong(bo):
     """Phác nền tông môn: trời trống, nhiều lớp núi cột cao, biển mây cuộn; mỗi SLOT là đỉnh phẳng của một đảo đá lơ lửng (hàng trên có vài ngọn núi cột)."""
     ma = bo == 'ma'; rnd = random.Random('tong' + bo); im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
-    sky, duoi = ((112, 78, 62), (84, 62, 56)) if ma else ((224, 193, 152), (215, 181, 135))
+    sky, duoi = ((112, 78, 62), (84, 62, 56)) if ma else ((204, 174, 134), (192, 160, 118)) if os.environ.get('LIEN') == '1' else ((224, 193, 152), (215, 181, 135))   # kiểu liền: trời tối hơn mặt bệ, không thì máy vẽ không thấy bệ
     for y in range(H): d.line([(0, y), (W, y)], fill=tuple(int(p + (q - p) * y / H) for p, q in zip(sky, duoi)))
     for k, col in enumerate([(98, 70, 60), (84, 60, 54), (70, 50, 48)] if ma else [(205, 170, 124), (188, 152, 108), (168, 134, 94)]):   # núi cột cao thon, xa -> gần
         x = rnd.randint(-40, 40)
@@ -141,23 +141,23 @@ def phac_tong(bo):
     def cum(x, y, w, c):   # cụm mây: nhiều vòm tròn trên một đáy phẳng
         for i in range(5): r = w * (.10 + .07 * math.sin(math.pi * (i + .5) / 5)); cx = x - w * .4 + i * w * .2; d.ellipse((cx - r, y - r, cx + r, y + r * .6), fill=c)
     for j in range(4):   # biển mây: bốn hàng
-        y = H * (.70 + .085 * j)
+        y = H * ((.90 + .025 * j) if DOC else (.70 + .085 * j))   # bản dọc: biển mây thấp, không nuốt hai hàng bệ dưới
         for i in range(-1, 8): cum(i * 230 + (j % 2) * 115, y, 300, may if j % 2 else may2)
         d.rectangle((0, y + 10, W, H), fill=may if j % 2 else may2)
-    da, da2, mat = ((52, 38, 40), (74, 54, 52), (136, 104, 88)) if ma else ((132, 102, 68), (160, 126, 86), (224, 193, 146))
+    da, da2, mat = ((52, 38, 40), (74, 54, 52), (136, 104, 88)) if ma else ((132, 102, 68), (160, 126, 86), (244, 226, 188) if os.environ.get('LIEN') == '1' else (224, 193, 146))
     COT = {2}   # chỗ là núi cột (đứng từ biển mây), còn lại là đảo bay
     for n, (sx, sy, sw) in sorted(enumerate(SLOT['tong']), key=lambda q: q[1][1]):
         x0, x1, y, w = (sx - sw * .62) * W, (sx + sw * .62) * W, sy * H, sw * W * 1.24   # bệ rộng hơn chỗ đặt ~24% (người dùng 2026-12-08: nền cũ không đủ chỗ)
         if n in COT:
-            day = H * .74; pts = [(x0, y), (x1, y), (x1 - w * .10, y + 50), (x1 - w * .18, y + 120), (x1 - w * .12, day), (x0 + w * .12, day), (x0 + w * .2, y + 130), (x0 + w * .08, y + 60)]
+            day = H * (.95 if DOC else .74); pts = [(x0, y), (x1, y), (x1 - w * .10, y + 50), (x1 - w * .18, y + 120), (x1 - w * .12, day), (x0 + w * .12, day), (x0 + w * .2, y + 130), (x0 + w * .08, y + 60)]
         else:
             s = min(w * .52, 105); pts = [(x0, y), (x1, y), (x1 - w * .04, y + s * .22)]
             for i in range(7): f = (i + .5) / 7; pts.append((x1 - w * .06 - f * w * .88, y + s * (.25 + .75 * math.sin(math.pi * f)) * (.72 if i % 2 else 1)))
             pts.append((x0 + w * .04, y + s * .22))
         d.polygon(pts, fill=da); d.polygon([(x0 + w * .12, y + 4), (x0 + w * .45, y + 4), (x0 + w * .4, y + w * .2), (x0 + w * .2, y + w * .14)], fill=da2)
         dd_ = max(10, w * .07); d.ellipse((x0 - 6, y - dd_ * 1.6, x1 + 6, y + dd_ * .5), fill=mat)   # mặt bằng nhìn hơi từ trên: dày, rõ là sân rộng
-    for n in COT: sx, sy, sw = SLOT['tong'][n]; cum(sx * W, H * .73, sw * W * 1.15, may)
-    for x, y, w in ((.39, .50, 150), (.50, .74, 190), (.02, .47, 150), (.75, .76, 170), (.99, .72, 150)): cum(x * W, y * H, w, may)
+    for n in (() if DOC else COT): sx, sy, sw = SLOT['tong'][n]; cum(sx * W, H * .73, sw * W * 1.15, may)
+    for x, y, w in (() if DOC else ((.39, .50, 150), (.50, .74, 190), (.02, .47, 150), (.75, .76, 170), (.99, .72, 150))): cum(x * W, y * H, w, may)   # bản dọc: không mây đè lên bệ
     d.rectangle((0, 0, W, int(H * TREN)), fill=sky)
     return im.filter(ImageFilter.GaussianBlur(1.2))
 

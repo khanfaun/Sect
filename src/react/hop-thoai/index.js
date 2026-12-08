@@ -15,12 +15,13 @@ import { BangTreoThuongHop } from '../canh/ViecKhac';
 import { MuuSinh } from './MuuSinh';
 import { HopThu } from './HopThu';
 import { TruyenTong } from './TruyenTong';
-import { CongTrinhTong } from './CongTrinhTong';
+import { CongTrinhTong, CongTrinhThanh } from './CongTrinhTong';
 import { BoQuaTanThu, NguyenVong } from '../chung/TanThu';
 
 export const HOP_THOAI = {
   truyen: TruyenTong,
   tmct: CongTrinhTong,
+  cnct: CongTrinhThanh,
   danger: TuDia,
   note: GhiChu,
   res: KetQua,

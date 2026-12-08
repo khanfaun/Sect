@@ -369,6 +369,7 @@
  "core2/93-dat-noi-ngau-nhien.js",
  "core2/94-truyen-tong.js",
  "core2/95-tong-mon-cong-trinh.js",
+ "core2/96-su-kien-thua.js",
  "core2/92-diem-su-kien.js",
  "ui/01-base.js",
  "ui/02-assets.js",
@@ -413,6 +414,7 @@
  "ui/41-hieu-ung-3d.js",
  "ui/42-truyen-tong.js",
  "ui/43-tong-mon-ct.js",
+ "ui/45-cong-trinh-thanh.js",
  "core2/89-viec-goi-su-kien.js",
  "core2/90-tru-nhan.js",
  "nap:devBotNap"

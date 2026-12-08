@@ -6,7 +6,7 @@ import { Chips, Cost, Ib, Ic, tip } from '../chung';
 import { Card } from './Khung';
 import { NoiChonViec } from './NoiChonViec';
 import { anhCongTrinh } from '../giao-dien/cong-trinh';
-import { CanhNoi, laCanhNoi, chiaViec } from './CanhNoi';
+import { CanhNoi, laCanhNoi } from './CanhNoi';
 
 // Một nút việc làm ở địa điểm
 function NutViec({ a, n, num }) {
@@ -96,7 +96,7 @@ export function DiaDiem({ sc }) {
   const ents = PS.entsHere(r.region).filter(e => e.to == null && e.at === n.id);
   const qs = r.quests.filter(q => q.state === 'open' && q.node === n.id);
   const big = PNOW.map(by).filter(Boolean);
-  const evs = PS.nodeEvs(n);
+  const evs = laCanhNoi(n) ? [] : PS.nodeEvs(n);   // thành trấn, tông môn: sự kiện trước mắt hiện ở công trình (dấu chấm than đỏ)
   const groups = PGROUP.map(([name, ks]) => [name, ks.map(by).filter(Boolean)]).filter(([, L]) => L.length);
   const M = PS.placeMeta(n), dg = PS.dangerTag(n);
   // đánh số theo đúng thứ tự hiện trên màn hình (giống bản cũ)
@@ -129,7 +129,7 @@ export function DiaDiem({ sc }) {
   }, [sc.id]);
   const specials = qs.length + big.length + ents.length + evs.length;
   return (
-    <section className={'scard tall place pl-home' + (laCanhNoi(n) ? ' cn-co' : '')} data-n={ctrinh.length}>
+    <section className={'scard tall place pl-home' + (laCanhNoi(n) ? ' cn-co' : '') + (laCanhNoi(n) && PS.UI.descHide ? ' pl-thu' : '')} data-n={ctrinh.length}>
       <div className="pl-nen">{pimg ? <img src={pimg} alt="" /> : <Tranh seed={n.name} reg={r.region} type={n.type} cls="strip" />}</div>
       <header className="sc-h pl-top">
         <h2>{n.name}</h2>
@@ -142,10 +142,12 @@ export function DiaDiem({ sc }) {
         {M && <div className="pl-kv"><div><small>{PS.isWild(n) ? "Ở đây có" : "Tọa trấn"}</small><span>{M.luc}</span></div><div><small>Quy mô</small><span>{M.quy}</span></div>{PS.SETTLE.includes(n.type) && <div><small>Danh tiếng nơi này</small><span>{PS.danhName(n)}</span></div>}</div>}
       </header>
       {laCanhNoi(n) ? <div className="cn-khu">
-        <CanhNoi n={n} all={all} sc={sc} />
-        {(() => { const le = chiaViec(n, all)[1]; return le.length > 0 && <div className="cn-le">{le.map(([a, name]) => <CongTrinh key={a.a} a={a} n={n} nhom={name} on={sc.venue === a.a} />)}</div>; })()}
+        <CanhNoi n={n} all={all} sc={sc} />{/* việc lẻ đã gửi vào công trình (nha-chu.js), không còn hàng nút dưới cảnh */}
       </div> : <div className="pl-pho" ref={pho}>
         {ctrinh.length ? <div className="pl-ct" data-chinh={ck}>{ctrinh}</div> : <p className="hint pl-trong">Nơi này không có công trình nào để vào.</p>}
+      </div>}
+      {laCanhNoi(n) && <div className="pl-tgw">{/* điện thoại: nút thu gọn / mở rộng nằm trên đường phân cách cảnh và bảng; thu gọn = ẩn cả bảng, giữ Thăm dò / Rời đi */}
+        <button className="pl-tg3" data-act="descTg" {...tip(PS.UI.descHide ? 'Mở bảng lời kể' : 'Thu gọn bảng lời kể')} aria-label={PS.UI.descHide ? 'Mở rộng' : 'Thu gọn'}><Ic n={PS.UI.descHide ? 'up' : 'down'} /></button>
       </div>}
       <div className={'pl-pan' + (sc.venue ? ' vn' : '')}>
         {sc.venue && VENUE_N[sc.venue] && <NoiChonViec n={n} v={sc.venue} />}

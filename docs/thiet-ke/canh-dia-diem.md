@@ -111,6 +111,10 @@ Người dùng nói thêm sau đó:
 - Tên công trình chữ ngang dưới chân ảnh, cả tông môn (bỏ chữ dọc).
 - **Điện thoại: nền dọc 2:3** `cn-nen-<bộ>-<bố cục>-doc.webp` (`DOC=1`), bố cục `SLOT_DOC` = `CN_SLOT_DOC` (CanhNoi.jsx), vuốt dọc. Nền dọc thành tc, nt có một tòa nhà xa do máy tự vẽ thêm.
 - Nền cũ trước kiểu liền: `work/canh-dd/cu-truoc-lien/`.
+- **Việc lẻ vào công trình** (2026-12-08): `src/react/canh/nha-chu.js` (`NHA_THANH`, `NHA_TONG`) gửi việc không có ảnh (tìm việc làm thuê, đất đai, đổi linh thạch…) vào một công trình; thành trấn bấm công trình đó mở hộp `cnct` (CongTrinhThanh), tông môn hiện thêm trong hộp `tmct`. Không còn hàng `.cn-le`.
+- **Sự kiện trước mắt** ở thành trấn tông môn: hiện ở công trình (dấu `.cn-ex` đỏ, chọn theo lời kể `EV_THANH`/`EV_TONG`), bấm là `evGo`. Thưa lại: core2/96-su-kien-thua.js (1–2 chuyện, còn 1–2 tháng, nghỉ 2–6 tháng; ngẫu nhiên riêng bằng `seeded`). Nơi hoang dã giữ cách cũ. Bài `su_kien_thua`, `cong_trinh_viec`.
+- Điện thoại: bảng lời kể dưới cảnh cao vừa chữ (tối đa 30% màn, cuộn trong); nút thu gọn `.pl-tg3` giữa đường phân cách, thu gọn ẩn cả bảng (`pl-thu`). Bài `loi_ke_dai`.
+- Bản phác tông môn kiểu liền: trời phải tối hơn mặt bệ, không thì máy vẽ không thấy bệ (lệch công trình). Bản dọc chính đạo chọn hạt giống 7 (`work/canh-dd/thu/`). Soát lệch: vẽ vạch SLOT lên nền rồi xem.
 
 **Yêu cầu của người dùng (bắt buộc giữ):**
 - Tông vàng be làm chủ đạo, đúng bảng màu bản đồ. Không trắng, không xám trắng.

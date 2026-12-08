@@ -3533,12 +3533,20 @@ const TESTS = {
     const tt = run("(()=>{const r=G.run,f0=FEAT.tut,t0=r.tut;r.tut=tutNew(r);FEAT.tut=1;const t=TUT.find(x=>x.tick==='hunt');tutTick('hunt',2);r.tut.open=[];for(const x of TUT)if(x!==t)r.tut.skip[x.id]=1;tutFill();const v=r.tut.prog[t.id]||0;FEAT.tut=f0;r.tut=t0;return v})()");
     ok(tt === 2, 'hướng dẫn tính cả việc đã làm trước khi bước đó hiện ra (săn 2 lần): ' + tt);
   },
+  su_kien_thua() {
+    // thành / trấn / tông môn: sự kiện trước mắt chỉ có từng đợt, nghỉ vài tháng giữa hai đợt (core2/96)
+    fresh();
+    const kq = run("(()=>{const ns=W().regions.flatMap(R=>R.nodes).filter(n=>laNoiCanh(n)).slice(0,6),t0=W().t;let co=0,tong=0,dai=0;for(const n of ns){let lien=0;for(let m=0;m<36;m++){W().t=t0+m*HM;const k=nodeEvs(n).length;tong++;if(k){co++;lien++;dai=Math.max(dai,lien);}else lien=0;}}W().t=t0;return {co,tong,dai}})()");
+    ok(kq.co > 0 && kq.co < kq.tong * 0.6, 'có sự kiện nhưng không liên tục (' + kq.co + '/' + kq.tong + ' tháng)');
+    ok(kq.dai <= 3, 'mỗi đợt kéo dài tối đa vài tháng (' + kq.dai + ')');
+    ok(run("(()=>{const n=W().regions.flatMap(R=>R.nodes).find(n=>isWild(n)&&n.type!=='ai');return Array.isArray(nodeEvs(n))&&(!n.evs||n.evs.stamp!=='thua')})()"), 'nơi hoang dã giữ cách cũ');
+  },
   noi_dung_la() {
     const seed0 = fixtureSeed; // không làm lệch seed của các bài sau
     fresh("G.run.pham=1;G.run.realm=0"); fixtureSeed = seed0;
     ok(run("(()=>{let bad=[];for(let i=1;i<=12;i++){const w=genWorld(i*7919);for(const R of w.regions)for(const n of R.nodes)if(tenTrungChu(n.name))bad.push(n.name);}return bad.length})()")===0, 'tên nơi không lặp chữ (Thúy Trúc Trúc Xá…)');
     ok(run("chuyenXomLac(EVMAP.ng_do_lu_ve,'dam')&&chuyenXomLac(EVMAP.hoi_den,'dam')&&!chuyenXomLac(EVMAP.ng_do_lu_ve,'song')&&!chuyenXomLac(EVMAP.hoa_duyen,'dam')"), 'đầm lầy hoang không nhận chuyện đò ngang / hội hoa đăng của xóm bờ sông');
-    ok(run("(()=>{const r=G.run,n=nodeById(r.at);const t0=W().t;const sang=Math.floor(t0/HD)*HD+8;W().t=sang;n.evs={stamp:[r.kiep,rT(),seasonOf(sang)].join(':'),until:sang+HM,L:['d_mong']};const a=nodeEvs(n).includes('d_mong');W().t=sang+16;const b=nodeEvs(n).includes('d_mong');W().t=t0;n.evs=null;return !a&&b})()"), 'giấc mơ (chỉ ban đêm) ban ngày tạm ẩn, đêm lại hiện');
+    ok(run("(()=>{const r=G.run,n=nodeById(r.at);const t0=W().t;const sang=Math.floor(t0/HD)*HD+8;W().t=sang;n.evs=laNoiCanh(n)?{stamp:'thua',kiep:r.kiep,until:sang+HM,den:0,L:['d_mong']}:{stamp:[r.kiep,rT(),seasonOf(sang)].join(':'),until:sang+HM,L:['d_mong']};const a=nodeEvs(n).includes('d_mong');W().t=sang+16;const b=nodeEvs(n).includes('d_mong');W().t=t0;n.evs=null;return !a&&b})()"), 'giấc mơ (chỉ ban đêm) ban ngày tạm ẩn, đêm lại hiện');
     ok(run("(()=>{const t0=W().t;W().t=Math.floor(t0/HD)*HD+8;const a=contentTriggerOk(EVMAP.d_mong.content);EV_GIO_THA=true;const b=contentTriggerOk(EVMAP.d_mong.content);EV_GIO_THA=false;W().t=t0;return !a&&b})()"), 'đã bấm vào giấc mơ lúc gần sáng: đi 2 giờ sang sáng vẫn diễn ra');
     ok(run("shopLoiKe({type:'tran'}).length")===2&&run("shopLoiKe({type:'thanh'}).length")>2, 'tiệm ở thôn trấn không kể chuyện thương hội lớn');
     ok(/No chừng/.test(run("CAT.byId.com_nam.d")), 'đồ ăn ghi no được bao lâu');

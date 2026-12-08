@@ -2,6 +2,7 @@
 import { PS } from '../html';
 import { tip } from '../chung';
 import { I } from '../giao-dien/anh';
+import { viecCua, viecGui, congTrinhCo } from '../canh/CanhNoi';
 
 const hsh = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
 const AI = ['cd-dt0', 'cd-dt1', 'cd-dt2', 'cd-dt3', 'cd-dt4', 'cd-dt6'];
@@ -60,6 +61,33 @@ function NoiDung({ b, n }) {
   return null;
 }
 
+// việc lẻ gửi vào công trình này (đổi linh thạch, tìm việc làm thuê, đất đai…): bấm là đóng hộp rồi làm
+function ViecGui({ n, b }) {
+  const all = viecCua(n), [co, chinh] = congTrinhCo(n, all), L = viecGui(n, all, co, chinh)[b] || [];
+  return L.map(([a]) => <Dong key={a.a} t={PS.PL_N[a.a] || PS.VENUE_N[a.a] || a.l} d={a.tip} why={a.dis ? (a.cho ? 'chờ ' + a.cho : 'chưa làm được') : ''} gia={a.h ? PS.durH(a.h) : ''} act="cnPact" arg={a.a} />);
+}
+// hộp một công trình ở thành / trấn có việc gửi thêm: việc chính của công trình + các việc gửi
+export function CongTrinhThanh({ m }) {
+  const r = PS.G.run, n = PS.nodeById(r.at); if (!n) return null;
+  const a = PS.placeActs(n).find(x => x.a === m.b); if (!a) return null;
+  const ten = PS.PL_N[a.a] || PS.VENUE_N[a.a] || a.l;
+  return (
+    <div className="mbox ctt cnct">
+      <div className="ctt-mai"><span className="ctt-bien">{ten}</span></div>
+      <div className="ctt-than">
+        <div className="ctt-ds">
+          <Dong t={ten} d={a.tip} why={a.dis ? (a.cho ? 'chờ ' + a.cho : 'đang đóng cửa') : ''} gia={a.h ? PS.durH(a.h) : ''} act="cnPact" arg={a.a} />
+          <ViecGui n={n} b={m.b} />
+        </div>
+        <div className="ctt-ai">
+          <span className="ctt-noi">Khách quan cần gì?</span>
+          <img src={I(AI[hsh(m.b + n.id) % AI.length])} alt="" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CongTrinhTong({ m }) {
   const r = PS.G.run, n = PS.nodeById(r.at), c = PS.TM_CT.find(x => x.k === m.b);
   if (!n || !c) return null;
@@ -72,6 +100,7 @@ export function CongTrinhTong({ m }) {
         <div className="ctt-ds">
           {ta && <p className="ctt-ch">Cống hiến: <b>{PS.chGet('sect:' + PS.tmS().k)}</b></p>}
           <NoiDung b={c.k} n={n} />
+          <ViecGui n={n} b={c.k} />
         </div>
         <div className="ctt-ai">
           <span className="ctt-noi">{loi}</span>

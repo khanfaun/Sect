@@ -685,6 +685,34 @@ body{font-family:var(--font);letter-spacing:0}
   #app .pl-home.cn-co .sc-f { flex: none; }
   #app .cn-le { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } #app .cn-le .ct-b { flex: none; }
 }
+/* sự kiện trước mắt ở công trình: dấu chấm than đỏ trên mái, bấm là vào sự kiện (nha-chu.js, core2/96) */
+#app .cn-ex { position: absolute; top: -6px; left: 50%; transform: translate(-50%, -100%); z-index: 4; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #ff6a4d, #b3140c 70%); border: 2px solid #ffe2a8; color: #fff; font: 700 16px/1 "Noto Serif", serif; box-shadow: 0 1px 4px rgba(0, 0, 0, .55); cursor: pointer; animation: cnEx 1.4s ease-in-out infinite; }
+#app .cn-ex:hover { filter: brightness(1.15); }
+@keyframes cnEx { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 4px)); } }
+#app .cn-doc .cn-ex { width: 22px; height: 22px; font-size: 14px; }
+#app .mbox.ctt.cnct { width: min(620px, 96vw); }
+/* hộp đầu nơi đang đứng (điện thoại): bo góc rõ, nền đặc (người dùng 2026-12-08: trông như không bo) */
+:root:not([data-pc]) #app .pl-home .pl-top { border-radius: 16px; background: rgba(251, 250, 243, .98); border: 1px solid #c9b48a; box-shadow: 0 2px 8px rgba(14, 42, 36, .3); }
+/* điện thoại: bảng lời kể dưới cảnh chỉ cao vừa nội dung (tối đa 30% màn), cảnh nhận phần còn lại (người dùng 2026-12-08) */
+@media (max-width: 999px) {
+  #app .pl-home.cn-co .cn-khu { flex: 1 1 auto; min-height: 0; }
+  #app .pl-home.cn-co .cn-wrap { flex: 1 1 auto; height: auto; min-height: 200px; }
+  :root:not([data-pc]) #app .pl-home.cn-co:not(.x) .pl-pan, :root:not([data-pc]) #app .pl-home.cn-co:not(.x) .pl-pan.vn { flex: 0 0 auto; height: auto; max-height: 30vh; overflow-y: auto; padding-top: 4px; padding-bottom: 4px; }   /* đè luật cũ height:30% */
+  #app .pl-home.cn-co .pl-goi { display: none; }
+}
+/* nút thu gọn trên đường phân cách cảnh / bảng (chỉ điện thoại, thành trấn tông môn) */
+#app .pl-tgw { display: none; }
+@media (max-width: 999px) {
+  :root:not([data-pc]) #app .pl-home.cn-co .pl-tgw { display: block; position: relative; height: 0; z-index: 5; }
+  :root:not([data-pc]) #app .pl-home.cn-co .pl-tg3 { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; padding: 0;
+    background: #2a221c; border: 1px solid rgba(255, 224, 138, .7); color: #ffe08a; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); cursor: pointer; }
+  :root:not([data-pc]) #app .pl-home.cn-co .pl-tg3 .ic { width: 16px; height: 16px; }
+  :root:not([data-pc]) #app .pl-home.cn-co .pl-pan .pl-tg2 { display: none; }
+  :root:not([data-pc]) #app .pl-home.cn-co .pl-talkw .pl-talk { padding-right: 0; }
+  :root:not([data-pc]) #app .pl-home.cn-co.pl-thu:not(.x) .pl-pan { display: none; }
+  :root:not([data-pc]) #app .pl-home.cn-co.pl-thu .pl-talkw.min .pl-talk { max-height: none; }
+}
 /* điện thoại: cảnh DỌC 2:3 (nền cn-nen-*-doc, bố cục CN_SLOT_DOC), vuốt dọc để xem (người dùng 2026-12-08) */
 #app .cn-wrap.cn-doc { overflow-x: hidden; overflow-y: auto; display: block; container-type: normal; }
 #app .cn-wrap.cn-doc .cn-canh { width: 100%; height: auto; aspect-ratio: 2 / 3; }
