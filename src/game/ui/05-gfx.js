@@ -52,8 +52,19 @@ const Map2=(()=>{
   // lưới ô và các đường ranh: dựng một lần thành nét vẽ sẵn, mỗi khung chỉ tô lại
   let HX=null,hov=null,hovN=null,pcam=null,pse=null,selCu=null;const SPRN=new Set();
   // hình rời trùm điểm (wx, wy): nơi có chân thấp nhất (đứng trước) thắng
+  // người dùng 2026-12-09: chỉ tính trúng khi điểm bấm nằm trên phần có hình (độ trong của ảnh), không tính cả khung chữ nhật
+  const ALPHA={};
+  function anhDac(k,im,u,v){let A=ALPHA[k];if(A===undefined){A=null;try{const W1=64,H1=Math.max(1,Math.round(64*im.naturalHeight/im.naturalWidth)),cv2=document.createElement('canvas');cv2.width=W1;cv2.height=H1;const x2=cv2.getContext('2d');x2.drawImage(im,0,0,W1,H1);A={w:W1,h:H1,d:x2.getImageData(0,0,W1,H1).data};}catch(e){A=null;}ALPHA[k]=A;}
+    if(!A)return true;const px=Math.floor(u*A.w),py=Math.floor(v*A.h);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=px+dx,y=py+dy;if(x<0||y<0||x>=A.w||y>=A.h)continue;if(A.d[(y*A.w+x)*4+3]>60)return true;}return false;}
   function noiTai(wx,wy){const w=W();if(!w||!w.roi||typeof noiKhung!=='function')return null;let best=null,by=-1e9;const HT=CFG.hideT||{};
-    for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT[n.type])continue;const b=noiKhung(n);if(wx>=b[0]&&wx<=b[2]&&wy>=b[1]&&wy<=b[3]&&b[3]>by){by=b[3];best=n;}}return best;}
+    for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT[n.type])continue;const b=noiKhung(n);if(!(wx>=b[0]&&wx<=b[2]&&wy<=b[3]&&b[3]>by))continue;
+      const k=typeof noiAnhKhoa==='function'&&noiAnhKhoa(n),im=k&&mapIc(k);if(!im)continue;const ww=b[2]-b[0],hh=ww*im.naturalHeight/im.naturalWidth;
+      if(wy<b[3]-hh)continue;if(!anhDac(k,im,(wx-b[0])/ww,1-(b[3]-wy)/hh))continue;by=b[3];best=n;}return best;}
+  // địa điểm dưới điểm (sx, sy): ảnh rời (theo độ trong) trước, rồi ô gốc của nơi; ô phụ quanh ảnh không còn tính là nơi đó
+  function noiBam(sx,sy){const c=cellAt(sx,sy),w=W();let n=null;
+    if(w&&w.roi){const q=worldAt(sx,sy);n=noiTai(q[0],q[1]);if(!n){const m=hexNode(c);if(m&&nodeHex(m)===c)n=m;}}else n=hexNode(c);
+    if(n&&(CFG.hideT||{})[n.type])n=null;return [n,c];}
   function hexPaths(){const g=geo();if(HX&&HX.seed===g.seed)return HX;
     const grid=new Path2D(),macro=new Path2D(),dist=new Path2D(),coast=new Path2D(),dp={},rp=[0,1,2,3,4].map(()=>new Path2D());
     for(let i=0;i<HN;i++){const v=hexVerts(i),a=g.reg[i],c=i%HCOLS,r=(i-c)/HCOLS;
@@ -66,7 +77,8 @@ const Map2=(()=>{
         if(a!==b)T=a>=0&&b>=0?macro:coast;else if(a>=0&&g.dist[i]!==g.dist[j])T=dist;
         if(T){T.moveTo(v[p][0],v[p][1]);T.lineTo(v[q][0],v[q][1]);}}}
     return HX={seed:g.seed,grid,macro,dist,coast,dp,rp};}
-  function aimAt(sx,sy,first){const c=cellAt(sx,sy);let n=hexNode(c);if(!n){const q=worldAt(sx,sy);n=noiTai(q[0],q[1]);}if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit(sx,sy);mapHold(n,c,worldAt(sx,sy),first);dirty=true;}
+  function noiBamXY(wx,wy){return noiTai(wx,wy);}
+  function aimAt(sx,sy,first){let [n,c]=noiBam(sx,sy);if(!n)n=hit(sx,sy);mapHold(n,c,worldAt(sx,sy),first);dirty=true;}
   function cellAt(sx,sy){return hexAt((sx-W0/2)/cam.z+cam.x,(sy-VCY)/cam.z+cam.y);}
   function hexPoly(i){const v=hexVerts(i);ctx.beginPath();ctx.moveTo(v[0][0],v[0][1]);for(let k=1;k<6;k++)ctx.lineTo(v[k][0],v[k][1]);ctx.closePath();}
   const MOBILE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
@@ -426,10 +438,10 @@ const Map2=(()=>{
       for(const R0 of w.regions)for(const n of R0.nodes){if(n.fog<1||HT2[n.type])continue;const b=noiKhung(n);if(SX(b[2])<-80||SX(b[0])>W0+80||SY(b[3])<-20||SY(b[1])>H0+200)continue;
         const k=noiAnhKhoa(n),im=k&&mapIc(k);if(!im)continue;SP.push([b[3],n,im,b]);}
       SP.sort((a,b)=>a[0]-b[0]);
-      for(const [fy,n,im,b] of SP){const on=n.id===UI.sel;let sc=1;const P=UI.ddPulse;
+      for(const [fy,n,im,b] of SP){const on=n.id===UI.sel,ho=n.id===hovN&&!on;let sc=ho?1.05:1;const P=UI.ddPulse;
         if(P&&P.id===n.id){const p=(t2-P.t)/380;if(p<1){sc=1+0.1*Math.sin(Math.PI*p);dirty=true;}}
         const ww=(b[2]-b[0])*z*sc,hh=ww*im.naturalHeight/im.naturalWidth,cx=SX((b[0]+b[2])/2),by=SY(b[3])+(sc-1)*hh*0.15;
-        ctx.save();if(on)ctx.filter=lv>0?'brightness(1.12) drop-shadow(0 0 1.2px #fff1c8) drop-shadow(0 0 3px rgba(240,184,28,.9))':'brightness(1.12)';
+        ctx.save();if(on)ctx.filter=lv>0?'brightness(1.12) drop-shadow(0 0 1.2px #fff1c8) drop-shadow(0 0 3px rgba(240,184,28,.9))':'brightness(1.12)';else if(ho)ctx.filter='brightness(1.1)';
         ctx.drawImage(im,cx-ww/2,by-hh,ww,hh);ctx.restore();SPRN.add(n.id);}
       UI._mapRoiN=SPRN.size;}
     // điểm
@@ -529,11 +541,11 @@ const Map2=(()=>{
       if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch.z*d/Math.max(20,pinch.d)<cam.z&&cam.z<=zMin()*1.001&&!wide)bump();cam.z=clamp(pinch.z*d/Math.max(20,pinch.d),zFloor(),ZMAX);cam.follow=false;clampCam();dirty=true;return;}
       if(drag&&drag.aim){aimAt((e.offsetX/uz),(e.offsetY/uz),false);return;}
       if(drag){const dx=(e.offsetX/uz)-drag.x,dy=(e.offsetY/uz)-drag.y;if(Math.abs(dx)+Math.abs(dy)>7&&!drag.moved){drag.moved=true;clearTimeout(drag.t);}if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;cam.follow=false;clampCam();dirty=true;}}});
-    const up=e=>{const d=drag;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(d)clearTimeout(d.t);if(d&&d.aim){if(typeof mapAimEnd==='function')mapAimEnd(e.type==='pointerup');}else if(e.type==='pointerup'&&d&&!d.moved&&ptr.size===0){const c=cellAt((e.offsetX/uz),(e.offsetY/uz));let n=hexNode(c);if(n&&(CFG.hideT||{})[n.type])n=null;if(!n)n=hit((e.offsetX/uz),(e.offsetY/uz));mapTap(n,c,worldAt((e.offsetX/uz),(e.offsetY/uz)),zfNow());}if(ptr.size===0)drag=null;};
+    const up=e=>{const d=drag;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(d)clearTimeout(d.t);if(d&&d.aim){if(typeof mapAimEnd==='function')mapAimEnd(e.type==='pointerup');}else if(e.type==='pointerup'&&d&&!d.moved&&ptr.size===0){let [n,c]=noiBam((e.offsetX/uz),(e.offsetY/uz));if(!n)n=hit((e.offsetX/uz),(e.offsetY/uz));mapTap(n,c,worldAt((e.offsetX/uz),(e.offsetY/uz)),zfNow());}if(ptr.size===0)drag=null;};
     cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const c=cellAt((e.offsetX/uz),(e.offsetY/uz));if(c!==hov){hov=c;dirty=true;}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY);});
+    cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag||!G.run||G.run.scene)return;const [hn,c]=noiBam((e.offsetX/uz),(e.offsetY/uz)),hid=hn?hn.id:null;if(c!==hov){hov=c;dirty=true;}if(hid!==hovN){hovN=hid;dirty=true;cv.style.cursor=hn?'pointer':'';}if(cam.z>=ZREF*0.97)hideTip();else hexTip(c,e.clientX,e.clientY,hn);});
     cv.addEventListener('pointerleave',()=>{hovN=null;if(hov!=null){hov=null;dirty=true;}hideTip();});
     cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,(e.offsetX/uz),(e.offsetY/uz));},{passive:false});
   }
-  return {attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get vcy(){return VCY;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;},tenNe(x,y0,w,h){TEN_CT=0;return tenNe(x,y0,w,h);},get W0(){return W0;}};
+  return {noiTai:noiBamXY,attach,resize,invalidate,soft(){soft=true;},frame,center,focus,zoom,cam,zoomOutAll,locate,reset:resetAll,get fps(){return performance.now()-lastDraw>1500?0:fpsShow;},get dpr(){return dpr;},get vcy(){return VCY;},get zf(){return zfNow();},worldAt,get wide(){return wide;},get dtc(){return Object.keys(DTC).filter(k=>DTC[k]).length;},get imgOk(){return Object.values(MIMG).filter(o=>o.ok).length;},get ink(){return !!(INK&&INK.any);},get zmax(){return ZMAX;},get anhLon(){const m=mapImg('lon');return m?m.naturalWidth:0;},setFont:f=>{FONT=f;},get lv(){return gfxLv();},get ms(){return ema;},get pf(){return PF;},tenNe(x,y0,w,h){TEN_CT=0;return tenNe(x,y0,w,h);},get W0(){return W0;}};
 })();

@@ -69,7 +69,7 @@ function mapTap(n,c,w,zf){const r=G.run;if(!r||r.scene)return;UI.hold=null;
   if(zf!=null&&zf<0.12){const k=c!=null?geo().reg[c]:-1;UI.sel=null;UI.cell=null;UI.pop=k>=0&&!(UI.pop&&UI.pop.k===k)?{k,wx:w[0],wy:w[1]}:null;render();return;}
   UI.pop=null;if(zf!=null&&zf<0.5)n=null;else if(!n&&c!=null){const at=nodeById(r.at);if(at&&at.wp&&nodeHex(at)===c)n=at;} // mức thấy quận: icon địa điểm đang ẩn nên chỉ xem quận
   UI.sel=n?n.id:null;UI.cell=n||c==null?null:(UI.cell===c?null:c);render();}
-function hexTip(c,x,y){const tip=$('#tip');if(Map2.zf<0.5){hideTip();return;}const n=hexNode(c);const I=hexInfo(c);const shown=n&&!(CFG.hideT||{})[n.type];if(!shown){hideTip();return;}
+function hexTip(c,x,y,hn){const tip=$('#tip');if(Map2.zf<0.5){hideTip();return;}const n=hn!==undefined?hn:hexNode(c);const I=hexInfo(c);const shown=n&&!(CFG.hideT||{})[n.type];if(!shown){hideTip();return;}
   tip.textContent=n.name+(n.fog>=2||n.memory?'':'?')+' · '+TYPE_NAME[n.type]+'\n'+DTAG[dangerTag(n)]+'\n'+I.regName+(I.dist?' › '+I.dist:'');tip.hidden=false;tipEl=null;
   tip.className='';placeTip(x,y);}
 

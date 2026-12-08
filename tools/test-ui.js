@@ -686,6 +686,25 @@ const TESTS = {
     ok(/nv-young-tho-/.test(src), 'nhân vật ngồi thiền hiện áo theo xuất thân (thợ rèn): ' + src);
     ok(p.errs.length === 0, 'không lỗi trang ' + p.errs.slice(0, 2).join(' | '));
   },
+  // nút trên bản đồ điện thoại (người dùng 2026-12-09): tân thủ dưới bế quan bên trái, không trùng nhau; cài đặt trên lưới ô; tiền thu gọn được
+  async nut_ban_do(p) {
+    const hop = () => ev(p, () => {
+      const R = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => { const b = e.getBoundingClientRect(); return { s, x: b.left, y: b.top, r: b.right, b: b.bottom }; });
+      return [...R('#mapui .mbl .mb'), ...R('#mapui .tut'), ...R('#mapui .tien-cum'), ...R('#mapui .mright .mb')];
+    });
+    const chong = L => { const o = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (a.s !== b.s && a.x < b.r - 1 && b.x < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1) o.push(a.s + '×' + b.s); } return o; };
+    await ev(p, () => { G.run.tut && (G.run.tut.hide = 0); render(); }); await p.waitForTimeout(200);
+    await shot(p, 'nut-mo');
+    let L = await hop(); ok(!chong(L).length, 'tân thủ mở: không nút nào trùng nhau ' + chong(L).join(','));
+    const tt = L.find(x => x.s === '#mapui .tut'), bq = L.filter(x => x.s === '#mapui .mbl .mb').sort((a, b) => a.y - b.y)[0];
+    ok(tt && bq && tt.x < 200 && tt.y > bq.y, 'tân thủ ở bên trái, dưới nút bế quan');
+    await ev(p, () => { G.run.tut && (G.run.tut.hide = 1); render(); }); await p.waitForTimeout(200);
+    L = await hop(); ok(!chong(L).length, 'tân thủ thu gọn: không trùng ' + chong(L).join(','));
+    ok(await ev(p, () => !document.querySelector('#hud [data-act="cfgOpen"],#hud .hud-cfg') && !!document.querySelector('#mapui .mright [data-act="cfgOpen"]')), 'nút cài đặt: không ở thanh đầu, nằm trong cụm nút phải');
+    ok(await ev(p, () => { const b = document.querySelector('#mapui .tien-tg'); if (!b) return false; b.click(); render(); const thu = !!document.querySelector('#mapui .tien-cum.thu'); document.querySelector('#mapui .tien-tg').click(); render(); return thu && !document.querySelector('#mapui .tien-cum.thu'); }), 'cụm tiền: nút thu gọn / mở rộng');
+    ok(await ev(p, () => { const a = document.querySelector('#hud .hud-av2'), b = document.querySelector('#hud .hud-stats'); if (!a || !b) return false; const A = a.getBoundingClientRect(), B = b.getBoundingClientRect(), f = a.querySelector('.tfr,.hud-ring'); const F = f ? f.getBoundingClientRect() : A; return Math.max(A.bottom, F.bottom) <= B.top + 1; }), 'thanh đầu: khung chân dung không chạm hàng Lực chiến');
+    await shot(p, 'nut-thu');
+  },
   // bản đồ (người dùng 2026-12-09): bấm vào phần trong suốt quanh hình địa điểm không còn tính là trúng; thẻ ô đất gọn; thẻ nơi không có nhãn an nguy
   async bam_hinh_noi(p) {
     await ev(p, () => { for (const R0 of W().regions) for (const n of R0.nodes) n.fog = Math.max(n.fog, 2); Map2.invalidate && Map2.invalidate(); render(); });
@@ -776,9 +795,9 @@ const TESTS = {
     // địa điểm: chuyển cảnh, công trình bấm được, bấm trà lâu hiện lựa chọn trà lâu
     await ev(p, () => { UI.modal = null; const r = G.run; r.st = 1e4; const n = W().regions.flatMap(x => x.nodes).find(n => n.type === 'thanh' && n.state !== 'ruin'); r.at = n.id; r.region = n.r; arrive(n.id); openPlace(n.id); W().t += ((9 - tHour(W().t) + 24) % 24); render(); }); await p.waitForTimeout(300);
     ok(await ev(p, () => !!document.querySelector('#sheet .scard.pl-home') && document.querySelectorAll('.pl-home .cn-ct img:is([src^="data:image"],[src*=".webp"])').length >= 4), 'địa điểm hiện thành cảnh, có các công trình có ảnh');
-    ok(await ev(p, () => document.querySelectorAll('.cn-ct').length > 0 && [...document.querySelectorAll('.cn-ct')].some(b => parseFloat(b.style.left) === 50 && parseFloat(b.style.width) === 20 && b.dataset.arg === 'shop') && [...document.querySelectorAll('.pl-home .ct-b.nho .ct-i')].every(e => getComputedStyle(e).boxShadow === 'none')), 'công trình chủ chốt (phường thị) đứng ở bệ lớn giữa cảnh; vật nhỏ không còn vòng tròn');
+    ok(await ev(p, () => document.querySelectorAll('.cn-ct').length > 0 && (() => { const B = [...document.querySelectorAll('.cn-ct')], w = Math.max(...B.map(b => parseFloat(b.style.width))), c = B.find(b => parseFloat(b.style.width) === w); return c && parseFloat(c.style.left) === 50 && ['quanphu', 'shop', 'board', 'thuongcac', 'tea', 'inn', 'taphoa'].includes(c.dataset.arg); })() && [...document.querySelectorAll('.pl-home .ct-b.nho .ct-i')].every(e => getComputedStyle(e).boxShadow === 'none')), 'công trình chủ chốt (quan phủ / phường thị…) đứng ở bệ lớn giữa cảnh; vật nhỏ không còn vòng tròn');
     await p.locator('.pl-home .cn-ct[data-arg="tea"]').click(); await p.waitForTimeout(200);
-    ok(await ev(p, () => G.run.scene.venue === 'tea' && !!document.querySelector('.pl-pan .venue .vn-o') && !!document.querySelector('.cn-ct.on[data-arg="tea"]')), 'bấm công trình Trà lâu: hiện lựa chọn của trà lâu');
+    ok(await ev(p, () => G.run.scene.venue === 'tea' && !!document.querySelector('#modal .mbox.hct .vn-o') && !!document.querySelector('.cn-ct.on[data-arg="tea"]')), 'bấm công trình Trà lâu: hộp công trình hiện lựa chọn của trà lâu');
     await shot(p, 'dia-diem');
     // đợt sửa 2: thanh đầu, thông báo ở trên, thẻ Trang bị, túi đồ, căn cơ, lá bài
     await ev(p, () => { G.run.scene = null; UI.panel = null; UI.modal = null; render(); }); await p.waitForTimeout(150);

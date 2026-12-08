@@ -415,6 +415,7 @@
  "ui/42-truyen-tong.js",
  "ui/43-tong-mon-ct.js",
  "ui/45-cong-trinh-thanh.js",
+ "ui/46-nut-ban-do.js",
  "core2/89-viec-goi-su-kien.js",
  "core2/90-tru-nhan.js",
  "nap:devBotNap"

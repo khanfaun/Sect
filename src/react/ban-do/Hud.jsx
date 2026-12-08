@@ -66,7 +66,6 @@ export function Hud() {
       <div className="hud-r">
         <Html as="div" className="hud-clk3" id="clk" {...tip(PS.dateText(t) + '\nBuổi ' + pa.n + ', mùa ' + PS.SEASON[PS.seasonOf(t)])} h={PS.clkStr(t)} />
       </div>
-      <button className="hud-more" data-act="panel" data-arg="more" aria-label="Thêm" {...tip('Thêm: cấu hình, chú giải, ghi chú, cách chơi')}><img src={I('it-lenh-bai')} alt="" /></button>
     </div>
     <div className="hud-stats">
       <span className="hs lc" {...tip('Lực chiến: ' + PS.rateOf('lc', PS.lucChien()).t + '\nSo với người cùng cảnh giới, tính từ chỉ số chiến đấu và trang bị.')}><Im k="sk-sword" /><span className="hs-t"><i className="hs-n">Lực chiến</i><Rt k="lc" v={PS.lucChien()} /></span></span>

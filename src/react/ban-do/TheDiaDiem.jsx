@@ -80,18 +80,17 @@ function TheO({ c, hold }) {
       {hold ? <p className="np-k"><small>Đường đi</small>{PS.durH(h)}</p> : <div className="np-b"><button className="btn pri" data-act="goCell" data-arg={c}>Đi tới<span className="go-t">{' · ' + PS.durH(h)}</span></button></div>}
     </div>
   );
+  // người dùng 2026-12-09: thẻ ô đất gọn, nhỏ — chỉ tên (màu theo độ an nguy), quận, nút Đi tới + thời gian; không ảnh, không nhãn an nguy, không mô tả
+  const ten = seen || !walk ? PS.TER_N[t] : 'Vùng chưa khám phá';
   return (
-    <div className={'dock card np' + (min && !hold ? ' min' : '') + (hold ? ' hold' : '')} data-ax={hold ? hold.x : cx} data-ay={hold ? hold.y : cy} data-ic={hold ? 46 : undefined}>
+    <div className={'dock card np np-o' + (hold ? ' hold' : '')} data-ax={hold ? hold.x : cx} data-ay={hold ? hold.y : cy} data-ic={hold ? 46 : undefined}>
       <div className="np-h">
-        <div className="np-pic ter" style={{ background: TER_COL[t] }}><Ic n="hex" /></div>
         <div className="np-t">
-          <b className="np-nm">{seen || !walk ? PS.TER_N[t] : 'Vùng chưa khám phá'}</b>
+          <b className={'np-nm' + (d ? ' dgc' + dg : '')} {...tip(d ? 'Độ an nguy: ' + PS.DTAG[dg] + (seen ? '' : '?') + ' (so với tu vi của ngươi)' : '')}>{ten}</b>
           <small>{[I.dist, I.regName].filter(Boolean).join(' · ')}</small>
         </div>
-        <NutThe hold={hold} />
+        {!hold && <div className="np-x"><button className="icb" data-act="unsel" aria-label="Đóng"><Ic n="close" /></button></div>}
       </div>
-      {d && <div className={'np-dg dg' + dg} {...tip('Mức nguy hiểm so với tu vi của ngươi')}><i></i>{PS.DTAG[dg]}{seen ? '' : '?'}</div>}
-      {(!min || hold) && <p className="np-d">{seen || !walk ? TER_DESC[t] : 'Chưa ai biết ở đó có gì. Đi tới mới rõ.'}</p>}
       {hold ? (walk && !here && <p className="np-k"><small>Đường đi</small>{PS.durH(h)}</p>) : <div className="np-b">
         {!walk ? <button className="btn" disabled>Không đi được</button>
           : here ? <button className="btn" disabled>Ngươi đang ở đây</button>
@@ -108,17 +107,18 @@ function TheNoi({ n, hold }) {
   const nt = PS.noteOf(n.id), M = I.sure ? PS.placeMeta(n) : null;
   const where = I.sure ? PS.hexInfo(PS.nodeHex(n)).dist : '';
   const pimg = ASSET.place[n.type] || ASSET.place[(PS.NEWT[n.type] || {}).as];
+  const dgTip = PS.DTAG[dg] + (I.sure ? '' : '?') + '\n' + PS.dangerWhy(n);
   return (
     <div className={'dock card np' + (PS.UI.npMin && !hold ? ' min' : '') + (hold ? ' hold' : '')} data-ax={hold ? hold.x : n.x} data-ay={hold ? hold.y : n.y} data-ic={hold ? 46 : undefined}>
       <div className="np-h">
-        <div className={'np-pic' + (I.sure ? '' : ' rum')}>{pimg && <img src={pimg} alt="" />}{!I.sure && <b>?</b>}</div>
+        <div className={'np-pic dgc' + dg + (I.sure ? '' : ' rum')} {...tip(dgTip)}>{pimg && <img src={pimg} alt="" />}{!I.sure && <b>?</b>}</div>
         <div className="np-t">
-          <b className="np-nm">{n.name + (I.sure ? '' : '?')}</b>
+          <b className={'np-nm dgc' + dg} {...tip(dgTip)}>{n.name + (I.sure ? '' : '?')}</b>
           <small>{[I.info, where].filter(Boolean).join(' · ')}</small>
         </div>
         <NutThe n={n} hold={hold} />
       </div>
-      <div className={'np-dg dg' + dg} {...tip(PS.dangerWhy(n))}><i></i>{PS.DTAG[dg]}{I.sure ? '' : '?'}</div>
+      {/* người dùng 2026-12-09: bỏ nhãn an nguy, màu tên + khung ảnh cho biết độ an nguy */}
       {(!PS.UI.npMin || hold) && <>
         {M ? <>
           <p className="np-k"><small>{PS.isWild(n) ? "Ở đây có" : "Tọa trấn"}</small>{M.luc}</p>

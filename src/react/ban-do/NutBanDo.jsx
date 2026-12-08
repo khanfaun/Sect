@@ -49,7 +49,8 @@ export function chHien(r) {
   const k = PS.chKey ? PS.chKey() : null, v = k ? PS.chGet(k) || 0 : 0, ten = k ? k.replace(/^sect:/, '') : '';
   return { v, tip: 'Cống hiến: ' + PS.fmtN(v) + '\n' + (ten ? 'Điểm cống hiến với ' + ten + ', dùng đổi đồ ở Điện cống hiến.' : 'Chưa gắn với tông môn nào. Làm việc cho tông môn sẽ có cống hiến.') };
 }
-export function CumTien({ r, ten }) {
+// nut: cụm tiền trên bản đồ có nút thu gọn / mở rộng (UI.tienThu, nhớ qua localStorage)
+export function CumTien({ r, ten, nut }) {
   const T = PS.TIEN, d = Math.max(0, Math.round(r.bac || 0));
   const vang = Math.floor(d / T.vang), bac = Math.floor((d % T.vang) / T.luong), xu = d % T.luong;
   const noT = (r.bac || 0) < 0 ? (PS.noTip ? PS.noTip(r) : '') : '';
@@ -57,7 +58,8 @@ export function CumTien({ r, ten }) {
   const C = [['xu', xu, 'Xu', 'Xu: ' + xu + '\nTiền lẻ của phàm nhân, dùng mua đồ rẻ.' + noT], ['bac', bac, 'Bạc', 'Bạc: ' + bac + '\nBằng ' + T.luong + ' xu.'], ['vang', vang, 'Vàng', 'Vàng: ' + vang + '\nBằng ' + T.vang / T.luong + ' bạc.'], ['ch', ch.v, 'Cống hiến', ch.tip]];
   const tp = ['Hạ phẩm', 'Trung phẩm', 'Thượng phẩm', 'Cực phẩm'], tpd = ['Linh thạch thường, dùng hằng ngày.', 'Gấp 100 lần hạ phẩm.', 'Gấp 100 lần trung phẩm.', 'Quý nhất, gấp 100 lần thượng phẩm.'];
   return (
-    <div className={'tien-cum tc44' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '')}>
+    <div className={'tien-cum tc44' + (ten ? ' ten' : '') + ((r.bac || 0) < 0 ? ' no' : '') + (nut && PS.UI.tienThu ? ' thu' : '')}>
+      {nut && <button className="tien-tg" data-act="tienTg" aria-label={PS.UI.tienThu ? 'Mở rộng' : 'Thu gọn'} {...tip(PS.UI.tienThu ? 'Hiện các loại tiền' : 'Thu gọn cụm tiền')}>{PS.UI.tienThu ? <TienIco k="xu" /> : <Ic n="down" />}</button>}
       {C.map(([k, v, n, t]) => <span key={k} className={'tc t-' + k + (v ? '' : ' z') + (k === 'xu' ? ' xu' : '')} {...tip(t)}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>)}
       {tp.map((n, k) => { const v = PS.ltGet(k, r) || 0; return <span key={'l' + k} className={'tc lt lt' + k + (v ? '' : ' z')} {...tip('Linh thạch ' + n.toLowerCase() + ': ' + PS.fmtN(v) + '\n' + tpd[k])}><TienIco k={k} />{ten && <span className="tc-n">{n}</span>}<b className="tc-v">{PS.fmtN(v)}</b></span>; })}
     </div>
@@ -91,10 +93,10 @@ export function NutBanDo() {
   if (laPC()) return <><CongCuBanDo /><ChotBanDo /></>;
   return <>
     <ChotBanDo />
-    <CumTien r={r} />
-    <TanThu />
+    <CumTien r={r} nut />
     <div className="mleft wb"><DaiVetThuong />{dev && <Nut act="devOpen" icon="bolt" cls="dev" t="Dev test: thử hiệu ứng" />}</div>
     <div className="mright">
+      <Nut act="cfgOpen" icon="gear" l="Cài đặt" t="Cài đặt: cấu hình, chú giải, ghi chú, cách chơi" on={UI.panel === 'more'} />
       <Nut act="gridT" icon="hex" l="Lưới ô" t={CFG.grid ? 'Ẩn lưới ô' : 'Hiện lưới ô'} on={CFG.grid} />
       <Nut act="legendOpen" icon="list" l="Chú giải" t="Chú giải ký hiệu trên bản đồ" on={UI.panel === 'more' && UI.tab.more === 'legend'} />
       {!PS.isPham() && <Nut act="tkUse" icon="eye" l="Thần thức" on={PS.tkActive()} dis={!!PS.tkWhy() && !PS.tkActive()} t={'Phóng thần thức: tầm nhìn gấp ' + PS.TK_MUL + ' lần trong ' + PS.durH(PS.TK_DUR) + ', tốn ' + PS.TK_MP + '% linh lực, chờ ' + PS.TK_CD + ' ngày mới dùng lại.\nTầm hiện tại: ' + PS.senseR() + (PS.tkWhy() ? '\n' + PS.tkWhy() : '')} />}
@@ -103,7 +105,8 @@ export function NutBanDo() {
     </div>
     <div className="mbl">
       <Nut act="panel" arg="craft" img="it-lo-dan" l="Luyện chế" t="Luyện chế: luyện đan, luyện khí từ vật liệu" on={UI.panel === 'craft'} dis={r.moving} />
-      <Nut act="hudBq" img="it-sen" l="Bế quan" cls={brk ? 'glow' : ''} khoa={!!bqNo || PS.voKnown()} t={PS.voKnown() ? 'Vô linh căn: chưa thể bế quan tu luyện' : bqNo || (brk ? 'Bế quan · tu vi viên mãn: vào để đột phá' : 'Bế quan tu luyện ngay tại đây')} />
+      <Nut act="hudBq" img="it-be-quan" l="Bế quan" cls={'bq-nut' + (brk ? ' glow' : '')} khoa={!!bqNo || PS.voKnown()} t={PS.voKnown() ? 'Vô linh căn: chưa thể bế quan tu luyện' : bqNo || (brk ? 'Bế quan · tu vi viên mãn: vào để đột phá' : 'Bế quan tu luyện ngay tại đây')} />
+      <TanThu />{/* người dùng 2026-12-09: nhiệm vụ tân thủ dưới nút bế quan; mở rộng thì cả cột đùn lên (cột neo đáy) */}
     </div>
   </>;
 }

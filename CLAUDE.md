@@ -52,6 +52,8 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 - **Áo choàng đã bỏ** (ô `choang`, loại relic `bao`): core2/87-bo-ao-choang.js xoá khỏi danh mục và chuyển đồ trong bản lưu cũ (`boChoang`). Bài luật `bo_ao_choang`.
 - Lớp `.hn` là nhãn hàng tiến độ (`.hrow`); kiểu viên thông báo nổi chỉ áp cho `#hnote .hn`. Cụm nút góc trái dưới bản đồ (`.mbl`, NutBanDo.jsx) dùng ảnh 2D (`img=`).
 - **Thông báo** (toast, hnote, thiện cảm): luôn ở trên, dưới thanh đầu đang thấy — `tbDat()` trong ui/35-giao-dien-moi.js.
+- **Nút bản đồ điện thoại (2026-12-09)**: cột trái dưới `.mbl` = Luyện chế, Bế quan (`bq-nut`, ảnh `it-be-quan` ghép bằng `python tools/nut-be-quan.py`), nhiệm vụ tân thủ (`TanThu` nằm trong cột, cột neo đáy nên mở rộng thì đùn lên). Thanh đầu bỏ nút Thêm; nút Cài đặt (`cfgOpen`, mở bảng Thêm thẻ Cấu hình) đứng trên Lưới ô. Cụm tiền thu gọn được (`tienTg`, `UI.tienThu`), ui/46-nut-ban-do.js. Bài `nut_ban_do`.
+- **Bấm địa điểm trên bản đồ**: `noiBam` (ui/05-gfx.js) chỉ tính trúng khi chạm phần có hình của ảnh rời (độ trong, `anhDac`) hoặc ô gốc của nơi; ô phụ quanh hình không còn tính. Rê chuột: hình to 5%, sáng hơn. Thẻ ô đất gọn (`np-o`: tên màu theo an nguy + Đi tới), thẻ nơi bỏ nhãn an nguy, tên và khung ảnh mang màu (`dgc0..3`). Bài `bam_hinh_noi`.
 - **Thẻ Trang bị** (`bang/TrangBi.jsx`): ô trang bị hai bên + nhân vật, pháp bảo, đan điền, pháp khí; **bộ trang bị** ở core2/85-bo-trang-bi.js (`BO_TB`, `rel.bo`, `boView()`, cộng vào `aggFx`), tổng hợp chỉ số bằng chữ `tbTongHop()`. Túi đồ chỉ còn lưới ô + tiền tệ. Mô tả chiêu / công pháp bằng chữ (không số): core2/86-mo-ta-chu.js (`skMoTa`, `artMoTa`, `skTonChu`); ô Sở học / Kỹ năng dạng lá bài (`.lb`). Bài luật `bo_trang_bi`.
 
 ## Nguồn nội dung sau khi chuẩn hóa
