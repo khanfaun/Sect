@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phù Sinh · 4 bản giao diện thử</title>
+<meta name="claude:search" content="Trang chọn 4 bản giao diện thử cho game tu tiên Phù Sinh: Mặc Sơn (thuỷ mặc sáng), Huyền Ngọc (đêm ngọc bích), Bích Ngọc Lâu (ngọc vàng, ảnh thật), Tứ Quý (kính mờ theo mùa). Mỗi bản có bố cục riêng cho điện thoại, máy tính bảng và máy tính.">
+<style>
+/* Trang chọn bản: nền tối trung tính để bốn bản tự nói bằng màu của mình */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#15171a;color:#eceff2;font:16px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.dan{color:#b5bcc4;max-width:70ch;margin:0 0 24px}
+.luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.the{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#1f2226;border:1px solid #2c3036}
+.mau{height:150px;position:relative;display:grid;place-items:end start;padding:14px}
+.mau b{font-size:22px;line-height:1.1}
+.a .mau{background:#f3efe6;color:#1c1f22}.a .mau::after{content:'Vân';position:absolute;right:16px;top:16px;width:52px;height:52px;display:grid;place-items:center;border-radius:6px;background:#b23a2a;color:#fff;font:700 18px Georgia,serif}
+.b .mau{background:radial-gradient(120% 90% at 50% 0,#14302b,#0c1514 70%);color:#e4cd8e}.b .mau::after{content:'';position:absolute;right:18px;top:18px;width:56px;height:56px;border-radius:50%;border:4px solid #223632;border-top-color:#e4cd8e;border-right-color:#e4cd8e}
+.c .mau{background:#d9c9a0 url(anh/ban-do.webp) center/cover;color:#fff;text-shadow:0 1px 3px #000}.c .mau::after{content:'';position:absolute;right:14px;top:14px;width:60px;height:60px;border-radius:50%;border:3px solid #c9a24a;background:#1f7a5e url(anh/cd-nam.webp) center/cover}
+.d .mau{background:url(anh/spring-day.webp) center/cover;color:#13171c}.d .mau b{background:#ffffffd1;padding:4px 12px;border-radius:12px;backdrop-filter:blur(10px)}
+.noi{padding:14px;display:grid;gap:8px;flex:1}
+.noi p{margin:0;color:#b5bcc4;font-size:15px}
+.nut{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding:0 14px 14px}
+.nut a{flex:1 1 auto;display:grid;place-items:center;min-height:44px;padding:0 10px;border-radius:10px;background:#2c3036;color:#eceff2;text-decoration:none;font-weight:600;font-size:14px;text-align:center}
+.nut a:first-child{background:#eceff2;color:#15171a}
+.nut a:hover{filter:brightness(1.15)}
+a:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.ghi{margin-top:28px;color:#8d959e;font-size:14px;max-width:80ch}
+.ghi li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Bốn bản giao diện mới cho Phù Sinh</h1>
+<p class="dan">Mỗi bản có ba bố cục riêng cho điện thoại, máy tính bảng và máy tính (không co giãn kiểu trang web). Bấm <b>Mở</b> để máy tự chọn bố cục hợp với thiết bị đang dùng, hoặc chọn hẳn một loại để xem thử trong khung máy giả.</p>
+<div class="luoi">
+  <article class="the a"><div class="mau"><b>A · Mặc Sơn</b></div><div class="noi"><p>Thuỷ mặc sáng: giấy lụa, mực đen, dấu son đỏ. Thoáng, ít màu. Máy tính mở mỗi mục thành cuộn giấy nổi trên bản đồ.</p></div>
+    <nav class="nut"><a href="ban-a.html">Mở</a><a href="ban-a.html?d=mobile">Điện thoại</a><a href="ban-a.html?d=tablet">Máy tính bảng</a><a href="ban-a.html?d=desktop">Máy tính</a></nav></article>
+  <article class="the b"><div class="mau"><b>B · Huyền Ngọc</b></div><div class="noi"><p>Đêm ngọc bích, dày thông tin, chữ gọn. Vòng tu vi quanh chân dung, nút Tu luyện nổi giữa thanh dưới, máy tính có cột Biên niên.</p></div>
+    <nav class="nut"><a href="ban-b.html">Mở</a><a href="ban-b.html?d=mobile">Điện thoại</a><a href="ban-b.html?d=tablet">Máy tính bảng</a><a href="ban-b.html?d=desktop">Máy tính</a></nav></article>
+  <article class="the c"><div class="mau"><b>C · Bích Ngọc Lâu</b></div><div class="noi"><p>Ngọc viền vàng, dùng ảnh thật của game. Giao diện bám bốn góc trên bản đồ giấy cổ như game điện thoại; mục mở thành trang hoặc cửa sổ có thẻ dọc.</p></div>
+    <nav class="nut"><a href="ban-c.html">Mở</a><a href="ban-c.html?d=mobile">Điện thoại</a><a href="ban-c.html?d=tablet">Máy tính bảng</a><a href="ban-c.html?d=desktop">Máy tính</a></nav></article>
+  <article class="the d"><div class="mau"><b>D · Tứ Quý</b></div><div class="noi"><p>Kính mờ trên bản đồ vẽ theo mùa, bấm ngày giờ để đổi ngày/đêm. Điện thoại dùng tấm kéo hai nấc, máy tính bảng kiểu danh sách – chi tiết.</p></div>
+    <nav class="nut"><a href="ban-d.html">Mở</a><a href="ban-d.html?d=mobile">Điện thoại</a><a href="ban-d.html?d=tablet">Máy tính bảng</a><a href="ban-d.html?d=desktop">Máy tính</a></nav></article>
+</div>
+<ul class="ghi">
+  <li>Dữ liệu là mẫu, chưa nối với luật chơi thật. Các nút đều bấm được: đeo đồ, mua bán, bế quan, đột phá, đánh thử, sự kiện, đi đường, cài đặt cỡ chữ.</li>
+  <li>Máy tính: phím 1–6 đổi mục, Esc đóng hộp hoặc về bản đồ, Tab đi giữa các nút; bản B, C, D có Q W E R tung chiêu trong trận.</li>
+  <li>Điện thoại cầm dọc, máy tính bảng cầm ngang; cầm sai chiều sẽ có lời nhắc xoay máy.</li>
+</ul>
+</main>
+</body>
+</html>
