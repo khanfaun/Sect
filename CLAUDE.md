@@ -8,7 +8,7 @@ Người dùng không phải lập trình viên: trả lời ngắn, ít thuật
 
 **Bốn bản giao diện mới thử (2026-12-09)**: `ui-moi/` (đứng riêng, chưa nối game), đọc `docs/thiet-ke/ui-moi.md`; kiểm tra `node ui-moi/kiem-tra.js`.
 
-**Phát hành web (Netlify)**: `npm run build:web` ra `dist-web/` (ảnh tệp rời), xem docs/phat-hanh-netlify.md. Bài giao diện chấp nhận cả ảnh nhúng lẫn ảnh rời.
+**Phát hành web (Netlify)**: `npm run build:web` ra `dist-web/` (ảnh tệp rời), xem docs/phat-hanh-netlify.md. Bài giao diện chấp nhận cả ảnh nhúng lẫn ảnh rời. Bốn bản giao diện thử xem ở phusinh.netlify.app/ui-moi/.
 
 **Mọi ảnh đưa vào dự án phải là `.webp`** (người dùng yêu cầu 2026-11-30). Ảnh trong game nén cho nhẹ; ảnh đầu vào của công cụ vẽ lưu webp không mất nét. Đổi ảnh lỡ lưu png/jpg trong git: `python tools/anh-webp.py doi`.
 
